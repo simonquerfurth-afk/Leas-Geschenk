@@ -814,6 +814,12 @@ Eigentlich war die Idee in diesem Moment schon geboren. Sie hielt ihn nicht auf,
 
 S> Hoffe, du hast alles rechtzeitig geschafft und es läuft gut. Bin gespannt, was du erzählst.
 
+Auf dem Heimweg sprach sie ihm auf:
+
+L> Ich habe mich gerade wieder ein bisschen beim Zugfahren mit meinen Storys abgelenkt. Sonst würde ich jetzt zu extrem über alles nachdenken, was ich gesagt habe.
+
+Ihre Storys, das waren Textabenteuer auf dem Handy, in denen sie selbst mitspielte. In diesen Wochen waren sie ihr Rückzugsort. Abends, wenn sie zum Reden zu müde war, spielte sie noch ein bisschen, bis ihr nach einer halben Stunde die Augen zufielen.
+
 Am Mittwochmorgen kam die Antwort.
 
 L> Absage 😮‍💨
@@ -903,7 +909,7 @@ S> Hoffe, du hast noch Kraft die Woche. Zwei Tage noch, dann hast du's geschafft
 
 Manchmal ist eine Verbindung laut, mit Herzen-Lawinen und Sprachnachrichten-Fluten bis tief in die Nacht. Und manchmal ist sie leise. Dann besteht sie aus einem Guten Morgen, einem kurzen Lebenszeichen und dem Wissen, dass der andere an einen denkt. Auch das gehört dazu. Sie bleibt trotzdem.`},
 
-21:{title:"Das Liederbuch",date:"Ein Zwischenspiel",playlist:true,text:
+23:{title:"Das Liederbuch",date:"Ein Zwischenspiel",playlist:true,text:
 `Am 18. Oktober hatte sie ihm versprochen: „Ich sortiere dein Liederbuch spätestens, wenn wir uns das nächste Mal sehen.“ Der Erzähler hat schon einmal damit angefangen.
 
 Hier stehen alle Lieder, die er ihr in diesen Wochen eingesungen hat. Mit seiner Fünfzehn-Euro-Lagerfeuergitarre, in der Küche, auf dem Balkon, am freien Vormittag oder spät am Abend, wenn alle schliefen. „Sicher keine Meisterstücke“, schrieb er damals. Ihre Antwort darauf gilt bis heute:
@@ -977,10 +983,10 @@ A> Einlassung des Beschuldigten: „Aber er ist doch so hübsch geworden.“
 
 Die gesammelten Einträge bleiben, wie im Antrag festgelegt, „für zukünftige Gespräche, etwaige Neckereien und mögliche Vergeltungsmaßnahmen dauerhaft abrufbar“.`},
 
-23:{title:"Was der Erzähler noch sagen wollte",date:"Ein Brief",brief:true,text:
+24:{title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
 `Liebe Lea,
 
-ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Zweiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
+ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Dreiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
 
 Du hast im November einmal gesagt, eigentlich müsste man ein Buch anfangen und alles aufschreiben. Du kamst dir ein bisschen komisch dabei vor und hast es dann doch nicht gemacht. Jemand hat sich diesen Satz gemerkt. Er hat ihn den ganzen Tag mit sich herumgetragen, und am Abend wusste er, worum es eigentlich ging: nicht darum, was man am anderen kennengelernt hat, sondern darum, wie die Zeit war, in der man sich kennengelernt hat.
 
@@ -1004,13 +1010,12 @@ Du hast es bestimmt längst geahnt. Ich war nie unbeteiligt. Ich habe nur eine W
 
 Wie diese Geschichte weitergeht, weiß ich nicht. Das ist das Ehrlichste, was ein Erzähler sagen kann, und vielleicht auch das Schönste. Eine Geschichte, deren Ende man kennt, kann man nur noch lesen. Eine, deren Ende offen ist, lebt man.
 
-Morgen ist Heiligabend. Dann lege ich die Laterne weg. Zwischen den letzten Seiten steckt ein Brief an dich, ganz ohne Erzähler.
+Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dieses Kapitels liegt noch ein Brief an dich, ganz ohne Erzähler. Er ist versiegelt.
 
 Danke, dass ich unsere Geschichte erzählen durfte.
 
 ~ Dein Erzähler`},
 
-24:{title:"Das Buch",date:"Heiligabend",finale:true}
 };
 const PLAYLIST=[
  {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize.mp3"},
@@ -1037,7 +1042,7 @@ const PLAYLIST=[
  {d:"26. Oktober",t:"Lied vom 26. Oktober",f:"00003834"},
  {d:"2. November",t:"Lied vom 2. November",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628"},
 ];
-const TITLES={16:"Lieber einen Moment mit dir",17:"Pinguinklatschen",18:"Das Buch, das sie schreiben wollte",19:"Ein Herzschlag",20:"Die stillen Wochen",21:"Das Liederbuch",22:"Das Zentralregister",23:"Was der Erzähler noch sagen wollte"};
+const TITLES={16:"Lieber einen Moment mit dir",17:"Pinguinklatschen",18:"Das Buch, das sie schreiben wollte",19:"Ein Herzschlag",20:"Die stillen Wochen",21:"Die nächsten Tage",22:"Das Zentralregister",23:"Das Liederbuch",24:"Was der Erzähler noch sagen wollte"};
 const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
 const YEAR=2026;
 const RIDDLE="Wir haben uns gesehen, bevor wir uns kannten. Kennengelernt haben wir uns erst, als wir einander nicht mehr sehen konnten.";
