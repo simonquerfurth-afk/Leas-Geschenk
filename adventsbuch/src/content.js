@@ -1,7 +1,7 @@
 /* ======================= Kapitel =======================
    L> Zitat von Lea, S> Zitat von Simon (aus dem Chat).                         */
 const DOORS={
-1:{title:"Die Befreiung",date:"Freitag, 2. Oktober",text:
+1:{art:"schwert",title:"Die Befreiung",date:"Freitag, 2. Oktober",text:
 `Es war einmal, im Lande Brettwalda, eine Königstochter. Sie war sechzehn Jahre alt, das brave christliche Kind eines Königs, und man hatte sie einem Mann versprochen, den sie nicht wollte. Ihr Herz gehörte längst einem anderen.
 
 Sie war klüger als die Mädchen in den alten Geschichten. Oder vielleicht war sie auch nur ein bisschen naiver. Jedenfalls wartete sie nicht darauf, dass jemand sie rettete. Sie bezahlte heimlich ein paar Halunken dafür, sie zu entführen.
@@ -34,7 +34,7 @@ L> Weißt du eigentlich, wie froh ich bin, dass Dieter mich damals für diese Ro
 
 Manche nennen so etwas Zufall. Die alten Götter nennen es anders.`},
 
-2:{title:"Die Hochzeit und das Lied",date:"Samstag, 3. Oktober",song:{t:"She was the Prize",by:"gesungen von Esmundix",src:"audio/she-was-the-prize.mp3"},text:
+2:{art:"gitarre",title:"Die Hochzeit und das Lied",date:"Samstag, 3. Oktober",song:{t:"She was the Prize",by:"gesungen von Esmundix",src:"audio/she-was-the-prize.mp3"},text:
 `Am Morgen weihten die Fianna einen Ritualplatz dem Cernunnos. Als Esmundix dem König davon berichtete, kamen ihm die Tränen. So einer war dieser Krieger: Er schlug zu, wenn es sein musste, und weinte, wenn ihn etwas berührte.
 
 Am Nachmittag traf die Königstochter ihre Wahl. Sie heiratete nicht den Keltenkönig, den man ihr zugedacht hatte, sondern ihren Liebsten, unter den alten Göttern. Ihre Mutter rauschte empört davon. Und ein gewisser Gallier stand dabei und hatte einen ziemlich unköniglichen Gedanken.
@@ -81,7 +81,7 @@ L> Ich bin ein guter kleiner Löffel.
 
 Der Vollständigkeit halber sei erwähnt, dass Kai im selben Bett schlief. Die alten Götter haben Humor.`},
 
-3:{title:"Leere Akkus, volles Herz",date:"Sonntag, 4., und Montag, 5. Oktober",text:
+3:{art:"kerze",title:"Leere Akkus, volles Herz",date:"Sonntag, 4., und Montag, 5. Oktober",text:
 `Der Morgen kam trotzdem, und mit ihm ein Augenblick, über den die beiden noch Wochen später schrieben.
 
 S> Du hast deinen Arm so leicht gehoben und mich an deine Brust gelassen. Das war so krass. … nicht so ein „Los, nimm mich!“, sondern eher wie ein Fühlenlassen. Das hat gut gepasst und war unglaublich schön.
@@ -139,7 +139,7 @@ S> Wenn man den Faden wieder findet, hätte man ihn nie verloren.
 
 Danach versuchten beide eine halbe Stunde lang, einander gute Nacht zu sagen. „Einer muss diesen Kreislauf beenden“, schrieb sie. Keiner tat es.`},
 
-4:{title:"Am Feuer. Neben dir.",date:"Dienstag, 6., bis Freitag, 9. Oktober",song:{t:"Vielleicht",by:"gesungen von Simon, 9. Oktober",src:"audio/lied-0910.mp3"},text:
+4:{art:"feuer",title:"Am Feuer. Neben dir.",date:"Dienstag, 6., bis Freitag, 9. Oktober",song:{t:"Vielleicht",by:"gesungen von Simon, 9. Oktober",src:"audio/lied-0910.mp3"},text:
 `Am Dienstag telefonierten sie zum ersten Mal. Beide waren nervös, und sie hatte sich vorher zurechtgelegt, was sie sagen wollte. Danach zerhackte sie einen Kürbis, der das nicht verdient hatte, und tanzte mit ihrem Kleinen durch die Küche.
 
 L> Ihr habt mir die Freude an Musik gezeigt, da hat echt mein Herz getanzt.
@@ -191,7 +191,7 @@ An diesem Abend war er auf einer Hochzeit, und sie konnten nicht schreiben. Kurz
 
 L> Ist es okay zu sagen, dass es komisch ist, dass wir heute Abend nicht schreiben können? Ich hab mich irgendwie dran gewöhnt, so als Tagesabschluss.`},
 
-5:{title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Can't Help Falling in Love",by:"ihr Lieblingscover, das sie ihm am 15. Oktober schickte",href:"https://youtu.be/HS1OLc1WWnY"},text:
+5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Can't Help Falling in Love",by:"ihr Lieblingscover, das sie ihm am 15. Oktober schickte",href:"https://youtu.be/HS1OLc1WWnY"},text:
 `Von der Hochzeit kam er spät und beschwingt zurück, und plötzlich wurde geflirtet. Sie hatte ihm am Abend ein Foto schicken wollen und es sich dann anders überlegt. Es war ein Bild von ihr im Hochzeitskleid, und sie fand es plötzlich „zuuuuu kitschig“.
 
 L> Du hast mich mit deiner Flirterei angesteckt, schäm dich.
@@ -256,7 +256,7 @@ S> Hörst du mich, Gefahr? Ich lach dir ins Gesicht!
 
 L> So sehr ich es liebe, wenn Disneyzitate verwendet werden, ist Simba nicht gerade das beste Vorbild 😂`},
 
-6:{title:"Die hauchzarte Linie",date:"Freitag, 16., und Samstag, 17. Oktober",nikolaus:true,text:
+6:{art:"feder",title:"Die hauchzarte Linie",date:"Freitag, 16., und Samstag, 17. Oktober",nikolaus:true,text:
 `Der Tag begann mit Kopfschmerzen. Sie lag mit einem Kühlpack auf der Stirn im dunklen Schlafzimmer und hoffte, dass keine Migräne daraus würde. Er stand in seinem Laden, kam zu nichts und war aufgeregt wie ein kleines Kind, weil er ihr nicht antworten konnte.
 
 Zwischendurch schrieben sie sich die kleinen Dinge, die einen Tag tragen. Sie verriet ihm, wie sie sich ihn vorstellte:
@@ -341,7 +341,7 @@ L> Du bereicherst mein Leben sehr. Und das will ich wirklich nicht vermissen. Me
 
 S> Ich lass das genauso stehen.`},
 
-7:{title:"Der Eilantrag",date:"Sonntag, 18., und Montag, 19. Oktober",song:{t:"Pretty Fair Maid",by:"gesungen von Simon, 18. Oktober",src:"audio/pretty-fair-maid.mp3"},text:
+7:{art:"antrag",title:"Der Eilantrag",date:"Sonntag, 18., und Montag, 19. Oktober",song:{t:"Pretty Fair Maid",by:"gesungen von Simon, 18. Oktober",src:"audio/pretty-fair-maid.mp3"},text:
 `Am Abend darauf saß er bis spät mit seiner Pen-&-Paper-Runde am Tisch. Als er endlich wieder aufs Handy schaute, schrieb er nur einen Satz:
 
 S> Mann, ärgere ich mich gerade, dass ich dich nicht einfach in den Arm nehmen kann.
@@ -374,7 +374,7 @@ Zweieinhalb Stunden später lag der Antrag vor. Zwei Seiten, mit Aktenzeichen, P
 
 [[EILANTRAG]]`},
 
-8:{title:"Im Gleichtakt",date:"Dienstag, 20. Oktober",text:
+8:{art:"gleichtakt",title:"Im Gleichtakt",date:"Dienstag, 20. Oktober",text:
 `Seit dem Wochenende stand noch eine andere Frage im Raum: ob sie mit zu den Fianna kommen dürfe.
 
 L> Hallo, wenn ich ganz lieb sage, heeeeey, ich will bei den Fianna mitmachen und vergebe kostenlos Massagen, dann gibt's sicherlich Platz 😂
@@ -397,7 +397,7 @@ Sie überlegte kurz, ob sie gleich als Lotte kommen solle, mit Pfanne und Kochl�
 L> Okay, erster Instinkt ist eine schottische, gälische Heilerin. Eher so Kräuterfrau, Tinkturen, Salben, klassische Wundversorgung und natürlich Massagen (für die tapferen Krieger).
 L> Wie gesagt, die Salben-und-Öl-Lady 😂`},
 
-9:{title:"Iris",date:"Mittwoch, 21. Oktober",song:{t:"Iris",by:"gesungen von Simon, 21. Oktober",src:"audio/iris.mp3"},text:
+9:{art:"iris",title:"Iris",date:"Mittwoch, 21. Oktober",song:{t:"Iris",by:"gesungen von Simon, 21. Oktober",src:"audio/iris.mp3"},text:
 `Am Mittwoch hatte er frei. Er nahm die Gitarre und sang ihr ein Lied, das ihm seit Tagen nicht aus dem Kopf ging.
 
 S> Der Song heißt Iris, keine Ahnung, ob du den kennst, aber ich verbinde ihn nun sehr stark mit dir. Beschreibt so ein bisschen meine Gefühle von Sonntagmorgen mit dir.
@@ -423,7 +423,7 @@ S> Liebe Lea, ich werde mich jetzt mal den Träumen hingeben. Ich wünsche dir n
 
 L> Ich tu, was ich kann 🫶 Versuch zu schlafen, das Chaos einfach Chaos sein zu lassen. Wenn nötig, kuschel dich zu deinen Mäusen oder versuch dich an den Sonntagmorgen zu versetzen, vielleicht bringt das ein bisschen Wärme ❤️ Ich bin da für dich.`},
 
-10:{title:"Kapitulation",date:"Donnerstag, 22. Oktober",text:
+10:{art:"fahne",title:"Kapitulation",date:"Donnerstag, 22. Oktober",text:
 `Am Donnerstag vergaß er ihren Telefontermin.
 
 S> Ich könnte mir grad sowas von dreifach Pinguin-klatschen. Oh Mann, ich bin so ein Idiot, es tut mir leid.
@@ -453,7 +453,7 @@ L> Irgendwann können wir das, und dann werd ich es genießen. Bis dahin muss da
 
 S> Boah, du solltest gerade meinen Herzschlag spüren. Crazy, was du in mir auslösen kannst.`},
 
-11:{title:"Gold und dunkles Leder",date:"Freitag, 23., und Samstag, 24. Oktober",text:
+11:{art:"paeckchen",title:"Gold und dunkles Leder",date:"Freitag, 23., und Samstag, 24. Oktober",text:
 `Am nächsten Morgen, im Wartezimmer beim Kinderarzt, antwortete sie auf seinen Herzschlag:
 
 L> Und mir geht's genauso (hab ich das schon erwähnt? 😅). Hat auch direkt wieder ein warmes Gefühl ausgelöst.
@@ -492,7 +492,7 @@ S> Wann telefonieren wir eigentlich das nächste Mal?
 
 L> Ich fand es gerade schön, dass du gefragt hast. Bisher habe ich, glaube ich, gefragt, ob wir telefonieren, und meine Unsicherheiten führen dann manchmal doch dazu zu überlegen, ob die Frage nun zu aufdringlich war 🫣`},
 
-12:{title:"Ein Narr, der verliebt ist",date:"Sonntag, 25. Oktober",text:
+12:{art:"narr",title:"Ein Narr, der verliebt ist",date:"Sonntag, 25. Oktober",text:
 `In der Nacht kamen wieder Sprachnachrichten. Sie hörte sie im Dunkeln.
 
 L> Hab's Telefon am Ohr liegen bei den Sprachnachrichten und die Augen zu und bin einfach nur beseelt.
@@ -549,7 +549,7 @@ An diesem Abend erzählte sie ihm auch, wie gern sie früher Geschenke gebastelt
 
 L> Vielen Dank für die warme Dusche, die tat gut. Fand es auch schön, dich heute mal live zu sehen.`},
 
-13:{title:"Zwei Stunden zwanzig",date:"Montag, 26., und Dienstag, 27. Oktober",text:
+13:{art:"uhr",title:"Zwei Stunden zwanzig",date:"Montag, 26., und Dienstag, 27. Oktober",text:
 `Am Montagmorgen riefen sie sich wieder per Video an, und als sie auflegten, waren zwei Stunden und zwanzig Minuten vergangen.
 
 S> Zwei Stunden zwanzig, die sich anfühlen und vorbeigehen wie zehn Minuten. … Ich war vorher komplett aufgeregt und dachte so: Gott, was sag ich denn? Worüber reden wir? Da dachte ich: Entspann dich mal, Simon. Und im Zweifel freu dich einfach.
@@ -600,7 +600,14 @@ L> Ich find's immer geil, wie viele Glückshormone man nach einem geilen Konzert
 S> Ich muss alle Leute missionieren. Das Konzert war soooo gut. Bin ganz beseelt.
 S> Schlaf gut! Ich wünsche dir schöne Träume von Katzenbabys und Seiden-Pyjamas!`},
 
-14:{title:"Nebel und Sonne",date:"Mittwoch, 28. Oktober",text:
+14:{art:"leier",title:"Das Liederbuch",date:"Ein Zwischenspiel",playlist:true,text:
+`Am 18. Oktober hatte sie ihm versprochen: „Ich sortiere dein Liederbuch spätestens, wenn wir uns das nächste Mal sehen.“ Der Erzähler hat schon einmal damit angefangen.
+
+Hier stehen alle Lieder, die er ihr in diesen Wochen eingesungen hat. Mit seiner Fünfzehn-Euro-Lagerfeuergitarre, in der Küche, auf dem Balkon, am freien Vormittag oder spät am Abend, wenn alle schliefen. „Sicher keine Meisterstücke“, schrieb er damals. Ihre Antwort darauf gilt bis heute:
+
+L> Ich mag deine schiefe Stimme und deine Lagerfeuergitarre, und jetzt nimm das hin.`},
+
+15:{art:"nebel",title:"Nebel und Sonne",date:"Mittwoch, 28. Oktober",text:
 `Am Mittwochmorgen fuhr sie über kurvige Landstraßen zu ihren Kursen und sprach ihm unterwegs ins Handy.
 
 L> Ich liebe es übrigens, diese Strecke gerade zu fahren. … riesige Hänge mit Bäumen … Gelb, Gold, Grün, Rot. Und dann ist es so neblig gerade. Das sieht gerade alles so magisch aus.
@@ -637,7 +644,7 @@ S> Ich vermisse dich sooo sehr! Das kannst du nicht toppen.
 S> Habe manchmal das Gefühl, mein Herz schlägt so heftig, dass mein ganzer Körper darauf reagiert, selbst die Arme zittern beim Tippen.
 S> Du bist wundervoll. Schlaf gut.`},
 
-15:{title:"Die Thermoskanne",date:"Donnerstag, 29. Oktober",text:
+16:{art:"thermos",title:"Die Thermoskanne",date:"Donnerstag, 29. Oktober",text:
 `Am Donnerstag war er für eine Tagung in Darmstadt. Abends saß er draußen vor seinem Hotel, und sie lag im Bett mit Kaki, Trauben und Erdnüssen. Kaki mit Zitronensaft, schrieb sie, helfe gegen die Übelkeit.
 
 L> Trotzdem lieb ich es, schwanger zu sein.
@@ -662,7 +669,7 @@ Um halb fünf wachte er kurz auf und sprach ihr noch eine letzte Nachricht für 
 
 S> Ich bin mit dem Gedanken an dich eingeschlafen und gerade wieder aufgewacht. Ist schön.`},
 
-16:{title:"Lieber einen Moment mit dir",date:"Freitag, 30. Oktober",text:
+17:{art:"katze",title:"Lieber einen Moment mit dir",date:"Freitag, 30. Oktober",text:
 `Um halb fünf am Morgen wachte er in seinem Hotelzimmer kurz auf und stellte fest, dass er ihr keine gute Nacht gewünscht hatte. Sie antwortete um halb acht:
 
 L> Das ist entweder sehr spät oder sehr früh 😅
@@ -729,7 +736,7 @@ L> Ach Simon, ich würde echt gerne Zeit mit dir haben. Abseits von Larp. Von di
 
 S> Es wäre toll! Ich freue mich sehr, dass du das sagst!`},
 
-17:{title:"Ein toller neuer Mensch",date:"Samstag, 31. Oktober, und Sonntag, 1. November",text:
+18:{art:"kuerbis",title:"Ein toller neuer Mensch",date:"Samstag, 31. Oktober, und Sonntag, 1. November",text:
 `Am Samstag war im Laden die Hölle los: Monatsende, Halloween, Ferienende. Und trotzdem bekam er den ganzen Tag Komplimente.
 
 S> Ich bekomme heute den ganzen Tag Komplimente von meinen Mitarbeitern. Ich kann damit doch nicht umgehen 🫣
@@ -776,7 +783,7 @@ Zwei Tage später hatte sie ein Vorstellungsgespräch, und langsam kam die Panik
 
 S> Und Panik ist nicht schlimm. … Keine Angst davor, dass man dir Aufgeregtheit anmerkt, das ist etwas Gutes.`},
 
-18:{title:"Das Buch, das sie schreiben wollte",date:"Montag, 2. November",text:
+19:{art:"buch",title:"Das Buch, das sie schreiben wollte",date:"Montag, 2. November",text:
 `Am Montagmorgen hatte es in Freiburg ein Grad, und er ließ ausnahmsweise das Rad stehen. Bei ihr keuchte, hustete und schniefte es aus allen Ecken. Vormittags telefonierten sie, viel zu kurz.
 
 Auf dem Weg zum Einkaufen sprach sie ihm eine lange Nachricht ins Handy. Sie erzählte von einer Fernsehsendung, die sie früher gern geschaut hatte. Darin lernen sich Männer und Frauen in kleinen Kabinen kennen, ohne sich je zu sehen. Sie können nur miteinander reden, und jeder bekommt ein Notizbuch, um festzuhalten, was die anderen erzählen.
@@ -809,114 +816,7 @@ Bevor er einschlief, scrollte er noch einmal ganz an den Anfang ihres Chats zur�
 
 Eigentlich war die Idee in diesem Moment schon geboren. Sie hielt ihn nicht auf, im Gegenteil. Damit war es beschlossen.`},
 
-19:{title:"Ein Herzschlag",date:"Dienstag, 3., bis Samstag, 7. November",text:
-`Am Dienstag fuhr sie mit dem Zug zu ihrem Vorstellungsgespräch, überpünktlich wie immer. Vor der Tür war sie unsicher, weil sie drinnen die Bewerberin vor ihr lachen hörte. Er drückte ihr von der Arbeit aus die Daumen.
-
-S> Hoffe, du hast alles rechtzeitig geschafft und es läuft gut. Bin gespannt, was du erzählst.
-
-Auf dem Heimweg sprach sie ihm auf:
-
-L> Ich habe mich gerade wieder ein bisschen beim Zugfahren mit meinen Storys abgelenkt. Sonst würde ich jetzt zu extrem über alles nachdenken, was ich gesagt habe.
-
-Ihre Storys, das waren Textabenteuer auf dem Handy, in denen sie selbst mitspielte. In diesen Wochen waren sie ihr Rückzugsort. Abends, wenn sie zum Reden zu müde war, spielte sie noch ein bisschen, bis ihr nach einer halben Stunde die Augen zufielen.
-
-Am Mittwochmorgen kam die Antwort.
-
-L> Absage 😮‍💨
-
-S> Oh, wie schade! Ärger dich nicht, sollte vielleicht nicht.
-
-Danach telefonierten sie, eine ganze Stunde lang, und nach einer kurzen Pause noch einmal achtunddreißig Minuten.
-
-Am Abend backte er mit Yasmin, einer jungen Freundin, die gerade Musikerin wird, einen Schokoladenkuchen, zum ersten Mal ganz ohne Mehl. Und weil er nicht anders konnte, schickte er ihr ein Foto davon.
-
-L> Hast du mir jetzt doch ein Kuchenbild geschickt? Das ist frech!
-
-S> Aber er ist doch so hübsch geworden.
-S> Ich würde ihn dir ja auch lieber bringen … Ich hätte glaube ich so viel Spaß, dich mit Essen zu versorgen …
-S> Schreib es auf meine Liste, aber ich konnte es mir jetzt nicht verkneifen, das zu erzählen.
-
-Als sie danach still wurde, fragte er, ob der Ärger über das Kuchenbild der Grund dafür sei.
-
-L> Das ist nun wirklich frech zu schreiben.
-
-Sie war nicht verärgert. Sie hatte ihren Mutterpass herausgesucht, den sie in zwei Tagen brauchen würde.
-
-L> Und dann nochmal Bens ganze Schwangerschaft durchgeblättert und mich darin verloren.
-L> Und dann noch mehr Trauben geholt.
-
-Am Donnerstag saß sie im Wartezimmer bei ihrer Frauenärztin. Am Abend kam eine Sprachnachricht.
-
-L> Heute ist ein richtig krasser Tag. Mir ist übel wie noch nie. … Ja, aber es ist soweit alles gut. Der Embryo ist zeitgerecht entwickelt. Herzschlag hat man gesehen. … Mein Mutterpass wurde auch ausgefüllt, und ich habe jetzt in drei Wochen den nächsten Termin. … Jetzt erst mal: Die erste Last ist ab.
-
-S> Erstmal herzlichen Glückwunsch. Das klingt doch alles ziemlich gut.
-
-Zwei Tage später schrieb er ihr noch einmal:
-
-S> Ich bekomme richtig Gänsehaut bei dem Gedanken, wie es war, das erste Mal den Herzschlag zu hören. Ich freue mich sehr für dich, weiß nicht, ob ich das schon gesagt hatte.
-S> Es passt irgendwie zu dir. Und falls ich irgendeine Form der Energie in diesem Universum habe, sei dir sicher, dass ich dir davon sende!
-
-In ihr schlugen jetzt zwei Herzen. Und irgendwo in Freiburg ein drittes, ziemlich heftig, wie man inzwischen weiß.`},
-
-20:{title:"Die stillen Wochen",date:"November",text:
-`Danach wurde es stiller. Bei ihr waren die Kinder krank, die Übelkeit kam jeden Morgen, die Tage waren voll, und abends fiel sie nur noch ins Bett. Am liebsten verkrümelte sie sich in ihre Geschichten und Hörbücher. Bei ihm kamen Spätschichten, Rollenspiel-Vorbereitungen bis nach Mitternacht und eine Woche, in der er seine eigenen Kinder kaum sah.
-
-S> Es tut mir sehr leid, dass wir diese Woche so wenig voneinander gehört haben. Ich vermisse es, mit dir so viel zu schreiben, aber ich merke auch, dass es gerade so sein muss, leider 🥺
-
-Am Samstag hatte sie ihr Krimidinner, auf das sie wochenlang hingearbeitet hatte. Die Gäste gaben ihm die Note 1,14. Auf der Heimfahrt, voller Endorphine, sprach sie ihm auf:
-
-L> Ich finde es so spannend von der Wahrnehmung her. Du entschuldigst dich, weil von dir irgendwie so wenig kam, und ich denke mir eigentlich: Von dir kam doch super viel, und ich war immer so kurz angebunden. … Warum fühlen wir uns dann irgendwie beide schlecht?
-
-Bei den Fianna erinnerten sich inzwischen die Ersten an sie. Einige von ihnen hatten sie schon 2017 auf einem ganz anderen Fest gesehen, damals noch mit Dreadlocks. „Ahhh, jetzt!“, sagte der König der Fianna. „Ich dachte doch, ich kenne sie irgendwoher.“
-
-Er überlegte, ob er sie in diesen Tagen lieber in Ruhe lassen sollte. Sie schrieb:
-
-L> Also du musst mich nicht in Ruhe lassen. … Es ist an sich schön zu wissen, wenn jemand an einen denkt. Wenn man einfach mal ein bisschen was lesen oder hören kann, ohne vielleicht selbst antworten zu müssen.
-L> Ich find's immer angenehm, zum Beispiel vom Rollenspiel zu hören, was du mir da alles erzählst. Füllt ein bisschen die Leere im Kopf.
-
-S> Ich denke viel an dich und habe ja auch immer wieder mal ein kurzes Lebenszeichen gesendet und auch von dir bekommen.
-S> Keine Sorge. Ich erwarte nichts und bekomme dennoch so viel von dir!
-
-Sie kaufte ein Buch mit Disney-Gutenachtgeschichten als Weihnachtsgeschenk und plante für die ganze Woche gesunde Gerichte: Bratwurst mit Sauerkraut und Kartoffelpüree, Fischstäbchen, Burger.
-
-S> Klingt lecker bei euch. Ich komme zum Abendessen vorbei, sag einfach, wann es passt. Ich koche auch mit, mache Abwasch und Massage nach dem Dessert 😉😅
-
-Zwischendurch erzählte sie ihm von früheren Live-Rollenspielen. Vom Krimidinner, auf dem sie nach Jahren viele alte Bekannte wiedergetroffen hatte:
-
-L> Und dass ich ja auch über 7 Jahre raus war, das merkt man auch. War auch echt schön beim Krimidinner, so viele bekannte Gesichter zu sehen. Schon verrückt, was in der Zwischenzeit alles passiert ist.
-
-Und von einer Cthulhu-Con in Frankreich:
-
-L> Also diese Cthulhu-Con war in dem Sinne richtig, richtig geil, weil wir waren ja in Frankreich auf einem Jagdschloss gewesen und es war alles IT. … Wir hatten IT ein Nachthemd und, was weiß ich, in meinem Nachtschrank eine Kerze und so. Das war richtig geil.
-L> Ich war die Küchenhilfe. … ich hatte eine Zwillingsschwester, die aus der Klapse abgehauen ist. … Ich hatte so ein Leibchen an und so Lederbänder, die aussahen wie alte Handschellen. Und es war halt blutverschmiert, und auch so Blut im Gesicht. Und ich bin dann immer so an den Fenstern entlanggehuscht. Die Köchin hat einmal echt geschrien, und die haben sich alle OT auch erschreckt.
-L> … Und dann habe ich einfach nur durchs Fenster gepiekt und dran gekratzt. Und da sind halt alle aufgeschrien voller Angst. … Und die haben mich halt gejagt über das ganze Grundstück.
-L> Ich hatte so ein Buch gemacht … mit Blutflecken, mit Haarsträhnen, mit Kinderliedertexten, aber halt so diesen ganzen sehr dunklen Texten. … Es hat richtig Spaß gemacht, das zu gestalten. Ich hoffe, du hältst mich jetzt nicht für krank. Aber ich liebe Horrorfilme.
-
-Er schrieb zurück:
-
-S> Oha, das klingt ja wirklich mal geil. Ich bin nicht so ein Horrorfilm-Typ, catcht mich einfach zu selten, aber live finde ich das schon geil.
-S> Ich mag es sehr, wenn du von deinen Larp-Erfahrungen erzählst. Du hast Liebe dafür, das merkt man.
-S> Und ja, ich bin mir mittlerweile sehr sicher, dass du eine dunkle Seite in dir hast, das brauchst du nicht mehr verbergen wollen. Aber solange du die mit Büchergestaltung und auf Rollenspiel auslebst, habe ich nur ein bisschen Angst vor dir.
-S> Wünsche dir schöne Träume von Eiscreme und Käsekuchen.
-
-Ein paar Tage später:
-
-S> Würde mich sehr freuen, dein freches Kichern mal wieder zu hören oder dein Lächeln mal wieder zu sehen.
-
-Und als ihr Kleiner in die Kita kam und die Eingewöhnung sie ihre letzten Kräfte kostete:
-
-S> Hoffe, du hast noch Kraft die Woche. Zwei Tage noch, dann hast du's geschafft. Gutes Durchhalten!
-
-Manchmal ist eine Verbindung laut, mit Herzen-Lawinen und Sprachnachrichten-Fluten bis tief in die Nacht. Und manchmal ist sie leise. Dann besteht sie aus einem Guten Morgen, einem kurzen Lebenszeichen und dem Wissen, dass der andere an einen denkt. Auch das gehört dazu. Sie bleibt trotzdem.`},
-
-23:{title:"Das Liederbuch",date:"Ein Zwischenspiel",playlist:true,text:
-`Am 18. Oktober hatte sie ihm versprochen: „Ich sortiere dein Liederbuch spätestens, wenn wir uns das nächste Mal sehen.“ Der Erzähler hat schon einmal damit angefangen.
-
-Hier stehen alle Lieder, die er ihr in diesen Wochen eingesungen hat. Mit seiner Fünfzehn-Euro-Lagerfeuergitarre, in der Küche, auf dem Balkon, am freien Vormittag oder spät am Abend, wenn alle schliefen. „Sicher keine Meisterstücke“, schrieb er damals. Ihre Antwort darauf gilt bis heute:
-
-L> Ich mag deine schiefe Stimme und deine Lagerfeuergitarre, und jetzt nimm das hin.`},
-
-22:{title:"Das Zentralregister",date:"Ein Zwischenspiel",text:
+20:{art:"stempel",title:"Das Zentralregister",date:"Ein Zwischenspiel",text:
 `Wie in § 3 des Eilantrags vom 19. Oktober vorgesehen, wurde jede schuldhaft verursachte Verzögerung akribisch dokumentiert. Und nicht nur die. Es folgt ein Auszug aus dem Zentralregister für Unverschämtheiten, Frechheiten und sonstige Provokationen. Die Einträge betreffen beide Seiten.
 
 A> Eintrag Nr. 1 · 5. Oktober
@@ -983,7 +883,109 @@ A> Einlassung des Beschuldigten: „Aber er ist doch so hübsch geworden.“
 
 Die gesammelten Einträge bleiben, wie im Antrag festgelegt, „für zukünftige Gespräche, etwaige Neckereien und mögliche Vergeltungsmaßnahmen dauerhaft abrufbar“.`},
 
-24:{title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
+21:{art:"herzschlag",title:"Ein Herzschlag",date:"Dienstag, 3., bis Samstag, 7. November",text:
+`Am Dienstag fuhr sie mit dem Zug zu ihrem Vorstellungsgespräch, überpünktlich wie immer. Vor der Tür war sie unsicher, weil sie drinnen die Bewerberin vor ihr lachen hörte. Er drückte ihr von der Arbeit aus die Daumen.
+
+S> Hoffe, du hast alles rechtzeitig geschafft und es läuft gut. Bin gespannt, was du erzählst.
+
+Auf dem Heimweg sprach sie ihm auf:
+
+L> Ich habe mich gerade wieder ein bisschen beim Zugfahren mit meinen Storys abgelenkt. Sonst würde ich jetzt zu extrem über alles nachdenken, was ich gesagt habe.
+
+Ihre Storys, das waren Textabenteuer auf dem Handy, in denen sie selbst mitspielte. In diesen Wochen waren sie ihr Rückzugsort. Abends, wenn sie zum Reden zu müde war, spielte sie noch ein bisschen, bis ihr nach einer halben Stunde die Augen zufielen.
+
+Am Mittwochmorgen kam die Antwort.
+
+L> Absage 😮‍💨
+
+S> Oh, wie schade! Ärger dich nicht, sollte vielleicht nicht.
+
+Danach telefonierten sie, eine ganze Stunde lang, und nach einer kurzen Pause noch einmal achtunddreißig Minuten.
+
+Am Abend backte er mit Yasmin, einer jungen Freundin, die gerade Musikerin wird, einen Schokoladenkuchen, zum ersten Mal ganz ohne Mehl. Und weil er nicht anders konnte, schickte er ihr ein Foto davon.
+
+L> Hast du mir jetzt doch ein Kuchenbild geschickt? Das ist frech!
+
+S> Aber er ist doch so hübsch geworden.
+S> Ich würde ihn dir ja auch lieber bringen … Ich hätte glaube ich so viel Spaß, dich mit Essen zu versorgen …
+S> Schreib es auf meine Liste, aber ich konnte es mir jetzt nicht verkneifen, das zu erzählen.
+
+Als sie danach still wurde, fragte er, ob der Ärger über das Kuchenbild der Grund dafür sei.
+
+L> Das ist nun wirklich frech zu schreiben.
+
+Sie war nicht verärgert. Sie hatte ihren Mutterpass herausgesucht, den sie in zwei Tagen brauchen würde.
+
+L> Und dann nochmal Bens ganze Schwangerschaft durchgeblättert und mich darin verloren.
+L> Und dann noch mehr Trauben geholt.
+
+Am Donnerstag saß sie im Wartezimmer bei ihrer Frauenärztin. Am Abend kam eine Sprachnachricht.
+
+L> Heute ist ein richtig krasser Tag. Mir ist übel wie noch nie. … Ja, aber es ist soweit alles gut. Der Embryo ist zeitgerecht entwickelt. Herzschlag hat man gesehen. … Mein Mutterpass wurde auch ausgefüllt, und ich habe jetzt in drei Wochen den nächsten Termin. … Jetzt erst mal: Die erste Last ist ab.
+
+S> Erstmal herzlichen Glückwunsch. Das klingt doch alles ziemlich gut.
+
+Zwei Tage später schrieb er ihr noch einmal:
+
+S> Ich bekomme richtig Gänsehaut bei dem Gedanken, wie es war, das erste Mal den Herzschlag zu hören. Ich freue mich sehr für dich, weiß nicht, ob ich das schon gesagt hatte.
+S> Es passt irgendwie zu dir. Und falls ich irgendeine Form der Energie in diesem Universum habe, sei dir sicher, dass ich dir davon sende!
+
+In ihr schlugen jetzt zwei Herzen. Und irgendwo in Freiburg ein drittes, ziemlich heftig, wie man inzwischen weiß.`},
+
+22:{art:"mond",title:"Die stillen Wochen",date:"November",text:
+`Danach wurde es stiller. Bei ihr waren die Kinder krank, die Übelkeit kam jeden Morgen, die Tage waren voll, und abends fiel sie nur noch ins Bett. Am liebsten verkrümelte sie sich in ihre Geschichten und Hörbücher. Bei ihm kamen Spätschichten, Rollenspiel-Vorbereitungen bis nach Mitternacht und eine Woche, in der er seine eigenen Kinder kaum sah.
+
+S> Es tut mir sehr leid, dass wir diese Woche so wenig voneinander gehört haben. Ich vermisse es, mit dir so viel zu schreiben, aber ich merke auch, dass es gerade so sein muss, leider 🥺
+
+Am Samstag hatte sie ihr Krimidinner, auf das sie wochenlang hingearbeitet hatte. Die Gäste gaben ihm die Note 1,14. Auf der Heimfahrt, voller Endorphine, sprach sie ihm auf:
+
+L> Ich finde es so spannend von der Wahrnehmung her. Du entschuldigst dich, weil von dir irgendwie so wenig kam, und ich denke mir eigentlich: Von dir kam doch super viel, und ich war immer so kurz angebunden. … Warum fühlen wir uns dann irgendwie beide schlecht?
+
+Bei den Fianna erinnerten sich inzwischen die Ersten an sie. Einige von ihnen hatten sie schon 2017 auf einem ganz anderen Fest gesehen, damals noch mit Dreadlocks. „Ahhh, jetzt!“, sagte der König der Fianna. „Ich dachte doch, ich kenne sie irgendwoher.“
+
+Er überlegte, ob er sie in diesen Tagen lieber in Ruhe lassen sollte. Sie schrieb:
+
+L> Also du musst mich nicht in Ruhe lassen. … Es ist an sich schön zu wissen, wenn jemand an einen denkt. Wenn man einfach mal ein bisschen was lesen oder hören kann, ohne vielleicht selbst antworten zu müssen.
+L> Ich find's immer angenehm, zum Beispiel vom Rollenspiel zu hören, was du mir da alles erzählst. Füllt ein bisschen die Leere im Kopf.
+
+S> Ich denke viel an dich und habe ja auch immer wieder mal ein kurzes Lebenszeichen gesendet und auch von dir bekommen.
+S> Keine Sorge. Ich erwarte nichts und bekomme dennoch so viel von dir!
+
+Sie kaufte ein Buch mit Disney-Gutenachtgeschichten als Weihnachtsgeschenk und plante für die ganze Woche gesunde Gerichte: Bratwurst mit Sauerkraut und Kartoffelpüree, Fischstäbchen, Burger.
+
+S> Klingt lecker bei euch. Ich komme zum Abendessen vorbei, sag einfach, wann es passt. Ich koche auch mit, mache Abwasch und Massage nach dem Dessert 😉😅
+
+Zwischendurch erzählte sie ihm von früheren Live-Rollenspielen. Vom Krimidinner, auf dem sie nach Jahren viele alte Bekannte wiedergetroffen hatte:
+
+L> Und dass ich ja auch über 7 Jahre raus war, das merkt man auch. War auch echt schön beim Krimidinner, so viele bekannte Gesichter zu sehen. Schon verrückt, was in der Zwischenzeit alles passiert ist.
+
+Und von einer Cthulhu-Con in Frankreich:
+
+L> Also diese Cthulhu-Con war in dem Sinne richtig, richtig geil, weil wir waren ja in Frankreich auf einem Jagdschloss gewesen und es war alles IT. … Wir hatten IT ein Nachthemd und, was weiß ich, in meinem Nachtschrank eine Kerze und so. Das war richtig geil.
+L> Ich war die Küchenhilfe. … ich hatte eine Zwillingsschwester, die aus der Klapse abgehauen ist. … Ich hatte so ein Leibchen an und so Lederbänder, die aussahen wie alte Handschellen. Und es war halt blutverschmiert, und auch so Blut im Gesicht. Und ich bin dann immer so an den Fenstern entlanggehuscht. Die Köchin hat einmal echt geschrien, und die haben sich alle OT auch erschreckt.
+L> … Und dann habe ich einfach nur durchs Fenster gepiekt und dran gekratzt. Und da sind halt alle aufgeschrien voller Angst. … Und die haben mich halt gejagt über das ganze Grundstück.
+L> Ich hatte so ein Buch gemacht … mit Blutflecken, mit Haarsträhnen, mit Kinderliedertexten, aber halt so diesen ganzen sehr dunklen Texten. … Es hat richtig Spaß gemacht, das zu gestalten. Ich hoffe, du hältst mich jetzt nicht für krank. Aber ich liebe Horrorfilme.
+
+Er schrieb zurück:
+
+S> Oha, das klingt ja wirklich mal geil. Ich bin nicht so ein Horrorfilm-Typ, catcht mich einfach zu selten, aber live finde ich das schon geil.
+S> Ich mag es sehr, wenn du von deinen Larp-Erfahrungen erzählst. Du hast Liebe dafür, das merkt man.
+S> Und ja, ich bin mir mittlerweile sehr sicher, dass du eine dunkle Seite in dir hast, das brauchst du nicht mehr verbergen wollen. Aber solange du die mit Büchergestaltung und auf Rollenspiel auslebst, habe ich nur ein bisschen Angst vor dir.
+S> Wünsche dir schöne Träume von Eiscreme und Käsekuchen.
+
+Ein paar Tage später:
+
+S> Würde mich sehr freuen, dein freches Kichern mal wieder zu hören oder dein Lächeln mal wieder zu sehen.
+
+Und als ihr Kleiner in die Kita kam und die Eingewöhnung sie ihre letzten Kräfte kostete:
+
+S> Hoffe, du hast noch Kraft die Woche. Zwei Tage noch, dann hast du's geschafft. Gutes Durchhalten!
+
+Manchmal ist eine Verbindung laut, mit Herzen-Lawinen und Sprachnachrichten-Fluten bis tief in die Nacht. Und manchmal ist sie leise. Dann besteht sie aus einem Guten Morgen, einem kurzen Lebenszeichen und dem Wissen, dass der andere an einen denkt. Auch das gehört dazu. Sie bleibt trotzdem.`},
+
+23:{art:"tanne",title:"Die nächsten Tage"},
+
+24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
 `Liebe Lea,
 
 ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Dreiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
@@ -1015,7 +1017,6 @@ Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dies
 Danke, dass ich unsere Geschichte erzählen durfte.
 
 ~ Dein Erzähler`},
-
 };
 const PLAYLIST=[
  {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize.mp3"},
@@ -1042,7 +1043,6 @@ const PLAYLIST=[
  {d:"26. Oktober",t:"Lied vom 26. Oktober",f:"00003834"},
  {d:"2. November",t:"Lied vom 2. November",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628"},
 ];
-const TITLES={16:"Lieber einen Moment mit dir",17:"Pinguinklatschen",18:"Das Buch, das sie schreiben wollte",19:"Ein Herzschlag",20:"Die stillen Wochen",21:"Die nächsten Tage",22:"Das Zentralregister",23:"Das Liederbuch",24:"Was der Erzähler noch sagen wollte"};
 const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
 const YEAR=2026;
 const RIDDLE="Wir haben uns gesehen, bevor wir uns kannten. Kennengelernt haben wir uns erst, als wir einander nicht mehr sehen konnten.";

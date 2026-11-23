@@ -29,7 +29,7 @@ const { chromium, devices } = require('playwright');
         if (bk.bottom > innerHeight + 1 || bk.right > innerWidth + 1) out.problems.push('book outside viewport @' + i);
       }
       for (const [sec, f] of FLOW) {
-        if (!sections().includes(sec) || sec === 'letter') continue;
+        if (!sections().includes(sec) || sec === 'letter' || sec.endsWith('t')) continue;
         // Kopf in Spalte 0?
         const host = document.createElement('div'); host.className = 'measure'; host.lang = 'de'; document.body.append(host);
         const el = f.el.cloneNode(true); el.style.transform = ''; host.append(el);

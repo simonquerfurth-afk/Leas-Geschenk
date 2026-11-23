@@ -28,7 +28,7 @@ function txt(t){
 const heartSVG=(c="#7a2230")=>`<svg viewBox="0 0 200 204" aria-hidden="true">${HEART_SVG.replaceAll("{C}",c)}</svg>`;
 const RULE=`<svg class="rule" viewBox="0 0 150 12" aria-hidden="true"><path d="M3 6Q40 4.7 67 6Q40 7.3 3 6ZM147 6Q110 4.7 83 6Q110 7.3 147 6Z" fill="currentColor"/><path d="M75 2.2L78.8 6 75 9.8 71.2 6Z" fill="currentColor"/></svg>`;
 const SPARK=`<svg class="spark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0Q9.3 6.7 16 8Q9.3 9.3 8 16Q6.7 9.3 0 8Q6.7 6.7 8 0Z" fill="currentColor"/></svg>`;
-const vigSVG=n=>(typeof ART!=="undefined"&&ART[n])?ART[n]:heartSVG();
+const vigSVG=n=>{const a=door(n).art;return(typeof ART!=="undefined"&&ART[a])?ART[a]:heartSVG()};
 const BOOK_TITLE="Herzen im Gleichtakt";
 
 /* ======================= Seitenmaße ======================= */
@@ -59,68 +59,92 @@ function computeLayout(){
 
 /* ======================= Inhalte der Abschnitte ======================= */
 // Jeder Abschnitt (Kapitel, Brief) ist ein einziger Textfluss in Spalten von Seitengröße; Seite c zeigt Spalte c.
+// Kapitel gibt es in zwei Fassungen: "ch5" mit Kapitelkopf im Text, "ch5t" nur Text (Kopf steht dann auf einer eigenen linken Seite).
 const FLOW=new Map();
 let letterOpen=store.get("brief")==="1";
-function sections(){const s=[];for(let n=1;n<=24;n++){if(!isOpen(n))break;s.push("ch"+n)}if(letterOpen&&isOpen(24))s.push("letter");return s}
-function secTitle(sec){if(sec==="letter")return"";const n=+sec.slice(2);return(DOORS[n]||{}).title||TITLES[n]||""}
+const door=n=>DOORS[n]||{title:"…"};
+const secN=sec=>parseInt(sec.slice(2));
+function sections(){const s=[];for(let n=1;n<=24;n++){if(!isOpen(n))break;s.push("ch"+n);if(L.spread)s.push("ch"+n+"t")}if(letterOpen&&isOpen(24))s.push("letter");return s}
+function secTitle(sec){return sec==="letter"?"":door(secN(sec)).title}
+function headHTML(n){const d=door(n);return `<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${n}</div><div class="vig">${vigSVG(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}`}
 function makeFlow(sec){
   const el=document.createElement("div");el.className="flowbox";el.dataset.sec=sec;
   if(sec==="letter"){el.classList.add("letterbox");
     el.innerHTML=`<div class="letter" id="ltr" tabindex="-1" aria-label="Brief">${LETTER.split(/\n\s*\n/).map(p=>p.startsWith("~ ")?`<p class="sig">${esc(p.slice(2))}</p>`:`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div><i class="endmark"></i>`;return el}
-  const n=+sec.slice(2),d=DOORS[n]||{title:TITLES[n]||"…"};
-  el.innerHTML=`<header class="opener"><div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${n}</div><div class="vig">${vigSVG(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}</header>`
+  const n=secN(sec),d=door(n);
+  el.innerHTML=(sec.endsWith("t")?"":`<header class="opener">${headHTML(n)}</header>`)
     +`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML():""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
   return el;
 }
+// beide Fassungen eines Kapitels gleich ändern (z. B. nach dem Absenden eines Formulars)
+const eachVariant=(n,fn)=>["ch"+n,"ch"+n+"t"].forEach(s=>{const f=FLOW.get(s);if(f)fn(f.el)});
+// Satzspiegel-Stufen gegen fast leere Schlussseiten: t1–t3 setzen enger (die letzte Seite fällt weg),
+// l2/l1 setzen lockerer (die letzte Seite wird voller). Nur wenn die letzte Seite zu weniger als 40 % gefüllt ist.
+const DENSITY=["t1","t2","t3","l0","l1","l2"];
 function paginate(){
   const host=div("measure");host.setAttribute("aria-hidden","true");host.lang="de";document.body.append(host);
   const secs=sections();
-  for(const s of secs){if(!FLOW.has(s))FLOW.set(s,{el:makeFlow(s),cols:1});const f=FLOW.get(s);f.el.style.transform="";host.append(f.el)}
-  const step=L.tw+L.cg;
-  for(const s of secs){const f=FLOW.get(s),r=f.el.getBoundingClientRect(),col=el=>Math.floor((el.getBoundingClientRect().left-r.left+2)/step);
-    f.cols=Math.max(1,col(f.el.querySelector(".endmark"))+1);f.marks={};f.el.querySelectorAll("[data-mark]").forEach(m=>f.marks[m.dataset.mark]=col(m))}
+  for(const s of secs){if(!FLOW.has(s))FLOW.set(s,{el:makeFlow(s),cols:1});const f=FLOW.get(s);f.el.style.transform="";f.el.classList.remove(...DENSITY,"noorn");host.append(f.el)}
+  const step=L.tw+L.cg,measure=s=>{const f=FLOW.get(s),r=f.el.getBoundingClientRect(),m=f.el.querySelector(".endmark").getBoundingClientRect();
+    f.cols=Math.max(1,Math.floor((m.left-r.left+2)/step)+1);f.last=(m.top-r.top)/L.th};
+  const setLv=(s,lv)=>{const c=FLOW.get(s).el.classList;c.remove(...DENSITY);if(lv)c.add(lv)};
+  secs.forEach(measure);
+  const orig=new Map(secs.map(s=>[s,{cols:FLOW.get(s).cols,last:FLOW.get(s).last}]));
+  // steht auf der letzten Seite nur noch das Schluss-Sternchen, entfällt es
+  secs.filter(s=>orig.get(s).cols>1&&orig.get(s).last<.12).forEach(s=>{const f=FLOW.get(s);f.el.classList.add("noorn");measure(s);
+    if(f.cols<orig.get(s).cols)orig.set(s,{cols:f.cols,last:f.last});else{f.el.classList.remove("noorn");measure(s)}});
+  let cand=secs.filter(s=>orig.get(s).cols>1&&orig.get(s).last<.4);
+  for(const lv of ["t1","t2","t3"]){if(!cand.length)break;cand.forEach(s=>setLv(s,lv));cand.forEach(measure);cand=cand.filter(s=>FLOW.get(s).cols>=orig.get(s).cols)}
+  for(const lv of ["l2","l1","l0",""]){if(!cand.length)break;cand.forEach(s=>setLv(s,lv));cand.forEach(measure);
+    cand=cand.filter(s=>{const f=FLOW.get(s),o=orig.get(s);return lv&&!(f.cols===o.cols&&f.last>o.last)})}
+  for(const s of secs){const f=FLOW.get(s),r=f.el.getBoundingClientRect();f.marks={};
+    f.el.querySelectorAll("[data-mark]").forEach(m=>f.marks[m.dataset.mark]=Math.floor((m.getBoundingClientRect().left-r.left+2)/step))}
   for(const s of secs)FLOW.get(s).el.remove();
   host.remove();
 }
 
 /* ======================= Das Buch als Seitenfolge ======================= */
-// Index 0 ist die erste rechte Seite. Gerade Indizes sind rechte Seiten; jedes Kapitel beginnt auf einer rechten Seite.
-//   0 Titel · 1 Impressum · 2 Widmung · 3/4 Inhalt · 5 Motto · ab 6 die Kapitel
-const FRONT=6;
-let pages=[],chStart={},letterStart=-1,complete=false;
+// Index 0 ist die erste rechte Seite, gerade Indizes sind rechte Seiten. Der Kapiteltext beginnt immer auf einer rechten Seite:
+// fällt der Anfang auf eine linke Seite, wird sie zur Kapitel-Titelseite (Nummer, Bild, Titel, Lied) – so gibt es keine Leerseiten.
+//   Doppelseiten: 0 Titel · 1 Impressum · 2 Widmung und Motto · 3/4 Inhalt · ab 5 die Kapitel
+//   Einzelseiten: 0 Titel · 1 Widmung und Motto · 2/3 Inhalt · ab 4 die Kapitel
+let pages=[],chStart={},letterStart=-1,complete=false,front=4;
 function buildBook(){
   pages=[];chStart={};letterStart=-1;
-  const push=d=>pages.push(d),recto=()=>{if(L.spread&&pages.length%2)push({k:"blank"})};
-  push({k:"title"});push({k:"colophon"});push({k:"ded"});push({k:"toc",part:1});push({k:"toc",part:2});push({k:"epi"});
-  for(let n=1;n<=24;n++){recto();chStart[n]=pages.length;
-    if(!isOpen(n)){push({k:"sealed",n});break}
-    const f=FLOW.get("ch"+n);for(let c=0;c<f.cols;c++)push({k:"flow",sec:"ch"+n,col:c,n})}
+  const push=d=>pages.push(d),verso=()=>L.spread&&pages.length%2===1;
+  push({k:"title"});if(L.spread)push({k:"colophon"});push({k:"ded"});push({k:"toc",part:1});push({k:"toc",part:2});
+  front=pages.length;
+  for(let n=1;n<=24;n++){chStart[n]=pages.length;
+    if(!isOpen(n)){if(verso()){push({k:"sealedL",n});push({k:"sealed",n,bare:true})}else push({k:"sealed",n});break}
+    let sec="ch"+n;if(verso()){push({k:"chtitle",n});sec+="t"}
+    const f=FLOW.get(sec);for(let c=0;c<f.cols;c++)push({k:"flow",sec,col:c,n})}
   complete=isOpen(24);
-  if(complete&&letterOpen&&FLOW.has("letter")){recto();letterStart=pages.length;const f=FLOW.get("letter");for(let c=0;c<f.cols;c++)push({k:"flow",sec:"letter",col:c})}
+  if(complete&&letterOpen&&FLOW.has("letter")){letterStart=pages.length;const f=FLOW.get("letter");for(let c=0;c<f.cols;c++)push({k:"flow",sec:"letter",col:c})}
 }
 const pageAt=i=>i<0?{k:"endpaper"}:i<pages.length?pages[i]:{k:"void"};
 const norm=i=>L.spread?2*Math.floor((i+1)/2):i;
 const maxPos=()=>norm(pages.length-1);
 const step=()=>L.spread?2:1;
-function folio(i){const d=pageAt(i);return(i<FRONT||d.k==="blank"||d.k==="void"||d.k==="endpaper")?"":String(i-FRONT+1)}
+const tocAt=()=>pages.findIndex(d=>d.k==="toc");
+function folio(i){const d=pageAt(i);return(i<front||d.k==="void"||d.k==="endpaper")?"":String(i-front+1)}
 
 /* ======================= Seiten zeichnen ======================= */
 function staticHTML(d){
   switch(d.k){
     case"title":return titleHTML();
     case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p><p>Gesetzt aus der Cormorant Garamond<br>und der IM Fell English</p><p>Ein Exemplar, für Lea</p></div>`;
-    case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil es dein Wunsch war.</p>${SPARK}</div>`;
-    case"epi":return `<div class="pc epipage">${SPARK}<blockquote class="epi"><span>„Esmundix, warum singen wir eigentlich?“</span><span>„Weil es unseren Herzschlag gleichsetzt.“</span></blockquote></div>`;
+    case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil es dein Wunsch war.</p>${SPARK}<blockquote class="epi"><span>„Esmundix, warum singen wir eigentlich?“</span><span>„Weil es unseren Herzschlag gleichsetzt.“</span></blockquote></div>`;
+    case"chtitle":return `<div class="pc chtitle" data-fk="${d.n}">${headHTML(d.n)}</div>`;
+    case"sealedL":return `<div class="pc lockpage" data-fk="L"><div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div><div class="vig">${heartSVG()}</div><div class="opens">noch versiegelt</div></div>`;
     case"toc":return tocHTML(d.part);
-    case"sealed":return `<div class="pc lockpage"><div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div><img class="sealimg" src="img/seal.webp" alt="Wachssiegel mit dem Herz" width="360" height="360" decoding="async"><div class="opens">öffnet am ${d.n}. Dezember</div></div>`;
-    case"blank":return `<div class="pc blankpage">${SPARK}</div>`;
+    case"sealed":return `<div class="pc lockpage"${d.bare?` data-fk="R"`:""}>${d.bare?"":`<div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div>`}<img class="sealimg" src="img/seal.webp" alt="Wachssiegel mit dem Herz" width="360" height="360" decoding="async"><div class="opens">öffnet am ${d.n}. Dezember</div></div>`;
   }
   return "";
 }
 function titleHTML(){return `<div class="pc titlepage"><div class="tp-main"><h1 class="tt">Herzen<br>im Gleichtakt</h1>${RULE}<div class="sub">Ein Adventskalender für Lea</div></div><div class="imprint">Advent · MMXXVI</div></div>`}
 function tocHTML(part){const a=part===1?1:13;
   return `<div class="pc tocpage"><div class="tochead"${part===1?"":` aria-hidden="true" style="visibility:hidden"`}>INHALT</div><div class="toc-part">${part===1?"Erster Teil":"Zweiter Teil"}</div><ul class="toc">${tocItems(a,a+11)}</ul><div class="orn">${RULE}</div></div>`}
-function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const o=isOpen(n),t=o?(DOORS[n]?.title||TITLES[n]||"…"):"Versiegelt",p=o&&chStart[n]!=null?folio(chStart[n]):"";
+function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const o=isOpen(n),t=o?door(n).title:"Versiegelt",p=o&&chStart[n]!=null?folio(chStart[n]):"";
   h+=`<li class="${o?"":"locked"} ${(!preview&&today()===dDate(n))?"today":""}"><button type="button" data-go="${n}" ${o?"":`aria-disabled="true"`} aria-label="${ORD[n]} Kapitel: ${esc(t)}${p?", Seite "+p:""}"><span class="no">${n}</span><span class="ti">${esc(t)}</span><span class="pgno">${p}</span></button></li>`}
   return h}
 // ein Seitenblatt (ohne Text des Abschnitts; der kommt als Fenster dazu)
@@ -130,7 +154,7 @@ function frame(i,side){
   if(d.k==="endpaper"){f.classList.add("inside");f.innerHTML=`<img src="img/endpaper.webp" alt="Marmoriertes Vorsatzpapier mit Exlibris: Lea. Dieses Buch gehört dir." width="900" height="1230" decoding="async">`;return f}
   let h="";
   if(d.k==="flow"&&d.col>0&&d.sec!=="letter")h+=`<div class="rh" aria-hidden="true">${esc(L.spread&&side==="l"?BOOK_TITLE:secTitle(d.sec))}</div>`;
-  const fo=folio(i);if(fo)h+=`<span class="folio${(d.k==="flow"&&d.col===0)||d.k==="sealed"?" c":""}" aria-hidden="true">${fo}</span>`;
+  const fo=folio(i);if(fo)h+=`<span class="folio${(d.k==="flow"&&d.col===0)||/^(sealed|sealedL|chtitle)$/.test(d.k)?" c":""}" aria-hidden="true">${fo}</span>`;
   f.innerHTML=h+staticHTML(d);
   return f;
 }
@@ -142,7 +166,7 @@ function win(sec,col,two,clone){
 // statische Seiten so weit verkleinern, dass sie passen (z. B. Inhaltsverzeichnis im flachen Querformat)
 const fitCache=new Map();
 function fit(pc,measure){
-  const k=pc.className;let s=fitCache.get(k);
+  const k=pc.className+(pc.dataset.fk||"");let s=fitCache.get(k);
   if(s==null&&measure){s=1;pc.style.fontSize="";for(let i=0;i<12&&pc.scrollHeight>pc.clientHeight+1;i++){s*=.94;pc.style.fontSize=s+"em"}fitCache.set(k,s)}
   else if(s&&s!==1)pc.style.fontSize=s+"em";
 }
@@ -166,7 +190,7 @@ function render(at){
   updateChrome();
 }
 function updateChrome(){
-  const mx=maxPos(),atToc=norm(3)===pos||(!L.spread&&pos===4);
+  const mx=maxPos(),t=tocAt(),atToc=norm(t)===pos||(!L.spread&&pos===t+1);
   for(const id of ["bNext","sNext"]){const b=document.getElementById(id);if(b)b.disabled=pos>=mx}
   for(const id of ["bToc","sToc"]){const b=document.getElementById(id);if(b)b.disabled=atToc}
   const prog=mx?pos/mx:0,bk=document.getElementById("book");
@@ -189,11 +213,11 @@ function beginTurn(to){
   if(dir>0){if(sp&&oldL){under=oldL;under.style.left="0px"}}
   else if(oldR){under=oldR;under.style.left=rx}
   const blank=()=>div("pg l");
-  const front=(dir>0?oldR:snap(to,"r"))||div("pg r"),back=sp?((dir>0?snap(to-1,"l"):oldL)||blank()):blank();
+  const face=(dir>0?oldR:snap(to,"r"))||div("pg r"),back=sp?((dir>0?snap(to-1,"l"):oldL)||blank()):blank();
   const leaf=div("leaf"),sf=div("shade"),sb=div("shade");leaf.style.left=rx;
-  front.classList.add("front");back.classList.add("back");front.style.left=back.style.left="0px";
+  face.classList.add("front");back.classList.add("back");face.style.left=back.style.left="0px";
   if(!sp&&back.classList.contains("l"))back.classList.add("paper");
-  front.append(sf);back.append(sb);leaf.append(front,back);
+  face.append(sf);back.append(sb);leaf.append(face,back);
   lay.append(...[under,castL,castR,leaf].filter(Boolean));P.append(lay);
   const persp=Math.round((sp?4:4.5)*L.pw);
   T={from,to,dir,p:0,queued:null,
@@ -205,7 +229,7 @@ function beginTurn(to){
     end(ok){lay.remove();if(!ok)render(from);const q=this.queued;T=null;
       if(pendingLayout){pendingLayout=false;relayout(true)}
       else if(q!=null&&q!==pos)flipTo(q);
-      if(ok&&focusAfter){focusAfter=false;const h=document.querySelector("#pages > .pg.r h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}};
+      if(ok&&focusAfter){focusAfter=false;const h=document.querySelector("#pages .chtitle h2, #pages > .pg.r .opener h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}};
   T.set(0);
   return T;
 }
@@ -222,7 +246,7 @@ const target=()=>T?(T.queued??T.to):pos;
 function next(){if(isClosed){openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step())}
 function prev(fromTap){if(isClosed)return;const b=target();if(b-step()>=0)flipTo(b-step());else if(!T&&!fromTap)renderClosed()}
 const goChapter=n=>{if(chStart[n]!=null){focusAfter=true;flipTo(chStart[n])}};
-const goToc=()=>flipTo(3);
+const goToc=()=>flipTo(tocAt());
 
 // Ziehen mit dem Finger (oder der Maus): das Blatt folgt; loslassen nach gut einem Drittel oder mit Schwung schlägt es um
 let drag=null,swallowUntil=0;
@@ -306,12 +330,18 @@ async function enterBook(at,fade){
   document.getElementById("book").addEventListener("pointerdown",onDown);
   render(norm(at));
 }
-// Position über eine Neuberechnung retten: Abschnitt + relative Stelle darin
-function anchorOf(i){const d=pageAt(L.spread&&pageAt(i-1).k==="flow"?i-1:i);
-  if(d.k==="flow")return{sec:d.sec,frac:d.col/Math.max(1,FLOW.get(d.sec).cols)};return{k:d.k,part:d.part,n:d.n}}
+// Position über eine Neuberechnung retten: Kapitel + relative Stelle darin
+function anchorOf(i){
+  const l=pageAt(i-1),j=L.spread&&(l.k==="flow"||l.k==="chtitle")?i-1:i,d=pageAt(j);
+  if(d.k==="flow")return{n:d.n,sec:d.sec==="letter"?"letter":null,frac:d.col/Math.max(1,FLOW.get(d.sec).cols)};
+  if(d.k==="chtitle")return{n:d.n,frac:0};
+  return{k:d.k,part:d.part,n:d.n};
+}
 function posOf(a){
-  if(a.sec){const f=FLOW.get(a.sec),st=a.sec==="letter"?letterStart:chStart[+a.sec.slice(2)];if(f&&st>=0&&st!=null)return st+Math.round(a.frac*f.cols)}
-  const i=pages.findIndex(d=>d.k===a.k&&d.part===a.part&&d.n===a.n);return i<0?0:i;
+  if(a.sec==="letter"&&letterStart>=0){const f=FLOW.get("letter");return letterStart+Math.min(f.cols-1,Math.round(a.frac*f.cols))}
+  if(a.frac!=null&&chStart[a.n]!=null){if(!a.frac)return chStart[a.n];
+    const idx=[];pages.forEach((d,k)=>{if(d.k==="flow"&&d.n===a.n)idx.push(k)});return idx.length?idx[Math.min(idx.length-1,Math.round(a.frac*idx.length))]:chStart[a.n]}
+  const k=pages.findIndex(d=>d.k===a.k&&d.part===a.part&&d.n===a.n);return k<0?0:k;
 }
 let pendingLayout=false;
 function relayout(force){
@@ -351,8 +381,10 @@ function openDoc(name,opener){
 /* ======================= Lieder ======================= */
 // Die Abspieler leben außerhalb der Seiten, damit ein Lied beim Umblättern weiterläuft.
 const SRC={},SONGT={},AUD={};
+const isPlaying=k=>AUD[k]&&!AUD[k].paused;
+const barW=k=>{const a=AUD[k];return a&&a.duration?(a.currentTime/a.duration*100).toFixed(1)+"%":"0"};
 function songHTML(sg,n){const k="s"+n;
-  if(sg.src){SRC[k]=sg.src;SONGT[k]=sg.t;return `<div class="song"><button type="button" class="play" data-audio="${k}" aria-label="${esc(sg.t)} abspielen">▶</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i data-bar="${k}"></i></div></div></div>`}
+  if(sg.src){SRC[k]=sg.src;SONGT[k]=sg.t;const on=isPlaying(k);return `<div class="song"><button type="button" class="play" data-audio="${k}" aria-label="${on?"Pause: ":""}${esc(sg.t)}${on?"":" abspielen"}">${on?"❚❚":"▶"}</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i data-bar="${k}" style="width:${barW(k)}"></i></div></div></div>`}
   if(sg.href)return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">anhören ↗</a></div>`;
   return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
 }
@@ -383,7 +415,7 @@ function nowPlaying(k,stopped){
 }
 
 // nach einer Änderung im Text die Seite zeigen, auf der das Formular bzw. der Umschlag jetzt steht
-function showMark(n,m){const f=FLOW.get("ch"+n);if(!isClosed&&!T&&f&&f.marks&&f.marks[m]!=null&&chStart[n]!=null)render(norm(chStart[n]+f.marks[m]))}
+function showMark(n,m){const i=pages.findIndex(d=>d.k==="flow"&&d.n===n);if(isClosed||T||i<0)return;const f=FLOW.get(pages[i].sec);if(f.marks&&f.marks[m]!=null)render(norm(i+f.marks[m]))}
 
 /* ======================= Nikolaus ======================= */
 function nikoHTML(){if(store.get("niko")==="1")return `<div class="niko"><div class="msg">Der Nikolaus weiß Bescheid.</div></div>`;
@@ -396,7 +428,7 @@ async function nikoSubmit(f){
   er.textContent="Wird überbracht …";
   try{const db=await claude.use("db");if(!db)throw{code:"not_granted"};
     await db.collection("nikolaus").add({name:v("nN"),strasse:v("nS"),ort:v("nO"),zeit:new Date().toISOString()});
-    store.set("niko","1");f.outerHTML=`<div class="niko" data-mark="niko"><div class="msg">Der Nikolaus weiß Bescheid.</div></div>`;relayout(true);showMark(6,"niko");
+    store.set("niko","1");eachVariant(6,el=>{const x=el.querySelector("form.niko");if(x)x.outerHTML=`<div class="niko" data-mark="niko"><div class="msg">Der Nikolaus weiß Bescheid.</div></div>`});relayout(true);showMark(6,"niko");
   }catch(x){er.textContent="Die Botschaft kam nicht an. Bitte versuch es gleich noch einmal."}
 }
 
@@ -413,7 +445,7 @@ function codeSubmit(f){
   if(ins.map(i=>i.value).join("").toLowerCase().replace(/[^a-z]/g,"")!=="loveisblind"){ins.forEach(i=>{i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake")});return}
   document.activeElement&&document.activeElement.blur();
   letterOpen=true;store.set("brief","1");
-  document.getElementById("fin").innerHTML=envHTML();
+  eachVariant(24,el=>{const x=el.querySelector(".finale");if(x)x.innerHTML=envHTML()});
   relayout(true);showMark(24,"fin");
   const env=document.getElementById("fEnv");if(env)env.focus({preventScroll:true});
 }

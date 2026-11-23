@@ -129,6 +129,19 @@ body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:tran
 .tw.two{top:var(--mt);left:var(--mo);width:calc(var(--tw) * 2 + var(--cg))}
 .flowbox{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);column-width:var(--tw);column-count:1;column-gap:var(--cg);column-fill:auto;orphans:2;widows:2}
 .endmark{display:block;height:0}
+/* Satzspiegel-Stufen gegen fast leere Schlussseiten (werden beim Umbrechen pro Kapitel gewählt) */
+.flowbox.t1{line-height:1.46}
+.flowbox.t2{line-height:1.43;font-size:.975em}
+.flowbox.t3{line-height:1.41;font-size:.955em}
+.flowbox:is(.t1,.t2,.t3) .flow p{margin-bottom:.42em}
+.flowbox:is(.t1,.t2,.t3) .flow .q{margin:.1em 0 .5em}
+.flowbox.l1{line-height:1.53}
+.flowbox.l2{line-height:1.56}
+.flowbox.l0 .flow p{margin-bottom:.88em}
+.flowbox.l0 .flow .q{margin:.3em 0 1em}
+.flowbox.noorn .fin-orn{display:none}
+.flowbox:is(.l1,.l2) .flow p{margin-bottom:1em}
+.flowbox:is(.l1,.l2) .flow .q{margin:.35em 0 1.1em}
 .measure{position:fixed;left:-30000px;top:0;width:var(--tw);height:var(--th);visibility:hidden;pointer-events:none;font-size:var(--fs);line-height:1.5;color:var(--ink)}
 /* Kolumnentitel und Seitenzahl */
 .rh{position:absolute;top:calc(var(--mt) * .46);transform:translateY(-50%);left:var(--mi);width:var(--tw);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -146,7 +159,7 @@ body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:tran
 .flow .q{margin:.2em 0 .85em;hyphens:manual;-webkit-hyphens:manual}
 .flow > :last-child{margin-bottom:0}
 .att{break-inside:avoid;margin:.4em 0 1em;display:flex;flex-direction:column;align-items:center;gap:8px}
-.attbtn{all:unset;cursor:pointer;position:relative;display:block;width:min(86%,calc(var(--th) * .55));margin:6px 0 12px}
+.attbtn{all:unset;cursor:pointer;position:relative;display:block;width:min(86%,calc(var(--th) * .48));margin:6px 0 12px}
 .attbtn:focus-visible{outline:2px solid var(--wax);outline-offset:6px}
 .attbtn img{display:block;width:100%;height:auto;aspect-ratio:910/1287;background:#fff;box-shadow:1px 3px 8px rgba(40,25,10,.3)}
 .attbtn .front{position:relative;transform:rotate(-1.8deg)}
@@ -155,7 +168,8 @@ body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:tran
 .doc{break-inside:avoid;margin:.3em 0 1em;padding:.6em .75em;border:1px solid rgba(160,128,76,.55);box-shadow:1px 2px 0 rgba(150,120,70,.35);
   background:#fbf4e2 url(img/paper.webp) 0 0/384px 384px;background-blend-mode:multiply;
   font-family:"Courier New",Courier,monospace;font-size:.72em;line-height:1.5;color:#3a2a1c;hyphens:manual;-webkit-hyphens:manual}
-.flow .niko{break-inside:avoid;margin-top:.6em}
+.flow .niko{margin-top:.6em}
+.niko .note,.niko label,.niko .send{break-inside:avoid}
 .flow .sig{text-align:right;margin-top:.6em;font-family:var(--f-hand);font-size:1.4em}
 .flow .ps{font-style:italic;font-size:.92em;color:var(--ink-soft);margin-top:1.2em}
 .flow.brief > p:first-child{font-family:var(--f-hand);font-size:1.4em;text-align:left}
@@ -215,12 +229,19 @@ h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;
 .colophon{justify-content:flex-end;align-items:center;text-align:center;font-size:.74em;line-height:1.55;color:var(--ink-soft)}
 .colophon p{margin:0 0 .5em}
 .colophon .ct{font-family:var(--f-title);letter-spacing:.12em;color:var(--ink)}
-.dedpage{align-items:center;justify-content:center;text-align:center;gap:1.4em;padding-bottom:12%}
+.dedpage{align-items:center;justify-content:center;text-align:center;gap:1.3em;padding-bottom:8%}
 .dedpage .ded{margin:0;font-style:italic;font-size:1.2em;line-height:1.45;color:var(--ink);text-wrap:balance}
-.epipage{align-items:center;justify-content:center;text-align:center;gap:1.1em;padding-bottom:8%}
-.epipage .epi{margin:0;font-style:italic;font-size:1.05em;line-height:1.55;color:var(--ink-soft);text-wrap:balance}
-.epipage .epi span{display:block}
-.blankpage{align-items:center;justify-content:center;opacity:.45}
+.dedpage .epi{margin:0;font-style:italic;font-size:1.05em;line-height:1.55;color:var(--ink-soft);text-wrap:balance}
+.dedpage .epi span{display:block}
+/* Kapitel-Titelseite (links), wenn der Text gegenüber auf der rechten Seite beginnt */
+.chtitle{align-items:center;justify-content:center;text-align:center;padding-bottom:6%}
+.chtitle .eyebrow{margin-bottom:.2em}
+.chtitle .chap-no{font-size:calc(3.4em * var(--hs));margin-bottom:.35em}
+.chtitle .vig{width:calc(var(--th) * .34 * var(--hs));height:calc(var(--th) * .26 * var(--hs));margin:0 auto .8em}
+.chtitle h2{font-size:1.85em;margin-bottom:.25em}
+.chtitle .date{font-size:1.3em}
+.chtitle .song{margin-top:1.1em;width:100%;text-align:left}
+.lockpage .vig{width:calc(var(--th) * .2);height:calc(var(--th) * .2);margin:.6em auto}
 
 /* Inhaltsverzeichnis, über zwei Seiten */
 .tocpage{font-size:var(--tocfs,1em)}
