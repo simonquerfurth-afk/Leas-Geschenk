@@ -507,6 +507,7 @@ document.fonts.addEventListener?.("loadingdone",()=>{if(!isClosed){clearTimeout(
 app.addEventListener("click",e=>{
   if(performance.now()<swallowUntil){e.preventDefault();e.stopPropagation();return}
   const t=e.target;
+  const ib=t.closest("[data-info]");if(ib){showInfo(ib.dataset.info);return}
   const au=t.closest("[data-audio]");if(au){toggleAudio(au.dataset.audio);return}
   const g=t.closest("[data-go]");if(g){if(g.getAttribute("aria-disabled")!=="true")goChapter(+g.dataset.go);return}
   const d=t.closest("[data-doc]");if(d){openDoc(d.dataset.doc,d);return}
@@ -532,8 +533,14 @@ const isPlaying=k=>AUD[k]&&!AUD[k].paused;
 const barW=k=>{const a=AUD[k];return a&&a.duration?(a.currentTime/a.duration*100).toFixed(1)+"%":"0"};
 // Zeichen des Widders (♈) als Linienzeichnung, damit Android kein buntes Emoji daraus macht
 const ARIES=`<svg class="aries" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10.5M12 10.5C12 5.6 9.6 3 6.8 3 4.6 3 3 4.6 3 6.6 3 8.4 4.3 9.8 6 9.8M12 10.5C12 5.6 14.4 3 17.2 3 19.4 3 21 4.6 21 6.6 21 8.4 19.7 9.8 18 9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+// aufklappbare Beschreibung (z. B. Sternzeichen) als Blatt über dem Buch
+function showInfo(key){const d=INFO[key];if(!d)return;document.getElementById("infodlg")?.remove();
+  const g=document.createElement("dialog");g.id="infodlg";g.lang="de";g.className="infodlg paper";
+  g.innerHTML=`<div class="ib" tabindex="-1" autofocus><div class="it">${esc(d.t)}</div><div class="is">${esc(d.sub)}</div>${d.text.split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div><form method="dialog"><button class="ic">schließen</button></form>`;
+  g.addEventListener("click",e=>{if(e.target===g)g.close()});g.addEventListener("close",()=>g.remove());document.body.append(g);g.showModal();g.scrollTop=0}
 function songHTML(sg,n){const k="s"+n;
   if(sg.src){SRC[k]=sg.src;SONGT[k]=sg.t;const on=isPlaying(k);return `<div class="song"><button type="button" class="play" data-audio="${k}" aria-label="${on?"Pause: ":""}${esc(sg.t)}${on?"":" abspielen"}">${on?"❚❚":"▶"}</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i data-bar="${k}" style="width:${barW(k)}"></i></div></div></div>`}
+  if(sg.info)return `<div class="song"><span class="note" aria-hidden="true">${sg.icon==="widder"?ARIES:"♪"}</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><button type="button" class="infob" data-info="${esc(sg.info)}">${esc(sg.cta||"lesen")} ›</button></div>`;
   if(sg.href)return `<div class="song"><span class="note" aria-hidden="true">${sg.icon==="widder"?ARIES:"♪"}</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">${esc(sg.cta||"anhören")} ↗</a></div>`;
   return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
 }

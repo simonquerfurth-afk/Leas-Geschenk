@@ -191,7 +191,7 @@ An diesem Abend war er auf einer Hochzeit, und sie konnten nicht schreiben. Kurz
 
 L> Ist es okay zu sagen, dass es komisch ist, dass wir heute Abend nicht schreiben können? Ich hab mich irgendwie dran gewöhnt, so als Tagesabschluss.`},
 
-5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Sternzeichen Widder",by:"21. März bis 20. April · das erklärt so einiges",href:"https://de.wikipedia.org/wiki/Widder_(Tierkreiszeichen)",icon:"widder",cta:"lesen"},text:
+5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Sternzeichen Widder",by:"21. März bis 20. April · das erklärt so einiges",icon:"widder",cta:"lesen",info:"widder"},text:
 `Von der Hochzeit kam er spät und beschwingt zurück, und plötzlich wurde geflirtet. Sie hatte ihm am Abend ein Foto schicken wollen und es sich dann anders überlegt. Es war ein Bild von ihr im Hochzeitskleid, und sie fand es plötzlich „zuuuuu kitschig“.
 
 L> Du hast mich mit deiner Flirterei angesteckt, schäm dich.
@@ -1043,6 +1043,18 @@ const PLAYLIST=[
  {d:"26. Oktober",t:"Eine gute Nachricht",f:"00003834",teil:2},
  {d:"2. November",t:"Kann mich irgendjemand hören",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628",teil:2},
 ];
+// Kleine Charakterkunde zum Sternzeichen, aufklappbar im Kapitel „Widderfrau“
+const INFO={widder:{t:"Die Widderfrau",sub:"Sternzeichen Widder · 21. März bis 20. April · Element Feuer · Herrscher Mars",text:`Der Widder ist das erste Zeichen im Tierkreis. Mit ihm beginnt das astrologische Jahr, und so ist er auch: einer, der anfängt. Wo andere noch überlegen, ist die Widderfrau schon losgegangen.
+
+Sie ist direkt und ehrlich, manchmal schneller, als ihr selbst lieb ist. Was sie denkt, steht ihr im Gesicht, und was sie fühlt, sagt sie. Ausweichende Antworten mag sie nicht, Spielchen noch weniger.
+
+Ihr Feuer ist ansteckend. Sie begeistert sich schnell und ganz, für Menschen, Ideen und Abenteuer, und reißt andere mit. Langeweile ist ihr größter Feind, ein neuer Plan ihr bestes Mittel dagegen.
+
+Sie ist mutig und beschützt die, die sie liebt, mit ganzer Kraft. Dahinter steckt ein weiches Herz, das sie nicht jedem zeigt. Wer es sehen darf, hat ihr Vertrauen gewonnen.
+
+Geduld ist nicht ihre Stärke, und ihr Temperament kann aufbrausen. Aber es verraucht so schnell, wie es kommt, und nachtragend ist sie nicht.
+
+In der Liebe will sie Echtheit, Leidenschaft und jemanden, der mit ihrem Tempo mithält. Halbe Sachen sind nichts für sie. Wenn sie liebt, dann ganz.`}};
 const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
 const YEAR=2026;
 const RIDDLE="Wir haben uns gesehen, bevor wir uns kannten. Kennengelernt haben wir uns erst, als wir einander nicht mehr sehen konnten.";

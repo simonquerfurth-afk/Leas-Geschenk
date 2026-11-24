@@ -226,6 +226,15 @@ h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;
   border:1px solid rgba(170,138,84,.5);border-radius:2px;box-shadow:1px 2px 5px rgba(70,45,20,.18)}
 .song .note{font-size:1.4em;color:var(--wax)}
 .song .note .aries{display:block;width:1.05em;height:1.05em}
+.song .infob{flex:none;font-family:var(--f-hand);font-size:1.15em;color:var(--petrol);background:none;border:0;padding:8px 0 8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.infodlg{border:0;border-radius:4px;padding:0;width:min(92vw,520px);max-height:86vh;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:auto}
+.infodlg::backdrop{background:rgba(10,20,18,.55)}
+.infodlg .ib{padding:26px 24px 8px;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;line-height:1.5}
+.infodlg .it{font-family:var(--f-title);font-size:1.5em;color:var(--wax);text-align:center}
+.infodlg .is{font-family:var(--f-hand);font-size:1.05em;color:var(--ink-soft);text-align:center;margin:.2em 0 .9em}
+.infodlg p{margin:0 0 .7em;text-align:left;hyphens:auto}
+.infodlg form{text-align:center;padding:0 0 20px}
+.infodlg .ic{font-family:var(--f-title);font-size:.9em;color:#f6e6cf;background:var(--wax);border:0;border-radius:999px;padding:9px 22px;min-height:42px;cursor:pointer}
 .song .s1{font-family:var(--f-hand);font-size:1.26em;line-height:1.1}
 .song .s2{font-size:.8em;color:var(--ink-soft);line-height:1.25}
 .song .meta{min-width:0;flex:1}
@@ -582,7 +591,7 @@ An diesem Abend war er auf einer Hochzeit, und sie konnten nicht schreiben. Kurz
 
 L> Ist es okay zu sagen, dass es komisch ist, dass wir heute Abend nicht schreiben können? Ich hab mich irgendwie dran gewöhnt, so als Tagesabschluss.`},
 
-5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Sternzeichen Widder",by:"21. März bis 20. April · das erklärt so einiges",href:"https://de.wikipedia.org/wiki/Widder_(Tierkreiszeichen)",icon:"widder",cta:"lesen"},text:
+5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Sternzeichen Widder",by:"21. März bis 20. April · das erklärt so einiges",icon:"widder",cta:"lesen",info:"widder"},text:
 `Von der Hochzeit kam er spät und beschwingt zurück, und plötzlich wurde geflirtet. Sie hatte ihm am Abend ein Foto schicken wollen und es sich dann anders überlegt. Es war ein Bild von ihr im Hochzeitskleid, und sie fand es plötzlich „zuuuuu kitschig“.
 
 L> Du hast mich mit deiner Flirterei angesteckt, schäm dich.
@@ -1434,6 +1443,18 @@ const PLAYLIST=[
  {d:"26. Oktober",t:"Eine gute Nachricht",f:"00003834",teil:2},
  {d:"2. November",t:"Kann mich irgendjemand hören",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628",teil:2},
 ];
+// Kleine Charakterkunde zum Sternzeichen, aufklappbar im Kapitel „Widderfrau“
+const INFO={widder:{t:"Die Widderfrau",sub:"Sternzeichen Widder · 21. März bis 20. April · Element Feuer · Herrscher Mars",text:`Der Widder ist das erste Zeichen im Tierkreis. Mit ihm beginnt das astrologische Jahr, und so ist er auch: einer, der anfängt. Wo andere noch überlegen, ist die Widderfrau schon losgegangen.
+
+Sie ist direkt und ehrlich, manchmal schneller, als ihr selbst lieb ist. Was sie denkt, steht ihr im Gesicht, und was sie fühlt, sagt sie. Ausweichende Antworten mag sie nicht, Spielchen noch weniger.
+
+Ihr Feuer ist ansteckend. Sie begeistert sich schnell und ganz, für Menschen, Ideen und Abenteuer, und reißt andere mit. Langeweile ist ihr größter Feind, ein neuer Plan ihr bestes Mittel dagegen.
+
+Sie ist mutig und beschützt die, die sie liebt, mit ganzer Kraft. Dahinter steckt ein weiches Herz, das sie nicht jedem zeigt. Wer es sehen darf, hat ihr Vertrauen gewonnen.
+
+Geduld ist nicht ihre Stärke, und ihr Temperament kann aufbrausen. Aber es verraucht so schnell, wie es kommt, und nachtragend ist sie nicht.
+
+In der Liebe will sie Echtheit, Leidenschaft und jemanden, der mit ihrem Tempo mithält. Halbe Sachen sind nichts für sie. Wenn sie liebt, dann ganz.`}};
 const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
 const YEAR=2026;
 const RIDDLE="Wir haben uns gesehen, bevor wir uns kannten. Kennengelernt haben wir uns erst, als wir einander nicht mehr sehen konnten.";
@@ -2146,6 +2167,7 @@ document.fonts.addEventListener?.("loadingdone",()=>{if(!isClosed){clearTimeout(
 app.addEventListener("click",e=>{
   if(performance.now()<swallowUntil){e.preventDefault();e.stopPropagation();return}
   const t=e.target;
+  const ib=t.closest("[data-info]");if(ib){showInfo(ib.dataset.info);return}
   const au=t.closest("[data-audio]");if(au){toggleAudio(au.dataset.audio);return}
   const g=t.closest("[data-go]");if(g){if(g.getAttribute("aria-disabled")!=="true")goChapter(+g.dataset.go);return}
   const d=t.closest("[data-doc]");if(d){openDoc(d.dataset.doc,d);return}
@@ -2171,8 +2193,14 @@ const isPlaying=k=>AUD[k]&&!AUD[k].paused;
 const barW=k=>{const a=AUD[k];return a&&a.duration?(a.currentTime/a.duration*100).toFixed(1)+"%":"0"};
 // Zeichen des Widders (♈) als Linienzeichnung, damit Android kein buntes Emoji daraus macht
 const ARIES=`<svg class="aries" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10.5M12 10.5C12 5.6 9.6 3 6.8 3 4.6 3 3 4.6 3 6.6 3 8.4 4.3 9.8 6 9.8M12 10.5C12 5.6 14.4 3 17.2 3 19.4 3 21 4.6 21 6.6 21 8.4 19.7 9.8 18 9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+// aufklappbare Beschreibung (z. B. Sternzeichen) als Blatt über dem Buch
+function showInfo(key){const d=INFO[key];if(!d)return;document.getElementById("infodlg")?.remove();
+  const g=document.createElement("dialog");g.id="infodlg";g.lang="de";g.className="infodlg paper";
+  g.innerHTML=`<div class="ib" tabindex="-1" autofocus><div class="it">${esc(d.t)}</div><div class="is">${esc(d.sub)}</div>${d.text.split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div><form method="dialog"><button class="ic">schließen</button></form>`;
+  g.addEventListener("click",e=>{if(e.target===g)g.close()});g.addEventListener("close",()=>g.remove());document.body.append(g);g.showModal();g.scrollTop=0}
 function songHTML(sg,n){const k="s"+n;
   if(sg.src){SRC[k]=sg.src;SONGT[k]=sg.t;const on=isPlaying(k);return `<div class="song"><button type="button" class="play" data-audio="${k}" aria-label="${on?"Pause: ":""}${esc(sg.t)}${on?"":" abspielen"}">${on?"❚❚":"▶"}</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i data-bar="${k}" style="width:${barW(k)}"></i></div></div></div>`}
+  if(sg.info)return `<div class="song"><span class="note" aria-hidden="true">${sg.icon==="widder"?ARIES:"♪"}</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><button type="button" class="infob" data-info="${esc(sg.info)}">${esc(sg.cta||"lesen")} ›</button></div>`;
   if(sg.href)return `<div class="song"><span class="note" aria-hidden="true">${sg.icon==="widder"?ARIES:"♪"}</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">${esc(sg.cta||"anhören")} ↗</a></div>`;
   return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
 }
