@@ -1785,6 +1785,8 @@ function buildBook(){
 }
 const pageAt=i=>i<0?{k:"endpaper"}:i<pages.length?pages[i]:{k:"void"};
 const norm=i=>L.spread?2*Math.floor((i+1)/2):i;
+// erste Seite: im Hochformat das Vorsatzpapier (-1) als eigene Seite, in der Doppelseite liegt es links neben dem Titel
+const firstPos=()=>L.spread?0:-1;
 const maxPos=()=>norm(pages.length-1);
 const step=()=>L.spread?2:1;
 const tocAt=()=>pages.findIndex(d=>d.k==="toc");
@@ -1875,7 +1877,7 @@ let T=null;
 const easeIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,easeOut=k=>1-Math.pow(1-k,3);
 function tween(a,b,dur,ease,stepF,done){const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/dur);stepF(a+(b-a)*ease(k));k<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)}
 function beginTurn(to){
-  if(T||to===pos||to<0||to>maxPos())return null;
+  if(T||to===pos||to<firstPos()||to>maxPos())return null;
   const from=pos,dir=to>from?1:-1,sp=L.spread,P=document.getElementById("pages");
   const oldL=sp?snap(from-1,"l"):null,oldR=snap(from,"r");
   render(to);
@@ -1908,7 +1910,7 @@ function beginTurn(to){
 let focusAfter=false;
 function flipTo(to){
   if(isClosed)return;
-  to=norm(clamp(0,to,maxPos()));
+  to=norm(clamp(firstPos(),to,maxPos()));
   if(T){if(to!==T.to)T.queued=to;return}
   if(to===pos)return;
   if(reduce()){render(to);return}
@@ -1926,7 +1928,7 @@ function breakSeal(n,btn){
   setTimeout(()=>{freshCover=n;paginate();buildBook();render(norm(chStart[n]));setTimeout(()=>{freshCover=0},1500)},reduce()?0:820);
 }
 function setAllSeals(open){for(let n=1;n<=24;n++)open?store.set("siegel"+n,"1"):store.del("siegel"+n);if(!isClosed){paginate();buildBook();render(norm(clamp(0,tocAt(),maxPos())))}}
-function prev(fromTap){if(isClosed)return;const b=target();if(b-step()>=0)flipTo(b-step());else if(!T&&!fromTap)renderClosed()}
+function prev(fromTap){if(isClosed)return;const b=target();if(b-step()>=firstPos())flipTo(b-step());else if(!T&&!fromTap)renderClosed()}
 const goChapter=n=>{if(chStart[n]!=null){focusAfter=true;flipTo(chStart[n])}};
 const goToc=()=>flipTo(tocAt());
 
@@ -1944,7 +1946,7 @@ function onMove(e){
     if(Math.abs(dx)<12){if(Math.abs(dy)>40)drag=null;return}
     if(Math.abs(dx)<Math.abs(dy)*1.15||T){drag=null;return}
     const dir=dx<0?1:-1,to=pos+dir*step();
-    if(to<0){drag=null;if(dir<0)renderClosed();return}
+    if(to<firstPos()){drag=null;if(dir<0)renderClosed();return}
     if(to>maxPos()){drag=null;nudgeSeal();return}
     if(!beginTurn(to)){drag=null;return}
     drag.active=true;drag.dir=dir;
@@ -2097,9 +2099,9 @@ function openBook(){
   const st=document.getElementById("stage"),cv=document.getElementById("cover");
   if(!st||st.classList.contains("opening"))return;
   ensureBook();
-  if(reduce()){enterBook(0,false);return}
+  if(reduce()){enterBook(firstPos(),false);return}
   st.classList.remove("closed");st.classList.add("opening");cv.classList.add("open");
-  setTimeout(()=>enterBook(0,true),L.spread?1150:880);
+  setTimeout(()=>enterBook(firstPos(),true),L.spread?1150:880);
 }
 const TOCICON=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>`;
 async function enterBook(at,fade){
@@ -2140,7 +2142,7 @@ function relayout(force){
   if(isClosed){if(oldKey!==L.key){bookReady=null;const st=document.getElementById("stage");if(!st||!st.classList.contains("opening"))renderClosed()}return}
   if(!force&&oldKey===L.key)return;
   fitCache.clear();paginate();buildBook();bookReady=Promise.resolve();
-  render(norm(clamp(0,anchor?posOf(anchor):pos,maxPos())));
+  render(norm(clamp(firstPos(),anchor?posOf(anchor):pos,maxPos())));
 }
 let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>relayout(false),140)});
 document.fonts.addEventListener?.("loadingdone",()=>{if(!isClosed){clearTimeout(rzT);rzT=setTimeout(()=>relayout(true),60)}else bookReady=null});
@@ -2248,7 +2250,7 @@ function status(){const t=today(),st=document.getElementById("status");
   else if(t<dDate(1)){const d=Math.round((Date.parse(dDate(1))-Date.parse(t))/864e5);st.textContent=d===1?"Morgen öffnet das erste Kapitel":`Noch ${d} Nächte bis zum ersten Kapitel`}
   else if(t>dDate(24))st.textContent="Alle Kapitel sind offen";
   else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)]} Kapitel`}
-function rerender(){status();bookReady=null;if(isClosed)return;ensureBook().then(()=>render(norm(clamp(0,pos,maxPos()))))}
+function rerender(){status();bookReady=null;if(isClosed)return;ensureBook().then(()=>render(norm(clamp(firstPos(),pos,maxPos()))))}
 status();computeLayout();renderClosed();ensureBook();
 ["img/endpaper-star.webp","img/endpaper-page.webp","img/seal-star.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
 (async()=>{try{const u=await claude.use("user");if(u&&await u.isOwner()){preview=true;
