@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(url, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
-  await p.evaluate(() => openBook()); await p.waitForTimeout(1600);
+  await p.evaluate(() => openBook()); await p.waitForTimeout(1600); await p.evaluate(() => setAllSeals(true));
   await p.evaluate(() => goChapter(3)); await p.waitForTimeout(900);
   await p.evaluate(() => next());
   for (const t of [140, 300, 460]) { await p.waitForTimeout(t === 140 ? 140 : 160); await p.screenshot({ path: `${out}-btn-${t}.png` }); }

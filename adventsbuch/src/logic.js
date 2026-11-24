@@ -8,7 +8,7 @@ const isOpen=n=>preview||today()>=dDate(n);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
 const reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const div=(c,h)=>{const d=document.createElement("div");d.className=c;if(h)d.innerHTML=h;return d};
 function txt(t){
   return t.split(/\n\s*\n/).map(block=>{
@@ -64,67 +64,78 @@ function computeLayout(){
 }
 
 /* ======================= Inhalte der Abschnitte ======================= */
-// Jeder Abschnitt (Kapitel, Brief) ist ein einziger Textfluss in Spalten von Seitengröße; Seite c zeigt Spalte c.
-// Kapitel gibt es in zwei Fassungen: "ch5" mit Kapitelkopf im Text, "ch5t" nur Text (Kopf steht dann auf einer eigenen linken Seite).
+// Jeder Kapiteltext (und der Brief) ist ein einziger Textfluss in Spalten von Seitengröße; Seite c zeigt Spalte c.
+// Nummer, Bild, Titel und Lied stehen auf einem eigenen Deckblatt davor, das bis zum Datum versiegelt ist.
 const FLOW=new Map();
 let letterOpen=store.get("brief")==="1";
 const door=n=>DOORS[n]||{title:"…"};
 const secN=sec=>parseInt(sec.slice(2));
-function sections(){const s=[];for(let n=1;n<=24;n++){if(!isOpen(n))break;s.push("ch"+n);if(L.spread)s.push("ch"+n+"t")}if(letterOpen&&isOpen(24))s.push("letter");return s}
+const roman=n=>{let r="";for(const [v,c] of [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])while(n>=v){r+=c;n-=v}return r};
+// Siegel: ab dem Datum zu brechen; einmal gebrochen bleibt es offen (auf diesem Gerät). Das Buch endet am ersten ganzen Siegel.
+const isBroken=n=>store.get("siegel"+n)==="1";
+const readable=n=>isOpen(n)&&isBroken(n);
+function sections(){const s=[];for(let n=1;n<=24;n++){if(!readable(n))break;s.push("ch"+n)}if(letterOpen&&readable(24))s.push("letter");return s}
 function secTitle(sec){return sec==="letter"?"":door(secN(sec)).title}
-function headHTML(n){const d=door(n);return `<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${n}</div><div class="vig">${vigSVG(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}`}
+// selbst gemalte Bilder: im Kapitel bild:"img/bilder/…" angeben, sonst die Tuschezeichnung art:"…"
+const vigHTML=n=>{const d=door(n);return d.bild?`<img class="handbild" src="${esc(d.bild)}" alt="" decoding="async">`:vigSVG(n)};
 function makeFlow(sec){
   const el=document.createElement("div");el.className="flowbox";el.dataset.sec=sec;
   if(sec==="letter"){el.classList.add("letterbox");
     el.innerHTML=`<div class="letter" id="ltr" tabindex="-1" aria-label="Brief">${LETTER.split(/\n\s*\n/).map(p=>p.startsWith("~ ")?`<p class="sig">${esc(p.slice(2))}</p>`:`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div><i class="endmark"></i>`;return el}
   const n=secN(sec),d=door(n);
-  el.innerHTML=(sec.endsWith("t")?"":`<header class="opener">${headHTML(n)}</header>`)
-    +`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
+  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
   return el;
 }
-// beide Fassungen eines Kapitels gleich ändern (z. B. nach dem Absenden eines Formulars)
-const eachVariant=(n,fn)=>["ch"+n,"ch"+n+"t"].forEach(s=>{const f=FLOW.get(s);if(f)fn(f.el)});
-// Satzspiegel-Stufen gegen fast leere Schlussseiten: t1–t3 setzen enger (die letzte Seite fällt weg),
-// l2/l1 setzen lockerer (die letzte Seite wird voller). Nur wenn die letzte Seite zu weniger als 40 % gefüllt ist.
-const DENSITY=["t1","t2","t3","l0","l1","l2"];
+// Text eines Kapitels ändern (z. B. nach dem Absenden eines Formulars); danach neu vermessen
+const eachVariant=(n,fn)=>{const f=FLOW.get("ch"+n);if(f){fn(f.el);f.meas=null}};
+// Satz-Stufen: t1–t4 enger, l0–l3 lockerer, noorn ohne Schluss-Sternchen. Gewählt wird die erste Stufe (in dieser Reihenfolge),
+// bei der die letzte Seite mindestens zu 40 % voll ist; bei Doppelseiten soll ein Kapitel außerdem ungerade viele Seiten haben,
+// damit das nächste Deckblatt wieder rechts liegt.
+const LEVELS=["","t1","l0","t2","l1","t3","l2","t4","l3","noorn"],DENSITY=LEVELS.slice(1);
 function paginate(){
-  const host=div("measure");host.setAttribute("aria-hidden","true");host.lang="de";document.body.append(host);
-  const secs=sections();
-  for(const s of secs){if(!FLOW.has(s))FLOW.set(s,{el:makeFlow(s),cols:1});const f=FLOW.get(s);f.el.style.transform="";f.el.classList.remove(...DENSITY,"noorn");host.append(f.el)}
-  const step=L.tw+L.cg,measure=s=>{const f=FLOW.get(s),r=f.el.getBoundingClientRect(),m=f.el.querySelector(".endmark").getBoundingClientRect();
-    f.cols=Math.max(1,Math.floor((m.left-r.left+2)/step)+1);f.last=(m.top-r.top)/L.th};
-  const setLv=(s,lv)=>{const c=FLOW.get(s).el.classList;c.remove(...DENSITY);if(lv)c.add(lv)};
-  secs.forEach(measure);
-  const orig=new Map(secs.map(s=>[s,{cols:FLOW.get(s).cols,last:FLOW.get(s).last}]));
-  // steht auf der letzten Seite nur noch das Schluss-Sternchen, entfällt es
-  secs.filter(s=>orig.get(s).cols>1&&orig.get(s).last<.12).forEach(s=>{const f=FLOW.get(s);f.el.classList.add("noorn");measure(s);
-    if(f.cols<orig.get(s).cols)orig.set(s,{cols:f.cols,last:f.last});else{f.el.classList.remove("noorn");measure(s)}});
-  let cand=secs.filter(s=>orig.get(s).cols>1&&orig.get(s).last<.4);
-  for(const lv of ["t1","t2","t3"]){if(!cand.length)break;cand.forEach(s=>setLv(s,lv));cand.forEach(measure);cand=cand.filter(s=>FLOW.get(s).cols>=orig.get(s).cols)}
-  for(const lv of ["l2","l1","l0",""]){if(!cand.length)break;cand.forEach(s=>setLv(s,lv));cand.forEach(measure);
-    cand=cand.filter(s=>{const f=FLOW.get(s),o=orig.get(s);return lv&&!(f.cols===o.cols&&f.last>o.last)})}
-  for(const s of secs){const f=FLOW.get(s),r=f.el.getBoundingClientRect();f.marks={};
-    f.el.querySelectorAll("[data-mark]").forEach(m=>f.marks[m.dataset.mark]=Math.floor((m.getBoundingClientRect().left-r.left+2)/step))}
-  for(const s of secs)FLOW.get(s).el.remove();
-  host.remove();
+  const secs=sections(),step=L.tw+L.cg;
+  for(const s of secs)if(!FLOW.has(s))FLOW.set(s,{el:makeFlow(s),cols:1});
+  const todo=secs.filter(s=>{const m=FLOW.get(s).meas;return!m||m.key!==L.key});
+  if(todo.length){
+    const host=div("measure");host.setAttribute("aria-hidden","true");host.lang="de";document.body.append(host);
+    const setLv=(s,lv)=>{const c=FLOW.get(s).el.classList;c.remove(...DENSITY);if(lv)c.add(lv)};
+    const measure=s=>{const el=FLOW.get(s).el,r=el.getBoundingClientRect(),m=el.querySelector(".endmark").getBoundingClientRect();
+      return{cols:Math.max(1,Math.floor((m.left-r.left+2)/step)+1),last:(m.top-r.top)/L.th}};
+    const opts={};
+    for(const s of todo){const f=FLOW.get(s);f.el.style.transform="";setLv(s,"");host.append(f.el);opts[s]={}}
+    for(const lv of LEVELS){todo.forEach(s=>setLv(s,lv));todo.forEach(s=>{opts[s][lv]=measure(s)})}
+    for(const s of todo){const o=opts[s],ok=lv=>o[lv].cols===1||o[lv].last>=.4,odd=lv=>o[lv].cols%2===1;
+      const score=lv=>-o[lv].cols+o[lv].last;
+      const bestBy=list=>list.reduce((a,b)=>score(b)>score(a)?b:a);
+      let lv;
+      if(L.spread&&s!=="letter")lv=LEVELS.find(x=>odd(x)&&ok(x))??(LEVELS.some(odd)?bestBy(LEVELS.filter(odd)):(LEVELS.find(ok)??bestBy(LEVELS)));
+      else lv=LEVELS.find(ok)??bestBy(LEVELS);
+      setLv(s,lv);const f=FLOW.get(s),r=f.el.getBoundingClientRect(),marks={};
+      f.el.querySelectorAll("[data-mark]").forEach(m=>marks[m.dataset.mark]=Math.floor((m.getBoundingClientRect().left-r.left+2)/step));
+      f.meas={key:L.key,lv,cols:o[lv].cols,marks}}
+    for(const s of todo)FLOW.get(s).el.remove();
+    host.remove();
+  }
+  for(const s of secs){const f=FLOW.get(s);const c=f.el.classList;c.remove(...DENSITY);if(f.meas.lv)c.add(f.meas.lv);f.cols=f.meas.cols;f.marks=f.meas.marks}
 }
 
 /* ======================= Das Buch als Seitenfolge ======================= */
-// Index 0 ist die erste rechte Seite, gerade Indizes sind rechte Seiten. Der Kapiteltext beginnt immer auf einer rechten Seite:
-// fällt der Anfang auf eine linke Seite, wird sie zur Kapitel-Titelseite (Nummer, Bild, Titel, Lied) – so gibt es keine Leerseiten.
-//   Doppelseiten: 0 Titel · 1 Impressum · 2 Widmung und Motto · 3/4 Inhalt · ab 5 die Kapitel
+// Index 0 ist die erste rechte Seite, gerade Indizes sind rechte Seiten. Jedes Kapitel beginnt mit seinem Deckblatt,
+// bei Doppelseiten immer rechts (nur wenn es nicht anders geht, steht davor eine Seite mit einem Sternchen).
+//   Doppelseiten: 0 Titel · 1 Impressum · 2 Widmung · 3/4 Inhalt · 5 Motto · ab 6 die Kapitel
 //   Einzelseiten: 0 Titel · 1 Widmung und Motto · 2/3 Inhalt · ab 4 die Kapitel
 let pages=[],chStart={},letterStart=-1,complete=false,front=4;
 function buildBook(){
   pages=[];chStart={};letterStart=-1;
-  const push=d=>pages.push(d),verso=()=>L.spread&&pages.length%2===1;
-  push({k:"title"});if(L.spread)push({k:"colophon"});push({k:"ded"});push({k:"toc",part:1});push({k:"toc",part:2});
+  const push=d=>pages.push(d);
+  push({k:"title"});if(L.spread)push({k:"colophon"});push({k:"ded",epi:!L.spread});push({k:"toc",part:1});push({k:"toc",part:2});if(L.spread)push({k:"epi"});
   front=pages.length;
-  for(let n=1;n<=24;n++){chStart[n]=pages.length;
-    if(!isOpen(n)){if(verso()){push({k:"sealedL",n});push({k:"sealed",n,bare:true})}else push({k:"sealed",n});break}
-    let sec="ch"+n;if(verso()){push({k:"chtitle",n});sec+="t"}
-    const f=FLOW.get(sec);for(let c=0;c<f.cols;c++)push({k:"flow",sec,col:c,n})}
-  complete=isOpen(24);
+  for(let n=1;n<=24;n++){
+    if(L.spread&&pages.length%2)push({k:"blank"});
+    chStart[n]=pages.length;push({k:"cover",n});
+    if(!readable(n))break;
+    const f=FLOW.get("ch"+n);for(let c=0;c<f.cols;c++)push({k:"flow",sec:"ch"+n,col:c,n})}
+  complete=readable(24);
   if(complete&&letterOpen&&FLOW.has("letter")){letterStart=pages.length;const f=FLOW.get("letter");for(let c=0;c<f.cols;c++)push({k:"flow",sec:"letter",col:c})}
 }
 const pageAt=i=>i<0?{k:"endpaper"}:i<pages.length?pages[i]:{k:"void"};
@@ -132,26 +143,36 @@ const norm=i=>L.spread?2*Math.floor((i+1)/2):i;
 const maxPos=()=>norm(pages.length-1);
 const step=()=>L.spread?2:1;
 const tocAt=()=>pages.findIndex(d=>d.k==="toc");
-function folio(i){const d=pageAt(i);return(i<front||d.k==="void"||d.k==="endpaper")?"":String(i-front+1)}
+function folio(i){const d=pageAt(i);return(i<front||d.k==="void"||d.k==="endpaper"||d.k==="blank")?"":String(i-front+1)}
 
 /* ======================= Seiten zeichnen ======================= */
+const EPI=`<blockquote class="epi"><span>„Esmundix, warum singen wir eigentlich?“</span><span>„Weil es unseren Herzschlag gleichsetzt.“</span></blockquote>`;
 function staticHTML(d){
   switch(d.k){
     case"title":return titleHTML();
     case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p><p>Gesetzt aus der Cormorant Garamond<br>und der IM Fell English</p><p>Ein Exemplar, für Lea</p></div>`;
-    case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil es dein Wunsch war.</p>${SPARK}<blockquote class="epi"><span>„Esmundix, warum singen wir eigentlich?“</span><span>„Weil es unseren Herzschlag gleichsetzt.“</span></blockquote></div>`;
-    case"chtitle":return `<div class="pc chtitle" data-fk="${d.n}">${headHTML(d.n)}</div>`;
-    case"sealedL":return `<div class="pc lockpage" data-fk="L"><div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div><div class="vig">${artSVG("stern")}</div><div class="opens">noch versiegelt</div></div>`;
+    case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil es dein Wunsch war.</p>${SPARK}${d.epi?EPI:""}</div>`;
+    case"epi":return `<div class="pc epipage">${SPARK}${EPI}</div>`;
     case"toc":return tocHTML(d.part);
-    case"sealed":return `<div class="pc lockpage"${d.bare?` data-fk="R"`:""}>${d.bare?"":`<div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div>`}<img class="sealimg" src="img/seal-star.webp" alt="Wachssiegel mit einem Stern" width="360" height="360" decoding="async"><div class="opens">öffnet am ${d.n}. Dezember</div></div>`;
+    case"cover":return coverHTML(d.n);
+    case"blank":return `<div class="pc blankpage">${SPARK}</div>`;
   }
   return "";
 }
+let freshCover=0;
+function coverHTML(n){
+  const d=door(n),top=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${roman(n)}</div>`;
+  if(readable(n))return `<div class="pc cover${freshCover===n?" fresh":""}" data-fk="c${n}">${top}<div class="vig">${vigHTML(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}</div>`;
+  const o=isOpen(n);
+  return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap"><div class="sealband" aria-hidden="true"><i class="band l"></i><i class="band r"></i></div>`
+    +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
+    +`<div class="opens">${o?"Siegel antippen, um es zu brechen":`öffnet am ${n}. Dezember`}</div></div>`;
+}
 function titleHTML(){return `<div class="pc titlepage"><div class="tp-main"><h1 class="tt">Herzen<br>im Gleichtakt</h1>${RULE}<div class="sub">Ein Adventskalender für Lea</div></div><div class="imprint">Advent · MMXXVI</div></div>`}
 function tocHTML(part){const a=part===1?1:13;
-  return `<div class="pc tocpage"><div class="tochead"${part===1?"":` aria-hidden="true" style="visibility:hidden"`}>INHALT</div><div class="toc-part">${part===1?"Erster Teil":"Zweiter Teil"}</div><ul class="toc">${tocItems(a,a+11)}</ul><div class="orn">${RULE}</div></div>`}
-function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const o=isOpen(n),t=o?door(n).title:"Versiegelt",p=o&&chStart[n]!=null?folio(chStart[n]):"";
-  h+=`<li class="${o?"":"locked"} ${(!preview&&today()===dDate(n))?"today":""}"><button type="button" data-go="${n}" ${o?"":`aria-disabled="true"`} aria-label="${ORD[n]} Kapitel: ${esc(t)}${p?", Seite "+p:""}"><span class="no">${n}</span><span class="ti">${esc(t)}</span><span class="pgno">${p}</span></button></li>`}
+  return `<div class="pc tocpage" data-fk="${part}${preview?"o":""}"><div class="tochead"${part===1?"":` aria-hidden="true" style="visibility:hidden"`}>INHALT</div><div class="toc-part">${part===1?"Erster Teil":"Zweiter Teil"}</div><ul class="toc">${tocItems(a,a+11)}</ul><div class="orn">${RULE}</div>${part===2&&preview?`<div class="ownertools">Nur für dich: <button type="button" data-seals="1">alle Siegel brechen</button> · <button type="button" data-seals="0">alle verschließen</button></div>`:""}</div>`}
+function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const r=readable(n),reach=chStart[n]!=null,t=r?door(n).title:isOpen(n)?"bereit zum Öffnen":"Versiegelt",p=r?folio(chStart[n]):"";
+  h+=`<li class="${r?"":reach&&isOpen(n)?"ready":"locked"} ${(!preview&&today()===dDate(n))?"today":""}"><button type="button" data-go="${n}" ${reach?"":`aria-disabled="true"`} aria-label="${ORD[n]} Kapitel: ${esc(t)}${p?", Seite "+p:""}"><span class="no">${n}</span><span class="ti">${esc(t)}</span><span class="pgno">${p}</span></button></li>`}
   return h}
 // ein Seitenblatt (ohne Text des Abschnitts; der kommt als Fenster dazu)
 function frame(i,side){
@@ -160,7 +181,7 @@ function frame(i,side){
   if(d.k==="endpaper"){f.classList.add("inside");f.innerHTML=`<img src="img/endpaper-star.webp" alt="Marmoriertes Vorsatzpapier mit Exlibris: Lea. Dieses Buch gehört dir." width="900" height="1230" decoding="async">`;return f}
   let h="";
   if(d.k==="flow"&&d.col>0&&d.sec!=="letter")h+=`<div class="rh" aria-hidden="true">${esc(L.spread&&side==="l"?BOOK_TITLE:secTitle(d.sec))}</div>`;
-  const fo=folio(i);if(fo)h+=`<span class="folio${(d.k==="flow"&&d.col===0)||/^(sealed|sealedL|chtitle)$/.test(d.k)?" c":""}" aria-hidden="true">${fo}</span>`;
+  const fo=folio(i);if(fo)h+=`<span class="folio${(d.k==="flow"&&d.col===0)||d.k==="cover"?" c":""}" aria-hidden="true">${fo}</span>`;
   f.innerHTML=h+staticHTML(d);
   return f;
 }
@@ -235,7 +256,7 @@ function beginTurn(to){
     end(ok){lay.remove();if(!ok)render(from);const q=this.queued;T=null;
       if(pendingLayout){pendingLayout=false;relayout(true)}
       else if(q!=null&&q!==pos)flipTo(q);
-      if(ok&&focusAfter){focusAfter=false;const h=document.querySelector("#pages .chtitle h2, #pages > .pg.r .opener h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}};
+      if(ok&&focusAfter){focusAfter=false;const h=document.querySelector("#pages .cover h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}};
   T.set(0);
   return T;
 }
@@ -249,7 +270,17 @@ function flipTo(to){
   const t=beginTurn(to);if(t)t.run(1,Math.abs(to-pos)>step()?700:620,easeIO);
 }
 const target=()=>T?(T.queued??T.to):pos;
-function next(){if(isClosed){openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step())}
+function next(){if(isClosed){openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step());else if(!T)nudgeSeal()}
+// am Ende des Buchs liegt ein Siegel: es wackelt, statt dass umgeblättert wird
+function nudgeSeal(){const b=document.querySelector("#pages .seal");if(!b)return;b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope")}
+function breakSeal(n,btn){
+  if(!isOpen(n)){nudgeSeal();return}
+  if(T||isBroken(n))return;
+  store.set("siegel"+n,"1");
+  const pc=btn.closest(".pc");pc.classList.add("breaking");
+  setTimeout(()=>{freshCover=n;paginate();buildBook();render(norm(chStart[n]));setTimeout(()=>{freshCover=0},1500)},reduce()?0:820);
+}
+function setAllSeals(open){for(let n=1;n<=24;n++)open?store.set("siegel"+n,"1"):store.del("siegel"+n);if(!isClosed){paginate();buildBook();render(norm(clamp(0,tocAt(),maxPos())))}}
 function prev(fromTap){if(isClosed)return;const b=target();if(b-step()>=0)flipTo(b-step());else if(!T&&!fromTap)renderClosed()}
 const goChapter=n=>{if(chStart[n]!=null){focusAfter=true;flipTo(chStart[n])}};
 const goToc=()=>flipTo(tocAt());
@@ -269,7 +300,7 @@ function onMove(e){
     if(Math.abs(dx)<Math.abs(dy)*1.15||T){drag=null;return}
     const dir=dx<0?1:-1,to=pos+dir*step();
     if(to<0){drag=null;if(dir<0)renderClosed();return}
-    if(to>maxPos()){drag=null;return}
+    if(to>maxPos()){drag=null;nudgeSeal();return}
     if(!beginTurn(to)){drag=null;return}
     drag.active=true;drag.dir=dir;
     try{document.getElementById("book").setPointerCapture(e.pointerId)}catch(_){}
@@ -339,9 +370,9 @@ async function enterBook(at,fade){
 }
 // Position über eine Neuberechnung retten: Kapitel + relative Stelle darin
 function anchorOf(i){
-  const l=pageAt(i-1),j=L.spread&&(l.k==="flow"||l.k==="chtitle")?i-1:i,d=pageAt(j);
+  const l=pageAt(i-1),j=L.spread&&l.k==="flow"?i-1:i,d=pageAt(j);
   if(d.k==="flow")return{n:d.n,sec:d.sec==="letter"?"letter":null,frac:d.col/Math.max(1,FLOW.get(d.sec).cols)};
-  if(d.k==="chtitle")return{n:d.n,frac:0};
+  if(d.k==="cover")return{n:d.n,frac:0};
   return{k:d.k,part:d.part,n:d.n};
 }
 function posOf(a){
@@ -372,6 +403,8 @@ app.addEventListener("click",e=>{
   const au=t.closest("[data-audio]");if(au){toggleAudio(au.dataset.audio);return}
   const g=t.closest("[data-go]");if(g){if(g.getAttribute("aria-disabled")!=="true")goChapter(+g.dataset.go);return}
   const d=t.closest("[data-doc]");if(d){openDoc(d.dataset.doc,d);return}
+  const sl=t.closest("[data-seal]");if(sl){breakSeal(+sl.dataset.seal,sl);return}
+  const al=t.closest("[data-seals]");if(al){setAllSeals(al.dataset.seals==="1");return}
   if(t.closest("#fEnv")){if(letterStart>=0){focusAfter=false;flipTo(letterStart)}return}
 },true);
 app.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="niko")nikoSubmit(e.target);else if(e.target.id==="cf")codeSubmit(e.target)});

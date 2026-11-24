@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
     const [w, h] = size.split('x').map(Number);
     const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.goto(url, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
-    await p.evaluate(() => openBook()); await p.waitForTimeout(1500);
+    await p.evaluate(() => openBook()); await p.waitForTimeout(1500); await p.evaluate(() => setAllSeals(true));
     const r = await p.evaluate(() => {
       const step = L.tw + L.cg, res = [];
       const host = div('measure'); host.lang = 'de'; document.body.append(host);
