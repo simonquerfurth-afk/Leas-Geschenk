@@ -167,7 +167,7 @@ function coverHTML(n){
   const d=door(n),top=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${roman(n)}</div>`;
   if(readable(n))return `<div class="pc cover${freshCover===n?" fresh":""}" data-fk="c${n}">${top}<div class="vig">${vigHTML(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}</div>`;
   const o=isOpen(n);
-  return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap"><div class="sealband" aria-hidden="true"><i class="band l"></i><i class="band r"></i></div>`
+  return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap">`
     +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
     +`<div class="opens">${o?"Siegel antippen, um es zu brechen":`öffnet am ${n}. Dezember`}</div></div>`;
 }

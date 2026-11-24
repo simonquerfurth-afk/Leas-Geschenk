@@ -272,9 +272,6 @@ h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .cover.sealed{gap:.2em}
 .sealwrap{position:relative;width:100%;height:calc(min(var(--tw) * .52, var(--th) * .38));margin:.8em 0 .6em}
-.sealband{position:absolute;top:50%;left:calc(-1 * var(--mi));width:var(--pw);height:calc(var(--th) * .055);transform:translateY(-50%);display:flex;pointer-events:none}
-.band{flex:1;background:linear-gradient(180deg,#4d1019 0,#7a2230 22%,#a63a4a 46%,#8e2432 62%,#5a1420 100%);box-shadow:0 2px 5px rgba(40,10,10,.35);transition:transform .8s cubic-bezier(.5,0,.7,.4),opacity .8s}
-.band.l{border-radius:0 2px 2px 0}.band.r{border-radius:2px 0 0 2px}
 .seal{all:unset;position:absolute;left:50%;top:50%;height:100%;aspect-ratio:1;transform:translate(-50%,-50%);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .seal:focus-visible{outline:2px solid var(--wax);outline-offset:4px;border-radius:50%}
 .seal .half{position:absolute;inset:0;background:url(img/seal-star.webp) center/contain no-repeat;transition:transform .8s cubic-bezier(.5,0,.75,.4),opacity .8s}
@@ -287,8 +284,6 @@ h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;
 .cover.breaking .seal{animation:none}
 .cover.breaking .half.l{transform:translate(-34%,48%) rotate(-32deg);opacity:0}
 .cover.breaking .half.r{transform:translate(30%,56%) rotate(26deg);opacity:0}
-.cover.breaking .band.l{transform:translateX(-45%);opacity:0}
-.cover.breaking .band.r{transform:translateX(45%);opacity:0}
 .cover.breaking .opens{opacity:0;transition:opacity .3s}
 .cover.ready .opens{color:var(--wax)}
 .ownertools{margin-top:.6em;font-size:.8em;color:var(--ink-soft);text-align:center}
@@ -385,7 +380,7 @@ body.m-side .side button.tocb{font-size:1rem}
 .cast{position:absolute;top:0;width:var(--pw);height:var(--ph);opacity:0;pointer-events:none}
 .cast.r{background:linear-gradient(90deg,rgba(20,12,4,.55),rgba(20,12,4,.12) 45%,rgba(20,12,4,0) 80%)}
 .cast.l{left:0;background:linear-gradient(270deg,rgba(20,12,4,.55),rgba(20,12,4,.12) 45%,rgba(20,12,4,0) 80%)}
-@media (prefers-reduced-motion:reduce){.shake{animation-duration:.01s}.bookcase.fadein,.cover.ready .seal,.cover.fresh *{animation:none}.seal .half,.band{transition:none}}
+@media (prefers-reduced-motion:reduce){.shake{animation-duration:.01s}.bookcase.fadein,.cover.ready .seal,.cover.fresh *{animation:none}.seal .half{transition:none}}
 </style>
 
 <div class="top" id="top"><span id="status"></span><span class="nowplay" id="nowplay" hidden></span>
@@ -1811,7 +1806,7 @@ function coverHTML(n){
   const d=door(n),top=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${roman(n)}</div>`;
   if(readable(n))return `<div class="pc cover${freshCover===n?" fresh":""}" data-fk="c${n}">${top}<div class="vig">${vigHTML(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}</div>`;
   const o=isOpen(n);
-  return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap"><div class="sealband" aria-hidden="true"><i class="band l"></i><i class="band r"></i></div>`
+  return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap">`
     +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
     +`<div class="opens">${o?"Siegel antippen, um es zu brechen":`öffnet am ${n}. Dezember`}</div></div>`;
 }
