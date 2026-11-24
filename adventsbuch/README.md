@@ -16,12 +16,13 @@ Veröffentlicht als Artifact: https://claude.ai/artifact/FoCfXB6ruvuvxvtuGezocp
 
 ## Dateien
 
-- `arbeit/termine.md` – Fristen für neue Liedaufnahmen und selbst gemalte Bilder, mit Status
+- `arbeit/termine.md` – Fristen für neue Liedaufnahmen (mit Entscheidung, welches Lied rein soll) und selbst gemalte Bilder, mit Status
+- `arbeit/motive/alle-motive.png` – alle 24 Kapitelmotive auf einem Blatt als Vorlage zum Selbermalen
 - `src/` – die Seite in vier Teilen: `head.html` (Stil + Gerüst), `content.js` (Kapiteltexte, Liederliste, Brief), `art.js` (die 24 Kapitel-Vignetten als SVG), `logic.js` (Seitenaufteilung, Blättern, Kapitel, Finale)
 - In `content.js` ist die Nummer eines Kapitels zugleich sein Dezembertag (Kapitel 14 öffnet am 14.12.). Das Bild wählt jedes Kapitel über `art:"name"` (Tuschezeichnung aus `art.js`) oder `bild:"img/bilder/…"` (selbst gemalt), es wandert beim Umsortieren also mit. Feste Termine: 6. Nikolaus-Formular, 10. Zentralregister I, 14. Liederbuch der Fianna (Simons Geburtstag), 17. Liederbuch II, 20. Zentralregister II, 23. die letzten Novembertage (noch offen), 24. Brief. Welches Lied in welchen Liederbuch-Teil gehört, steht in `PLAYLIST` als `teil:1` (Fianna) bzw. `teil:2`.
 - `gen/` – Generatoren für die Materialien: Herz-Motiv (`heart.py`), Einband-Zeichnung (`cover_art.py`) und Leder/Gold/Messing (`make_cover.py`), Papier/Leder/Filz-Kacheln (`make_tiles.py`), Marmorpapier mit Exlibris (`marble.py`, `make_endpaper.py`), Siegel/Lesebändchen/Blatt (`make_props.py`)
 - Einband in mehreren Formaten: `gen/cover_variant.sh <HU> <ziel.webp> <fonts.css-URL> <ordner>` rechnet ihn in einer anderen Höhe neu (gleiche Materialien, Original HU 410). Das Buch wählt das Format, das am besten auf den Bildschirm passt, und gibt den Seiten genau dieses Format – geschlossenes Buch und Seiten sind gleich groß.
-- Beim Laden liegt ein **besticktes Leinentuch** (Kreuzstich, `gen/make_cloth.py <ziel> <seitenverhältnis>`) über dem geschlossenen Buch; man wischt es zur Seite oder tippt es an, dann liegt das Buch frei.
+- Beim Laden liegt ein **Samttuch** über dem ganzen Bildschirm (rot; `VELVET="gruen"` in `logic.js` macht es grün), in der Mitte eine Goldstickerei (`gen/make_goldwork.py`, Samt-Kacheln aus `gen/make_velvet.py`). Darunter zeichnet sich das Buch ab: Die Falten werden beim Laden passend zur Bildschirmgröße aus einem Höhenfeld berechnet (`drapeMaps` in `logic.js`). Man zieht das Tuch mit dem Finger zur Seite oder tippt es an; die Tuchkante wandert über den Bildschirm, und das Tuch rutscht ganz hinaus.
 - Weihnachtliche Requisiten: `make_seal.py` + `emblem_star.py` (Siegel mit Stern), `plate_star.py` + `make_endpaper.py` (Exlibris mit Stern). Das Herz bleibt nur auf dem Einband, beim Rätsel am Schluss und im Kapitel „Ein Herzschlag“.
 - `out/` – genau das, was veröffentlicht wird (`index.html` + `img/`)
 - `build.py` setzt `out/index.html` zusammen; `python3 build.py <ordner>` legt zusätzlich eine lokale Vorschau an (`new0.html` als Lea, `new1.html` als Besitzer)

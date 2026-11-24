@@ -12,34 +12,37 @@ Erinnerungen kommen um 9:30 Uhr, aber nur, wenn das Lied noch fehlt.
 
 ## Lieder neu aufnehmen
 
-Status: offen = alte Aufnahme ist noch drin · neu = neue Aufnahme ist im Buch · raus = kommt nicht ins Buch
+Entscheidung: **muss** = kommt auf jeden Fall rein · **ja** = kommt rein · **vielleicht** = Simon entscheidet noch · **nur neu** = nur mit einer guten neuen Aufnahme, sonst raus · **raus** = kommt nicht ins Buch
+Status: offen = alte Aufnahme ist noch drin · neu = neue Aufnahme ist im Buch · Datei fehlt = noch gar nicht im Buch · raus = ist nicht (mehr) im Buch
+Bei „ja“, „muss“ und „vielleicht“ bleibt die alte Aufnahme drin, bis eine neue kommt. „Nur neu“-Lieder stehen erst im Buch, wenn die neue Aufnahme da ist.
 
-| Lied | steht in | öffnet | fertig bis | Erinnerung | Status |
-|---|---|---|---|---|---|
-| She was the Prize | Kapitel 2 und Liederbuch der Fianna | 2.12. | 1.12. | 28.11. | offen |
-| Vielleicht, vielleicht! | Kapitel 4 und Liederbuch II | 4.12. | 3.12. | 30.11. | offen |
-| Pretty Fair Maid | Kapitel 7 und Liederbuch der Fianna | 7.12. | 6.12. | 3.12. | offen |
-| Iris | Kapitel 8 und Liederbuch II | 8.12. | 7.12. | 4.12. | offen |
-| She was the Prize (zweite Aufnahme vom 10. Oktober) | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen, doppelt |
-| Herr der Hallen | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Oak and Ash and Thorn | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Last of the Giants | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| The Bear and the Maiden Fair | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Diamantina Drover | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Kan an Kann | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Tanz an Beltane | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Vier Jahreszeiten an einem Tag | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Caledonia | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Great Northwest | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen |
-| Lied von Kai (Titel fehlt) | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | offen, nicht von Simon |
-| Fanpost | Liederbuch II | 17.12. | 16.12. | 13.12. | offen |
-| Immer wenn du nicht da bist | Liederbuch II | 17.12. | 16.12. | 13.12. | offen |
-| Zukunft | Liederbuch II | 17.12. | 16.12. | 13.12. | offen |
-| Nur ein Wort | Liederbuch II | 17.12. | 16.12. | 13.12. | offen |
-| Wenn ein Mensch lebt | Liederbuch II | 17.12. | 16.12. | 13.12. | offen |
-| Eine gute Nachricht | Liederbuch II | 17.12. | 16.12. | 13.12. | offen |
-| Kann mich irgendjemand hören | Liederbuch II | 17.12. | 16.12. | 13.12. | offen |
-| Lied vom 23. November (Titel?) | noch nicht im Buch | 17.12. | 16.12. | 13.12. | Datei fehlt |
+| Lied | steht in | öffnet | fertig bis | Erinnerung | Entscheidung | Status |
+|---|---|---|---|---|---|---|
+| She was the Prize | Kapitel 2 und Liederbuch der Fianna | 2.12. | 1.12. | – | muss | neu (die Aufnahme im Buch ist die neue Version) |
+| Vielleicht, vielleicht! | Kapitel 4 und Liederbuch II | 4.12. | 3.12. | 30.11. | ja | offen |
+| Pretty Fair Maid | Kapitel 7 und Liederbuch der Fianna | 7.12. | 6.12. | 3.12. | vielleicht | offen |
+| Iris | Kapitel 8 und Liederbuch II | 8.12. | 7.12. | 4.12. | ja, vielleicht neu aufnehmen | offen |
+| Oak and Ash and Thorn | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | vielleicht | offen |
+| Last of the Giants | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | ja | offen |
+| The Bear and the Maiden Fair | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | ja | offen |
+| Kan an Kann | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | muss (Lea hat es sich gewünscht) | offen |
+| Tanz an Beltane | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | nur neu (Simons eigenes Lied) | Datei fehlt |
+| Great Northwest | Liederbuch der Fianna | 14.12. | 13.12. | 10.12. | vielleicht | offen |
+| Fanpost | Liederbuch II | 17.12. | 16.12. | 13.12. | vielleicht | offen |
+| Immer wenn du nicht da bist | Liederbuch II | 17.12. | 16.12. | 13.12. | vielleicht | offen |
+| Vier Jahreszeiten an einem Tag | Liederbuch II | 17.12. | 16.12. | 13.12. | ja | offen |
+| Nur ein Wort | Liederbuch II | 17.12. | 16.12. | 13.12. | muss, komplett neue Version | offen |
+| Wenn ein Mensch lebt | Liederbuch II | 17.12. | 16.12. | 13.12. | ja | offen |
+| Eine gute Nachricht | Liederbuch II | 17.12. | 16.12. | 13.12. | ja | offen |
+| Kann mich irgendjemand hören | Liederbuch II | 17.12. | 16.12. | 13.12. | ja | offen |
+| Wicked Game (am 23. November an Lea geschickt) | Liederbuch II | 17.12. | 16.12. | 13.12. | ja | Datei fehlt |
+| Danger Dan: „Späti“ oder „Die meisten meiner Freunde“ (eins davon) | Liederbuch II | 17.12. | 16.12. | 13.12. | ja, welches offen | Datei fehlt |
+| Herr der Hallen | – | | | | raus | raus |
+| Diamantina Drover | – | | | | raus | raus |
+| Caledonia | – (wird in Kapitel 7 nur erwähnt) | | | | raus | raus |
+| She was the Prize, zweite Aufnahme vom 10. Oktober | – | | | | raus (doppelt) | raus |
+| Zukunft | – | | | | raus (nur eine Idee) | raus |
+| Lied von Kai | – | | | | raus, auf keinen Fall | raus |
 
 ## Selbst gemalte Bilder
 
@@ -73,4 +76,4 @@ Fertig bis jeweils am Vortag des Kapitels: Kapitel 1 bis 30.11., Kapitel 2 bis 1
 | 23 | Die nächsten Tage | 22.12. | Tuschezeichnung |
 | 24 | Was der Erzähler noch sagen wollte | 23.12. | Tuschezeichnung |
 
-So malen, dass es gut übernommen werden kann: dunkler Fineliner oder Tinte auf weißem Papier, ein Motiv pro Blatt, ungefähr quadratisch, gern mit etwas Rot oder Gold. Von oben bei Tageslicht ohne Schatten fotografieren. Claude schneidet zu, entfernt das Papier und setzt das Bild aufs Deckblatt (im Kapitel `bild:"img/bilder/kapitel-NN.webp"`).
+Vorlage: `arbeit/motive/alle-motive.png`. So malen, dass es gut übernommen werden kann: dunkler Strich auf weißem Grund (Procreate oder Papier), ein Motiv pro Bild, etwas breiter als hoch (etwa 5 : 4), gern mit etwas Rot oder Gold. Auf Papier: von oben bei Tageslicht ohne Schatten fotografieren; aus Procreate am besten als PNG mit transparentem Hintergrund exportieren. Claude schneidet zu, entfernt das Papier und setzt das Bild aufs Deckblatt (im Kapitel `bild:"img/bilder/kapitel-NN.webp"`).

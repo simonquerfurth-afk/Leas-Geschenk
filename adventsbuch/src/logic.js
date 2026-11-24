@@ -270,7 +270,7 @@ function flipTo(to){
   const t=beginTurn(to);if(t)t.run(1,Math.abs(to-pos)>step()?700:620,easeIO);
 }
 const target=()=>T?(T.queued??T.to):pos;
-function next(){if(isClosed){if(clothFly&&document.getElementById("cloth")){clothFly(1,-.15);return}openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step());else if(!T)nudgeSeal()}
+function next(){if(isClosed){if(velvetPull&&document.getElementById("velvet")){velvetPull(-1);return}openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step());else if(!T)nudgeSeal()}
 // am Ende des Buchs liegt ein Siegel: es wackelt, statt dass umgeblättert wird
 function nudgeSeal(){const b=document.querySelector("#pages .seal");if(!b)return;b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope")}
 function breakSeal(n,btn){
@@ -340,44 +340,115 @@ function renderClosed(){
     <div class="under" aria-hidden="true"><div class="pg r">${titleHTML()}</div></div>
     <img class="ribbon" src="img/ribbon.webp" alt="" width="84" height="340">
     <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Herzen im Gleichtakt, für Lea"><span class="face front"><img src="${L.cover.src}" alt="" width="1200" height="${L.cover.h}" fetchpriority="high"></span><span class="face back"><img src="img/endpaper-star.webp" alt="" width="900" height="1230" decoding="async"></span></button>
-    ${clothGone?"":clothHTML()}
-    <div class="hint" id="hint">${clothGone?"antippen zum Öffnen":"Tuch zur Seite wischen"}</div></div></div>`;
+    <div class="hint" id="hint">antippen zum Öffnen</div></div></div>`;
   document.getElementById("cover").onclick=openBook;
-  if(!clothGone)wireCloth();
+  if(!clothGone)velvet();
 }
-/* ---------- Tuch über dem Buch: beim Laden liegt ein besticktes Leinentuch darauf, das man zur Seite wischt ---------- */
-const CLOTHS=[{a:.6,src:"img/cloth-60.webp",w:1176,h:1960},{a:.85,src:"img/cloth-85.webp",w:1428,h:1680}];
-let clothGone=false,clothFly=null;
-function clothGeom(){
-  const need=(L.cw*1.14)/(L.ch*1.04),c=CLOTHS.reduce((b,x)=>Math.abs(Math.log(need/x.a))<Math.abs(Math.log(need/b.a))?x:b);
-  const w=Math.max(L.cw*1.14,L.ch*1.04*c.a),h=w/c.a;
-  return{c,w:Math.round(w),h:Math.round(h)};
+/* ---------- Samttuch über dem ganzen Tisch ----------
+   Beim Laden liegt ein Samttuch über allem; darunter zeichnet sich das Buch ab. Man zieht es zur Seite (oder tippt),
+   die Tuchkante wandert über den Bildschirm und gibt das Buch frei. Der Stoff (Samt + Goldstickerei) bewegt sich mit,
+   die Wölbung über dem Buch bleibt stehen – so rutscht der Stoff über das Buch hinweg. */
+const VELVET="rot";                        // oder "gruen"
+let clothGone=false,velvetPull=null;
+const sm=t=>t*t*(3-2*t);
+function drapeMaps(W,H,b){
+  // Höhenfeld (in CSS-Pixeln, gerechnet in reduzierter Auflösung k): Das Tuch liegt flach auf dem Buch, knickt an der
+  // Buchkante und fällt in einem Bogen zum Tisch ab (Steilheit entlang der Kante wechselnd). Von den Ecken laufen gebogene
+  // Zugfalten mit rundem Querschnitt nach außen, an Seiten mit Platz hängt je eine Falte. Auf dem Tisch liegt der Stoff in
+  // weichen Wellen (geglättetes Rauschen). Daraus zwei Ebenen: Schatten (multiply) und Samtschimmer an Flanken (screen).
+  const k=Math.min(.6,Math.sqrt(300000/(W*H))),w=Math.ceil(W*k),h=Math.ceil(H*k),N=w*h;
+  const bw=b.x1-b.x0,bh=b.y1-b.y0,mn=Math.min(bw,bh),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,far=Math.hypot(W,H);
+  const Hb=Math.max(9,mn*.04);
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const wav=n=>{const p=[];for(let i=0;i<n;i++)p.push([rnd()*6.283,1+i*1.9+rnd()]);return t=>{let s=0;for(const [ph,f] of p)s+=Math.sin(t*f*6.283+ph)/f;return s}};
+  const smax=(a,c,kk)=>{const q=Math.max(0,Math.min(1,.5+.5*(a-c)/kk));return c+(a-c)*q+kk*q*(1-q)};
+  const sp=(x,r)=>x/r>30?x:r*Math.log(1+Math.exp(x/r));
+  // Box-Blur (3 Durchgänge ≈ Gauß) auf dem Feld
+  const blur=(a,r)=>{r=Math.max(1,Math.round(r));const t=new Float32Array(N);
+    for(let it=0;it<3;it++){for(let j=0;j<h;j++){let s=0;const o=j*w;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];
+        for(let i=0;i<w;i++){t[o+i]=s/(2*r+1);s+=a[o+Math.min(w-1,i+r+1)]-a[o+Math.max(0,i-r)]}}
+      for(let i=0;i<w;i++){let s=0;for(let j=-r;j<=r;j++)s+=t[Math.min(h-1,Math.max(0,j))*w+i];
+        for(let j=0;j<h;j++){a[j*w+i]=s/(2*r+1);s+=t[Math.min(h-1,j+r+1)*w+i]-t[Math.max(0,j-r)*w+i]}}}return a};
+  // Tischwellen: weiches Rauschen in zwei Größen, die feinere als geschwungene Grate
+  const nz=(r)=>{const a=new Float32Array(N);for(let i=0;i<N;i++)a[i]=rnd()-.5;blur(a,r);let m=0;for(let i=0;i<N;i++)m+=a[i]*a[i];m=Math.sqrt(m/N)||1;for(let i=0;i<N;i++)a[i]/=m;return a};
+  const n1=nz(mn*.24*k),n2=nz(mn*.11*k);
+  // Zugfalten an den Ecken (gebogen, runder Querschnitt), hängende Falten an langen Seiten mit Platz
+  const folds=[];
+  for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const ox=sx<0?b.x0:b.x1,oy=sy<0?b.y0:b.y1;
+    const n=1+(rnd()<.5);for(let q=0;q<n;q++){const a=Math.atan2(sy,sx)+(n===1?(rnd()-.5)*.4:(q?.32:-.32)+(rnd()-.5)*.2);
+      folds.push({ox,oy,dx:Math.cos(a),dy:Math.sin(a),h0:Hb*(q?.75:.95),L:far*(.22+.14*rnd()),s0:Hb*.55,sg:.075+.03*rnd(),cu:(rnd()-.5)*.5})}}
+  for(const [side,room,len] of [["l",b.x0,bh],["r",W-b.x1,bh],["t",b.y0,bw],["b",H-b.y1,bw]]){if(room<Hb*5)continue;
+    const n=1;for(let q=0;q<n;q++){const t=.3+.4*rnd();
+      const ox=side==="l"?b.x0:side==="r"?b.x1:b.x0+t*bw,oy=side==="t"?b.y0:side==="b"?b.y1:b.y0+t*bh;
+      const a=({l:Math.PI,r:0,t:-Math.PI/2,b:Math.PI/2})[side]+(rnd()-.5)*.5;
+      folds.push({ox,oy,dx:Math.cos(a),dy:Math.sin(a),h0:Hb*(.5+.2*rnd()),L:Math.min(room*1.3,far*.3),s0:Hb*.4,sg:.09,cu:(rnd()-.5)*.6})}}
+  const nE=wav(3);
+  const hf=new Float32Array(N);
+  for(let j=0;j<h;j++){const y=j/k;for(let i=0;i<w;i++){const x=i/k,o=j*w+i;
+    const ox=Math.max(b.x0-x,x-b.x1),oy=Math.max(b.y0-y,y-b.y1);
+    const sd=(ox>0||oy>0)?Math.hypot(Math.max(ox,0),Math.max(oy,0)):Math.max(ox,oy);
+    const along=Math.abs(x-cx)/bw>Math.abs(y-cy)/bh?y/bh:x/bw;
+    const m=.62+.2*nE(along*.8);                                   // Steilheit des Abfalls, entlang der Kante wechselnd
+    let v=smax(Hb-m*sp(sd,3.4),0,Hb*.9);
+    for(const f of folds){const px=x-f.ox,py=y-f.oy,u=px*f.dx+py*f.dy;if(u<-Hb*2||u>f.L)continue;
+      const vv=-px*f.dy+py*f.dx-f.cu*u*u/f.L,uu=Math.max(u,0),sg=f.s0+uu*f.sg;
+      const fv=f.h0*Math.pow(1-uu/f.L,1.6)*Math.exp(-vv*vv/(2*sg*sg));
+      if(fv>.02)v=smax(fv,v,Hb*.25)}
+    const out=Math.min(1,Math.max(0,sd/(Hb*2.5)));
+    v+=Hb*(.6*n1[o]*out+.22*(1-n2[o]*n2[o])*out+.03*n1[o]);
+    hf[o]=v}}
+  blur(hf,1.2);
+  const sh=document.createElement("canvas"),sn=document.createElement("canvas");sh.width=sn.width=w;sh.height=sn.height=h;
+  const A=sh.getContext("2d").createImageData(w,h),C=sn.getContext("2d").createImageData(w,h);
+  const Lx=-.42,Ly=-.58,Lz=.70,tint=VELVET==="gruen"?[.62,1,.78]:[1,.6,.58];
+  const hv=(i,j)=>hf[Math.min(h-1,Math.max(0,j))*w+Math.min(w-1,Math.max(0,i))];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i,x=i/k,y=j/k;
+    const gx=(hv(i+1,j)-hv(i-1,j))*k/2,gy=(hv(i,j+1)-hv(i,j-1))*k/2;
+    let nx=-gx,ny=-gy,nzz=1;const inv=1/Math.hypot(nx,ny,nzz);nx*=inv;ny*=inv;nzz*=inv;
+    const ndl=nx*Lx+ny*Ly+nzz*Lz;
+    const lap=(hv(i+2,j)+hv(i-2,j)+hv(i,j+2)+hv(i,j-2)-4*hv(i,j))*k*k/4;
+    const ao=1-Math.min(.3,Math.max(0,lap)*1.6);
+    const vx=x/W-.46,vy=y/H-.34,vig=1.04-.38*sm(Math.min(1,Math.hypot(vx*1.1,vy*.9)/.85));
+    const shade=Math.min(1,Math.max(0,(1+1.05*(ndl-Lz))*ao*vig));
+    const rim=Math.min(1,(1-nzz)*2.8);
+    const sheen=Math.pow(rim,.8)*(.3+.7*Math.max(0,Math.min(1,(ndl-.25)/.55)))*vig;
+    const g=shade*255;A.data[o*4]=A.data[o*4+1]=A.data[o*4+2]=g;A.data[o*4+3]=255;
+    const q=sheen*125;C.data[o*4]=q*tint[0];C.data[o*4+1]=q*tint[1];C.data[o*4+2]=q*tint[2];C.data[o*4+3]=255}
+  sh.getContext("2d").putImageData(A,0,0);sn.getContext("2d").putImageData(C,0,0);
+  return{sh,sn};
 }
-function clothHTML(){const g=clothGeom(),cx=(L.spread?1.5:.5)*L.cw;
-  return `<button type="button" class="cloth" id="cloth" aria-label="Das Tuch vom Buch ziehen" style="left:${Math.round(cx-g.w/2)}px;top:${Math.round(L.ch+8-g.h)}px;width:${g.w}px;height:${g.h}px"><img src="${g.c.src}" alt="" width="${g.c.w}" height="${g.c.h}" draggable="false" fetchpriority="high"></button>`}
-function wireCloth(){
-  const c=document.getElementById("cloth"),wrap=c.closest(".closedwrap"),img=c.querySelector("img");
-  // erst zeigen, wenn das Tuch geladen ist, damit das Buch nicht vorher durchblitzt
-  wrap.classList.add("waiting");const show=()=>wrap.classList.remove("waiting");
-  (img.decode?img.decode():Promise.resolve()).then(show,show);setTimeout(show,2500);
-  const ROT=-2;let st=null;
-  const set=(dx,dy)=>{c.style.transform=`translate(${dx}px,${dy}px) rotate(${ROT+dx*.025}deg)`};
-  const fly=(vx,vy)=>{if(c.dataset.gone)return;c.dataset.gone="1";const n=Math.hypot(vx,vy)||1,far=Math.max(innerWidth,innerHeight)*1.25;
-    c.classList.add("flying");set(vx/n*far,vy/n*far*.6+40);
-    setTimeout(()=>{c.remove();clothGone=true;const h=document.getElementById("hint");if(h)h.textContent="antippen zum Öffnen"},reduce()?0:620)};
-  clothFly=fly;
-  c.addEventListener("pointerdown",e=>{if(c.dataset.gone)return;st={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,dy:0,last:[]};try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add("held")});
-  c.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;st.dx=e.clientX-st.x;st.dy=e.clientY-st.y;st.last.push([performance.now(),e.clientX,e.clientY]);if(st.last.length>6)st.last.shift();set(st.dx,st.dy)});
-  const up=e=>{if(!st||e.pointerId!==st.id)return;const d=st;st=null;c.classList.remove("held");
-    const dist=Math.hypot(d.dx,d.dy),a=d.last[0],b=d.last[d.last.length-1],dt=a&&b?b[0]-a[0]:0,vx=dt>0?(b[1]-a[1])/dt:0,vy=dt>0?(b[2]-a[2])/dt:0;
-    if(dist<10&&performance.now()-d.t<500){fly(1,-.15);return}
-    if(dist>c.offsetWidth*.22||Math.hypot(vx,vy)>.5)fly(d.dx+vx*200,d.dy+vy*200);
-    else{c.classList.add("back");set(0,0);setTimeout(()=>c.classList.remove("back"),320)}};
-  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
-  c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fly(1,-.15)}});
+function velvet(){
+  document.getElementById("velvet")?.remove();
+  const v=document.createElement("div");v.className="velvet v-"+VELVET;v.id="velvet";v.tabIndex=0;v.setAttribute("role","button");v.setAttribute("aria-label","Das Samttuch zur Seite ziehen");
+  v.innerHTML=`<div class="vclip"><div class="vmove"><img class="vgold" src="img/goldwork.webp" alt="" draggable="false" decoding="async"></div></div><div class="vedge" aria-hidden="true"></div><div class="vhint" aria-hidden="true">‹ Tuch zur Seite ziehen ›</div>`;
+  document.body.append(v);
+  const clip=v.querySelector(".vclip"),mv=v.querySelector(".vmove"),gold=v.querySelector(".vgold"),edge=v.querySelector(".vedge");
+  // Buchlage und Wölbung erst nach dem Layout berechnen (das Tuch deckt schon alles ab)
+  requestAnimationFrame(()=>{const cv=document.getElementById("cover");if(!cv)return;const r=cv.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+    const b={x0:r.left,y0:r.top,x1:r.right+8,y1:r.bottom+9},gw=(b.x1-b.x0)*.86;
+    gold.style.cssText=`left:${W+(b.x0+b.x1)/2-gw/2}px;top:${(b.y0+b.y1)/2-gw/2}px;width:${gw}px;height:${gw}px`;
+    const {sh,sn}=drapeMaps(W,H,b);sh.className="vshade";sn.className="vsheen";clip.append(sh,sn)});
+  let dx=0,dir=0,st=null,anim=null,gone=false;
+  const set=x=>{dx=x;const W=innerWidth;mv.style.transform=`translateX(${x}px)`;v.classList.toggle("moving",Math.abs(x)>4);
+    if(x<=0){clip.style.clipPath=`inset(0 ${-x}px 0 0)`;edge.style.transform=`translateX(${W+x}px)`;edge.className="vedge r"}
+    else{clip.style.clipPath=`inset(0 0 0 ${x}px)`;edge.style.transform=`translateX(${x}px)`;edge.className="vedge l"}
+    edge.style.opacity=Math.abs(x)>2?1:0};
+  const tween=(to,dur,done)=>{cancelAnimationFrame(anim);const a=dx,t0=performance.now();
+    const f=t=>{const q=Math.min(1,(t-t0)/dur),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;set(a+(to-a)*e);if(q<1)anim=requestAnimationFrame(f);else done&&done()};anim=requestAnimationFrame(f)};
+  const finish=d=>{if(gone)return;gone=true;v.classList.add("going");tween(d*(innerWidth+80),reduce()?1:Math.max(380,900*(1-Math.abs(dx)/innerWidth)),()=>{v.remove();clothGone=true})};
+  velvetPull=d=>finish(d);
+  v.addEventListener("pointerdown",e=>{if(gone)return;cancelAnimationFrame(anim);st={id:e.pointerId,x:e.clientX-dx,t:performance.now(),moved:0,last:[]};try{v.setPointerCapture(e.pointerId)}catch(_){}});
+  v.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const x=e.clientX-st.x;st.moved=Math.max(st.moved,Math.abs(x));st.last.push([performance.now(),e.clientX]);if(st.last.length>6)st.last.shift();set(x)});
+  const up=e=>{if(!st||e.pointerId!==st.id)return;const d=st;st=null;
+    if(d.moved<10&&performance.now()-d.t<500){finish(-1);return}
+    const a=d.last[0],z=d.last[d.last.length-1],vel=a&&z&&z[0]>a[0]?(z[1]-a[1])/(z[0]-a[0]):0;
+    if(Math.abs(dx)>innerWidth*.22||Math.abs(vel)>.45)finish(Math.sign(dx||vel)||-1);else tween(0,320)};
+  v.addEventListener("pointerup",up);v.addEventListener("pointercancel",up);
+  v.addEventListener("keydown",e=>{if(["Enter"," ","ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();finish(e.key==="ArrowRight"?1:-1)}});
+  set(0);
 }
 function openBook(){
-  const cl=document.getElementById("cloth");if(cl){cl.remove();clothGone=true}
+  const vl=document.getElementById("velvet");if(vl){vl.remove();clothGone=true}
   const st=document.getElementById("stage"),cv=document.getElementById("cover");
   if(!st||st.classList.contains("opening"))return;
   ensureBook();
