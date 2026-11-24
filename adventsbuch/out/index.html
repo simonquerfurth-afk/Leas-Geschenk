@@ -89,7 +89,7 @@ body.m-side .closedwrap{align-items:flex-start;padding:6px 0 0}
 .cloth.back{transition:transform .32s cubic-bezier(.3,1.4,.6,1)}
 .cloth.flying{transition:transform .62s cubic-bezier(.35,.05,.6,1),opacity .62s ease-in;opacity:0}
 .cloth:focus-visible{outline:2px solid var(--gold-hi);outline-offset:4px}
-.closedwrap{transition:opacity .35s}
+.closedwrap{transition:opacity .35s;overflow:hidden}
 .closedwrap.waiting{opacity:0}
 .hint{z-index:11}
 body.m-single .stage{width:var(--cw)}
@@ -1904,7 +1904,7 @@ function flipTo(to){
   const t=beginTurn(to);if(t)t.run(1,Math.abs(to-pos)>step()?700:620,easeIO);
 }
 const target=()=>T?(T.queued??T.to):pos;
-function next(){if(isClosed){openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step());else if(!T)nudgeSeal()}
+function next(){if(isClosed){if(clothFly&&document.getElementById("cloth")){clothFly(1,-.15);return}openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step());else if(!T)nudgeSeal()}
 // am Ende des Buchs liegt ein Siegel: es wackelt, statt dass umgeblättert wird
 function nudgeSeal(){const b=document.querySelector("#pages .seal");if(!b)return;b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope")}
 function breakSeal(n,btn){
@@ -1981,7 +1981,7 @@ function renderClosed(){
 }
 /* ---------- Tuch über dem Buch: beim Laden liegt ein besticktes Leinentuch darauf, das man zur Seite wischt ---------- */
 const CLOTHS=[{a:.6,src:"img/cloth-60.webp",w:1176,h:1960},{a:.85,src:"img/cloth-85.webp",w:1428,h:1680}];
-let clothGone=false;
+let clothGone=false,clothFly=null;
 function clothGeom(){
   const need=(L.cw*1.14)/(L.ch*1.04),c=CLOTHS.reduce((b,x)=>Math.abs(Math.log(need/x.a))<Math.abs(Math.log(need/b.a))?x:b);
   const w=Math.max(L.cw*1.14,L.ch*1.04*c.a),h=w/c.a;
@@ -1999,6 +1999,7 @@ function wireCloth(){
   const fly=(vx,vy)=>{if(c.dataset.gone)return;c.dataset.gone="1";const n=Math.hypot(vx,vy)||1,far=Math.max(innerWidth,innerHeight)*1.25;
     c.classList.add("flying");set(vx/n*far,vy/n*far*.6+40);
     setTimeout(()=>{c.remove();clothGone=true;const h=document.getElementById("hint");if(h)h.textContent="antippen zum Öffnen"},reduce()?0:620)};
+  clothFly=fly;
   c.addEventListener("pointerdown",e=>{if(c.dataset.gone)return;st={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,dy:0,last:[]};try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add("held")});
   c.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;st.dx=e.clientX-st.x;st.dy=e.clientY-st.y;st.last.push([performance.now(),e.clientX,e.clientY]);if(st.last.length>6)st.last.shift();set(st.dx,st.dy)});
   const up=e=>{if(!st||e.pointerId!==st.id)return;const d=st;st=null;c.classList.remove("held");
@@ -2010,6 +2011,7 @@ function wireCloth(){
   c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fly(1,-.15)}});
 }
 function openBook(){
+  const cl=document.getElementById("cloth");if(cl){cl.remove();clothGone=true}
   const st=document.getElementById("stage"),cv=document.getElementById("cover");
   if(!st||st.classList.contains("opening"))return;
   ensureBook();
