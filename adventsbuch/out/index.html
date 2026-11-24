@@ -190,7 +190,7 @@ body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:tran
 .doc{break-inside:avoid;margin:.3em 0 1em;padding:.6em .75em;border:1px solid rgba(160,128,76,.55);box-shadow:1px 2px 0 rgba(150,120,70,.35);
   background:#fbf4e2 url(img/paper.webp) 0 0/384px 384px;background-blend-mode:multiply;
   font-family:"Courier New",Courier,monospace;font-size:.72em;line-height:1.5;color:#3a2a1c;hyphens:manual;-webkit-hyphens:manual}
-.flow .niko{margin-top:.6em}
+.flow .niko{margin-top:.6em;break-inside:avoid}   /* Nikolaus-Text und Eingabefelder immer zusammen auf einer Seite */
 .niko .note,.niko label,.niko .send{break-inside:avoid}
 .flow .sig{text-align:right;margin-top:.6em;font-family:var(--f-hand);font-size:1.4em}
 .flow .ps{font-style:italic;font-size:.92em;color:var(--ink-soft);margin-top:1.2em}
@@ -225,6 +225,7 @@ h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;
   background:#f8efd9 url(img/paper.webp) 0 0/384px 384px;background-blend-mode:multiply;
   border:1px solid rgba(170,138,84,.5);border-radius:2px;box-shadow:1px 2px 5px rgba(70,45,20,.18)}
 .song .note{font-size:1.4em;color:var(--wax)}
+.song .note .aries{display:block;width:1.05em;height:1.05em}
 .song .s1{font-family:var(--f-hand);font-size:1.26em;line-height:1.1}
 .song .s2{font-size:.8em;color:var(--ink-soft);line-height:1.25}
 .song .meta{min-width:0;flex:1}
@@ -344,6 +345,15 @@ h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;
 .niko .send{justify-self:start;font-family:var(--f-title);font-size:.85em;color:#f6e6cf;background:var(--wax);border:0;border-radius:999px;padding:9px 20px;min-height:42px;cursor:pointer}
 .niko .msg{font-family:var(--f-hand);font-size:1.3em;color:#4f5a30}
 .niko .err{color:var(--wax);font-size:.85em}
+/* flache Seiten (Handy quer): Felder zweispaltig, damit Text und Eingabe zusammen auf eine Seite passen */
+body.m-short .niko{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35em .6em;padding-top:.5em}
+body.m-short .niko label{min-width:0}
+body.m-short .niko input{width:100%;box-sizing:border-box}
+body.m-short .niko .note{grid-column:1/-1;font-size:1.08em;line-height:1.2}
+body.m-short .niko label{font-size:.78em}
+body.m-short .niko input{padding:4px 7px}
+body.m-short .niko .send{align-self:end;min-height:36px;padding:7px 14px;font-size:.78em}
+body.m-short .niko .err{grid-column:1/-1}
 
 /* Dokument-Ansicht (Eilantrag) */
 .docview{position:fixed;inset:0;z-index:40;background:rgba(8,14,13,.94);overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:14px;
@@ -577,7 +587,7 @@ An diesem Abend war er auf einer Hochzeit, und sie konnten nicht schreiben. Kurz
 
 L> Ist es okay zu sagen, dass es komisch ist, dass wir heute Abend nicht schreiben können? Ich hab mich irgendwie dran gewöhnt, so als Tagesabschluss.`},
 
-5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Can't Help Falling in Love",by:"ihr Lieblingscover, das sie ihm am 15. Oktober schickte",href:"https://youtu.be/HS1OLc1WWnY"},text:
+5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Sternzeichen Widder",by:"21. März bis 20. April · das erklärt so einiges",href:"https://de.wikipedia.org/wiki/Widder_(Tierkreiszeichen)",icon:"widder",cta:"lesen"},text:
 `Von der Hochzeit kam er spät und beschwingt zurück, und plötzlich wurde geflirtet. Sie hatte ihm am Abend ein Foto schicken wollen und es sich dann anders überlegt. Es war ein Bild von ihr im Hochzeitskleid, und sie fand es plötzlich „zuuuuu kitschig“.
 
 L> Du hast mich mit deiner Flirterei angesteckt, schäm dich.
@@ -1690,6 +1700,7 @@ function computeLayout(){
   const fs=+clamp(14.5,Math.min(tw/17.2,th/27.5),20.5).toFixed(2);
   // geschlossenes Buch = eine Seite; nur im flachen Querformat etwas kleiner, damit der Hinweis darunter passt
   let cw=pw,ch=ph;if(ch>ar.height-52){ch=Math.max(160,ar.height-52);cw=ch*cov.r}
+  document.body.classList.toggle("m-short",th<340);       // flache Seiten: Nikolaus-Formular kompakt, damit es auf eine Seite passt
   L={spread,side,pw,ph,cp,mt,mb,mi,mo,tw,th,cg:2*mi,fs,hs:+clamp(.62,th/520,1).toFixed(3),cw:Math.round(cw),ch:Math.round(ch),cover:cov};
   L.key=[spread,pw,ph].join("|");
   const R=document.documentElement.style;
@@ -2161,9 +2172,11 @@ function openDoc(name,opener){
 const SRC={},SONGT={},AUD={};
 const isPlaying=k=>AUD[k]&&!AUD[k].paused;
 const barW=k=>{const a=AUD[k];return a&&a.duration?(a.currentTime/a.duration*100).toFixed(1)+"%":"0"};
+// Zeichen des Widders (♈) als Linienzeichnung, damit Android kein buntes Emoji daraus macht
+const ARIES=`<svg class="aries" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10.5M12 10.5C12 5.6 9.6 3 6.8 3 4.6 3 3 4.6 3 6.6 3 8.4 4.3 9.8 6 9.8M12 10.5C12 5.6 14.4 3 17.2 3 19.4 3 21 4.6 21 6.6 21 8.4 19.7 9.8 18 9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 function songHTML(sg,n){const k="s"+n;
   if(sg.src){SRC[k]=sg.src;SONGT[k]=sg.t;const on=isPlaying(k);return `<div class="song"><button type="button" class="play" data-audio="${k}" aria-label="${on?"Pause: ":""}${esc(sg.t)}${on?"":" abspielen"}">${on?"❚❚":"▶"}</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i data-bar="${k}" style="width:${barW(k)}"></i></div></div></div>`}
-  if(sg.href)return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">anhören ↗</a></div>`;
+  if(sg.href)return `<div class="song"><span class="note" aria-hidden="true">${sg.icon==="widder"?ARIES:"♪"}</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">${esc(sg.cta||"anhören")} ↗</a></div>`;
   return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
 }
 // Liederbuch in Teilen: teil 1 = Lieder der Fianna, teil 2 = übrige; die Nummer i bleibt der Schlüssel des Abspielers

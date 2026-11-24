@@ -191,7 +191,7 @@ An diesem Abend war er auf einer Hochzeit, und sie konnten nicht schreiben. Kurz
 
 L> Ist es okay zu sagen, dass es komisch ist, dass wir heute Abend nicht schreiben können? Ich hab mich irgendwie dran gewöhnt, so als Tagesabschluss.`},
 
-5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Can't Help Falling in Love",by:"ihr Lieblingscover, das sie ihm am 15. Oktober schickte",href:"https://youtu.be/HS1OLc1WWnY"},text:
+5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Sternzeichen Widder",by:"21. März bis 20. April · das erklärt so einiges",href:"https://de.wikipedia.org/wiki/Widder_(Tierkreiszeichen)",icon:"widder",cta:"lesen"},text:
 `Von der Hochzeit kam er spät und beschwingt zurück, und plötzlich wurde geflirtet. Sie hatte ihm am Abend ein Foto schicken wollen und es sich dann anders überlegt. Es war ein Bild von ihr im Hochzeitskleid, und sie fand es plötzlich „zuuuuu kitschig“.
 
 L> Du hast mich mit deiner Flirterei angesteckt, schäm dich.
