@@ -338,7 +338,7 @@ function renderClosed(){
   app.innerHTML=`<div class="closedwrap"><div class="stage closed${fitc?" fit":""}" id="stage">
     <div class="backboard" aria-hidden="true"></div><div class="block" aria-hidden="true"></div>
     <div class="under" aria-hidden="true"><div class="pg r">${titleHTML()}</div></div>
-    <img class="ribbon" src="img/ribbon.webp" alt="" width="84" height="340">
+    <img class="ribbon" src="img/ribbon-gold.webp" alt="" width="360" height="236">
     <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Herzen im Gleichtakt, für Lea"><span class="face front"><img src="${L.cover.src}" alt="" width="1200" height="${L.cover.h}" fetchpriority="high"></span><span class="face back"><img src="img/endpaper-star.webp" alt="" width="900" height="1230" decoding="async"></span></button>
     <div class="hint" id="hint">antippen zum Öffnen</div></div></div>`;
   document.getElementById("cover").onclick=openBook;
