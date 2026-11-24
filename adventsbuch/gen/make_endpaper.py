@@ -55,4 +55,6 @@ col = lerp(col, plate_full, alpha[..., None])
 # soft light falloff
 col *= (1.06 - 0.16*smoothstep(0, 1, np.hypot(xx/W-0.35, yy/H-0.3)))[..., None]
 save(col, OUT, q=82)
+# für die Seite im offenen Buch: nur das Marmorpapier, ohne Lederumschlag (den zeigt dort schon der Buchrand)
+save(col[48:1184, 48:880], OUT.replace(".webp", "-page.webp").replace("-star-page", "-page"), q=84)
 print("endpaper ok")

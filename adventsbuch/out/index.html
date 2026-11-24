@@ -1795,7 +1795,7 @@ const EPI=`<blockquote class="epi"><span>„Esmundix, warum singen wir eigentlic
 function staticHTML(d){
   switch(d.k){
     case"title":return titleHTML();
-    case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p><p>Ein Exemplar, für Lea</p></div>`;
+    case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p></div>`;
     case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil du mich nicht aufgehalten hast und es doch eine gute Idee war.</p>${SPARK}${d.epi?EPI:""}</div>`;
     case"epi":return `<div class="pc epipage">${SPARK}${EPI}</div>`;
     case"toc":return tocHTML(d.part);
@@ -1823,7 +1823,7 @@ function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const r=readable(n),reach=
 function frame(i,side){
   const d=pageAt(i);if(d.k==="void")return null;
   const f=div("pg "+side);
-  if(d.k==="endpaper"){f.classList.add("inside");f.innerHTML=`<img src="img/endpaper-star.webp" alt="Marmoriertes Vorsatzpapier mit Exlibris: Lea. Dieses Buch gehört dir." width="900" height="1230" decoding="async">`;return f}
+  if(d.k==="endpaper"){f.classList.add("inside");f.innerHTML=`<img src="img/endpaper-page.webp" alt="Marmoriertes Vorsatzpapier mit Exlibris: Lea. Dieses Buch gehört dir." width="832" height="1136" decoding="async">`;return f}
   let h="";
   if(d.k==="flow"&&d.col>0&&d.sec!=="letter")h+=`<div class="rh" aria-hidden="true">${esc(L.spread&&side==="l"?BOOK_TITLE:secTitle(d.sec))}</div>`;
   const fo=folio(i);if(fo)h+=`<span class="folio${(d.k==="flow"&&d.col===0)||d.k==="cover"?" c":""}" aria-hidden="true">${fo}</span>`;
@@ -1866,7 +1866,7 @@ function updateChrome(){
   for(const id of ["bNext","sNext"]){const b=document.getElementById(id);if(b)b.disabled=pos>=mx}
   for(const id of ["bToc","sToc"]){const b=document.getElementById(id);if(b)b.disabled=atToc}
   const prog=mx?pos/mx:0,bk=document.getElementById("book");
-  if(bk){bk.style.setProperty("--el",(L.spread?1+Math.round(prog*5):0)+"px");bk.style.setProperty("--er",(1+Math.round((1-prog)*(L.spread?5:4)))+"px")}
+  if(bk){bk.style.setProperty("--el",(L.spread&&pos>0?1+Math.round(prog*5):0)+"px")   /* am Anfang liegt links nur der Deckel, kein Seitenschnitt */;bk.style.setProperty("--er",(1+Math.round((1-prog)*(L.spread?5:4)))+"px")}
 }
 
 /* ======================= Blättern ======================= */
@@ -2250,7 +2250,7 @@ function status(){const t=today(),st=document.getElementById("status");
   else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)]} Kapitel`}
 function rerender(){status();bookReady=null;if(isClosed)return;ensureBook().then(()=>render(norm(clamp(0,pos,maxPos()))))}
 status();computeLayout();renderClosed();ensureBook();
-["img/endpaper-star.webp","img/seal-star.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
+["img/endpaper-star.webp","img/endpaper-page.webp","img/seal-star.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
 (async()=>{try{const u=await claude.use("user");if(u&&await u.isOwner()){preview=true;
   document.getElementById("owner").hidden=false;
   const b=document.getElementById("ownerToggle");b.onclick=()=>{preview=!preview;b.textContent=preview?"Als Lea ansehen":"Alle Kapitel zeigen";rerender()};
