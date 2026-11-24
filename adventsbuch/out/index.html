@@ -1761,7 +1761,7 @@ let pages=[],chStart={},letterStart=-1,complete=false,front=4;
 function buildBook(){
   pages=[];chStart={};letterStart=-1;
   const push=d=>pages.push(d);
-  push({k:"title"});if(L.spread)push({k:"colophon"});push({k:"ded",epi:!L.spread});push({k:"toc",part:1});push({k:"toc",part:2});if(L.spread)push({k:"epi"});
+  push({k:"title"});push({k:"colophon"});push({k:"ded",epi:!L.spread});push({k:"toc",part:1});push({k:"toc",part:2});if(L.spread)push({k:"epi"});
   front=pages.length;
   for(let n=1;n<=24;n++){
     if(L.spread&&pages.length%2)push({k:"blank"});
@@ -1801,7 +1801,7 @@ function coverHTML(n){
     +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
     +`<div class="opens">${o?"Siegel antippen, um es zu brechen":`öffnet am ${n}. Dezember`}</div></div>`;
 }
-function titleHTML(){return `<div class="pc titlepage"><div class="tp-main"><h1 class="tt">Herzen<br>im Gleichtakt</h1>${RULE}<div class="sub">Ein Adventskalender für Lea</div></div><div class="imprint">Advent · MMXXVI</div></div>`}
+function titleHTML(){return `<div class="pc titlepage"><div class="tp-main"><h1 class="tt">Herzen<br>im Gleichtakt</h1>${RULE}<div class="sub">Ein Adventskalender</div></div><div class="imprint">Advent · MMXXVI</div></div>`}
 function tocHTML(part){const a=part===1?1:13;
   return `<div class="pc tocpage" data-fk="${part}${preview?"o":""}"><div class="tochead"${part===1?"":` aria-hidden="true" style="visibility:hidden"`}>INHALT</div><div class="toc-part">${part===1?"Erster Teil":"Zweiter Teil"}</div><ul class="toc">${tocItems(a,a+11)}</ul><div class="orn">${RULE}</div>${part===2&&preview?`<div class="ownertools">Nur für dich: <button type="button" data-seals="1">alle Siegel brechen</button> · <button type="button" data-seals="0">alle verschließen</button></div>`:""}</div>`}
 function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const r=readable(n),reach=chStart[n]!=null,t=r?door(n).title:isOpen(n)?"bereit zum Öffnen":"Versiegelt",p=r?folio(chStart[n]):"";
