@@ -82,6 +82,16 @@ body.m-side .closedwrap{align-items:flex-start;padding:6px 0 0}
 .face.back{transform:rotateY(180deg);border-radius:8px 3px 3px 8px}
 .hint{position:absolute;z-index:4;left:var(--cw);width:var(--cw);top:calc(var(--ch) + 14px);text-align:center;font-family:var(--f-hand);font-size:1.35rem;color:#dccca4;transition:opacity .3s}
 .stage.opening .hint{opacity:0}
+/* besticktes Leinentuch über dem Buch */
+.cloth{all:unset;position:absolute;z-index:10;transform:rotate(-2deg);touch-action:none;cursor:grab;will-change:transform;-webkit-tap-highlight-color:transparent}
+.cloth img{display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.cloth.held{cursor:grabbing}
+.cloth.back{transition:transform .32s cubic-bezier(.3,1.4,.6,1)}
+.cloth.flying{transition:transform .62s cubic-bezier(.35,.05,.6,1),opacity .62s ease-in;opacity:0}
+.cloth:focus-visible{outline:2px solid var(--gold-hi);outline-offset:4px}
+.closedwrap{transition:opacity .35s}
+.closedwrap.waiting{opacity:0}
+.hint{z-index:11}
 body.m-single .stage{width:var(--cw)}
 body.m-single .stage.closed{transform:none}
 body.m-single .under{left:0}
@@ -1964,8 +1974,40 @@ function renderClosed(){
     <div class="under" aria-hidden="true"><div class="pg r">${titleHTML()}</div></div>
     <img class="ribbon" src="img/ribbon.webp" alt="" width="84" height="340">
     <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Herzen im Gleichtakt, für Lea"><span class="face front"><img src="${L.cover.src}" alt="" width="1200" height="${L.cover.h}" fetchpriority="high"></span><span class="face back"><img src="img/endpaper-star.webp" alt="" width="900" height="1230" decoding="async"></span></button>
-    <div class="hint">antippen zum Öffnen</div></div></div>`;
+    ${clothGone?"":clothHTML()}
+    <div class="hint" id="hint">${clothGone?"antippen zum Öffnen":"Tuch zur Seite wischen"}</div></div></div>`;
   document.getElementById("cover").onclick=openBook;
+  if(!clothGone)wireCloth();
+}
+/* ---------- Tuch über dem Buch: beim Laden liegt ein besticktes Leinentuch darauf, das man zur Seite wischt ---------- */
+const CLOTHS=[{a:.6,src:"img/cloth-60.webp",w:1176,h:1960},{a:.85,src:"img/cloth-85.webp",w:1428,h:1680}];
+let clothGone=false;
+function clothGeom(){
+  const need=(L.cw*1.14)/(L.ch*1.04),c=CLOTHS.reduce((b,x)=>Math.abs(Math.log(need/x.a))<Math.abs(Math.log(need/b.a))?x:b);
+  const w=Math.max(L.cw*1.14,L.ch*1.04*c.a),h=w/c.a;
+  return{c,w:Math.round(w),h:Math.round(h)};
+}
+function clothHTML(){const g=clothGeom(),cx=(L.spread?1.5:.5)*L.cw;
+  return `<button type="button" class="cloth" id="cloth" aria-label="Das Tuch vom Buch ziehen" style="left:${Math.round(cx-g.w/2)}px;top:${Math.round(L.ch+8-g.h)}px;width:${g.w}px;height:${g.h}px"><img src="${g.c.src}" alt="" width="${g.c.w}" height="${g.c.h}" draggable="false" fetchpriority="high"></button>`}
+function wireCloth(){
+  const c=document.getElementById("cloth"),wrap=c.closest(".closedwrap"),img=c.querySelector("img");
+  // erst zeigen, wenn das Tuch geladen ist, damit das Buch nicht vorher durchblitzt
+  wrap.classList.add("waiting");const show=()=>wrap.classList.remove("waiting");
+  (img.decode?img.decode():Promise.resolve()).then(show,show);setTimeout(show,2500);
+  const ROT=-2;let st=null;
+  const set=(dx,dy)=>{c.style.transform=`translate(${dx}px,${dy}px) rotate(${ROT+dx*.025}deg)`};
+  const fly=(vx,vy)=>{if(c.dataset.gone)return;c.dataset.gone="1";const n=Math.hypot(vx,vy)||1,far=Math.max(innerWidth,innerHeight)*1.25;
+    c.classList.add("flying");set(vx/n*far,vy/n*far*.6+40);
+    setTimeout(()=>{c.remove();clothGone=true;const h=document.getElementById("hint");if(h)h.textContent="antippen zum Öffnen"},reduce()?0:620)};
+  c.addEventListener("pointerdown",e=>{if(c.dataset.gone)return;st={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,dy:0,last:[]};try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add("held")});
+  c.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;st.dx=e.clientX-st.x;st.dy=e.clientY-st.y;st.last.push([performance.now(),e.clientX,e.clientY]);if(st.last.length>6)st.last.shift();set(st.dx,st.dy)});
+  const up=e=>{if(!st||e.pointerId!==st.id)return;const d=st;st=null;c.classList.remove("held");
+    const dist=Math.hypot(d.dx,d.dy),a=d.last[0],b=d.last[d.last.length-1],dt=a&&b?b[0]-a[0]:0,vx=dt>0?(b[1]-a[1])/dt:0,vy=dt>0?(b[2]-a[2])/dt:0;
+    if(dist<10&&performance.now()-d.t<500){fly(1,-.15);return}
+    if(dist>c.offsetWidth*.22||Math.hypot(vx,vy)>.5)fly(d.dx+vx*200,d.dy+vy*200);
+    else{c.classList.add("back");set(0,0);setTimeout(()=>c.classList.remove("back"),320)}};
+  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+  c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fly(1,-.15)}});
 }
 function openBook(){
   const st=document.getElementById("stage"),cv=document.getElementById("cover");
