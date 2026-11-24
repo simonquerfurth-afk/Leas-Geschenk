@@ -28,12 +28,15 @@ function txt(t){
 const heartSVG=(c="#7a2230")=>`<svg viewBox="0 0 200 204" aria-hidden="true">${HEART_SVG.replaceAll("{C}",c)}</svg>`;
 const RULE=`<svg class="rule" viewBox="0 0 150 12" aria-hidden="true"><path d="M3 6Q40 4.7 67 6Q40 7.3 3 6ZM147 6Q110 4.7 83 6Q110 7.3 147 6Z" fill="currentColor"/><path d="M75 2.2L78.8 6 75 9.8 71.2 6Z" fill="currentColor"/></svg>`;
 const SPARK=`<svg class="spark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0Q9.3 6.7 16 8Q9.3 9.3 8 16Q6.7 9.3 0 8Q6.7 6.7 8 0Z" fill="currentColor"/></svg>`;
-const vigSVG=n=>{const a=door(n).art;return(typeof ART!=="undefined"&&ART[a])?ART[a]:heartSVG()};
+const artSVG=a=>(typeof ART!=="undefined"&&ART[a])?ART[a]:(typeof ART!=="undefined"?ART.stern:"");
+const vigSVG=n=>artSVG(door(n).art);
 const BOOK_TITLE="Herzen im Gleichtakt";
 
 /* ======================= Seitenmaße ======================= */
 // Hochformat: eine Seite (Rücken links). Querformat: Doppelseite. Flaches Querformat (Handy quer): Knöpfe an die Seiten.
 let L=null;
+// Einband in mehreren Formaten (gen/cover_variant.sh); Seitenverhältnis Breite/Höhe = 300/hu
+const COVERS=[[536,"img/cover-536.webp"],[484,"img/cover-484.webp"],[441,"img/cover-441.webp"],[410,"img/cover.webp"],[366,"img/cover-366.webp"],[300,"img/cover-300.webp"]].map(([hu,src])=>({r:300/hu,src,h:Math.round(1200*hu/300)}));
 function computeLayout(){
   const vw=innerWidth,vh=innerHeight,spread=vw>=560&&vw>vh*1.08,side=spread&&vh<620,B=document.body.classList;
   B.toggle("m-spread",spread);B.toggle("m-single",!spread);B.toggle("m-side",side);
@@ -43,14 +46,17 @@ function computeLayout(){
   const maxR=spread?(ph<470?1:.7317):.8,minR=spread?.6:.56;
   pw=Math.min(pw,ph*maxR);ph=Math.min(ph,pw/minR);
   if(ph>820){pw*=820/ph;ph=820}
+  // Seiten haben genau das Format eines der Einbände (gleich gerechnet, nur unterschiedlich hoch)
+  const cov=COVERS.reduce((b,c)=>Math.abs(Math.log(pw/ph/c.r))<Math.abs(Math.log(pw/ph/b.r))?c:b);
+  if(pw/ph>cov.r)pw=ph*cov.r;else ph=pw/cov.r;
   pw=Math.floor(pw);ph=Math.floor(ph);
   const mt=Math.round(clamp(20,ph*.07,52)),mb=Math.round(clamp(24,ph*.08,58));
   const mo=Math.round(clamp(16,pw*.07,44)),mi=Math.round(clamp(16,pw*.062,40));
   const tw=pw-mi-mo,th=ph-mt-mb;
   const fs=+clamp(14.5,Math.min(tw/17.2,th/27.5),20.5).toFixed(2);
-  const CR=1200/1640;let cw=Math.min(pw,ph*CR),ch=cw/CR;
-  if(ch>ar.height-58){ch=Math.max(160,ar.height-58);cw=ch*CR}
-  L={spread,side,pw,ph,cp,mt,mb,mi,mo,tw,th,cg:2*mi,fs,hs:+clamp(.62,th/520,1).toFixed(3),cw:Math.round(cw),ch:Math.round(ch)};
+  // geschlossenes Buch = eine Seite; nur im flachen Querformat etwas kleiner, damit der Hinweis darunter passt
+  let cw=pw,ch=ph;if(ch>ar.height-52){ch=Math.max(160,ar.height-52);cw=ch*cov.r}
+  L={spread,side,pw,ph,cp,mt,mb,mi,mo,tw,th,cg:2*mi,fs,hs:+clamp(.62,th/520,1).toFixed(3),cw:Math.round(cw),ch:Math.round(ch),cover:cov};
   L.key=[spread,pw,ph].join("|");
   const R=document.documentElement.style;
   for(const k of ["pw","ph","cp","mt","mb","mi","mo","tw","th","cg","fs","cw","ch"])R.setProperty("--"+k,L[k]+"px");
@@ -73,7 +79,7 @@ function makeFlow(sec){
     el.innerHTML=`<div class="letter" id="ltr" tabindex="-1" aria-label="Brief">${LETTER.split(/\n\s*\n/).map(p=>p.startsWith("~ ")?`<p class="sig">${esc(p.slice(2))}</p>`:`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div><i class="endmark"></i>`;return el}
   const n=secN(sec),d=door(n);
   el.innerHTML=(sec.endsWith("t")?"":`<header class="opener">${headHTML(n)}</header>`)
-    +`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML():""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
+    +`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
   return el;
 }
 // beide Fassungen eines Kapitels gleich ändern (z. B. nach dem Absenden eines Formulars)
@@ -135,9 +141,9 @@ function staticHTML(d){
     case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p><p>Gesetzt aus der Cormorant Garamond<br>und der IM Fell English</p><p>Ein Exemplar, für Lea</p></div>`;
     case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil es dein Wunsch war.</p>${SPARK}<blockquote class="epi"><span>„Esmundix, warum singen wir eigentlich?“</span><span>„Weil es unseren Herzschlag gleichsetzt.“</span></blockquote></div>`;
     case"chtitle":return `<div class="pc chtitle" data-fk="${d.n}">${headHTML(d.n)}</div>`;
-    case"sealedL":return `<div class="pc lockpage" data-fk="L"><div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div><div class="vig">${heartSVG()}</div><div class="opens">noch versiegelt</div></div>`;
+    case"sealedL":return `<div class="pc lockpage" data-fk="L"><div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div><div class="vig">${artSVG("stern")}</div><div class="opens">noch versiegelt</div></div>`;
     case"toc":return tocHTML(d.part);
-    case"sealed":return `<div class="pc lockpage"${d.bare?` data-fk="R"`:""}>${d.bare?"":`<div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div>`}<img class="sealimg" src="img/seal.webp" alt="Wachssiegel mit dem Herz" width="360" height="360" decoding="async"><div class="opens">öffnet am ${d.n}. Dezember</div></div>`;
+    case"sealed":return `<div class="pc lockpage"${d.bare?` data-fk="R"`:""}>${d.bare?"":`<div class="eyebrow">${ORD[d.n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${d.n}</div>`}<img class="sealimg" src="img/seal-star.webp" alt="Wachssiegel mit einem Stern" width="360" height="360" decoding="async"><div class="opens">öffnet am ${d.n}. Dezember</div></div>`;
   }
   return "";
 }
@@ -151,7 +157,7 @@ function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const o=isOpen(n),t=o?door
 function frame(i,side){
   const d=pageAt(i);if(d.k==="void")return null;
   const f=div("pg "+side);
-  if(d.k==="endpaper"){f.classList.add("inside");f.innerHTML=`<img src="img/endpaper.webp" alt="Marmoriertes Vorsatzpapier mit Exlibris: Lea. Dieses Buch gehört dir." width="900" height="1230" decoding="async">`;return f}
+  if(d.k==="endpaper"){f.classList.add("inside");f.innerHTML=`<img src="img/endpaper-star.webp" alt="Marmoriertes Vorsatzpapier mit Exlibris: Lea. Dieses Buch gehört dir." width="900" height="1230" decoding="async">`;return f}
   let h="";
   if(d.k==="flow"&&d.col>0&&d.sec!=="letter")h+=`<div class="rh" aria-hidden="true">${esc(L.spread&&side==="l"?BOOK_TITLE:secTitle(d.sec))}</div>`;
   const fo=folio(i);if(fo)h+=`<span class="folio${(d.k==="flow"&&d.col===0)||/^(sealed|sealedL|chtitle)$/.test(d.k)?" c":""}" aria-hidden="true">${fo}</span>`;
@@ -297,12 +303,13 @@ let bookReady=null;
 const ensureBook=()=>bookReady||(bookReady=fontsReady.then(()=>{fitCache.clear();paginate();buildBook()}));
 function renderClosed(){
   isClosed=true;T=null;drag=null;
-  app.innerHTML=`<div class="closedwrap"><div class="stage closed" id="stage">
+  const fitc=L.cw===L.pw&&L.ch===L.ph;
+  app.innerHTML=`<div class="closedwrap"><div class="stage closed${fitc?" fit":""}" id="stage">
     <div class="backboard" aria-hidden="true"></div><div class="block" aria-hidden="true"></div>
     <div class="under" aria-hidden="true"><div class="pg r">${titleHTML()}</div></div>
     <img class="ribbon" src="img/ribbon.webp" alt="" width="84" height="340">
-    <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Herzen im Gleichtakt, für Lea"><span class="face front"><img src="img/cover.webp" alt="" width="1200" height="1640" fetchpriority="high"></span><span class="face back"><img src="img/endpaper.webp" alt="" width="900" height="1230" decoding="async"></span></button>
-    <img class="leafdeco" src="img/leaf.webp" alt="" width="360" height="360">
+    <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Herzen im Gleichtakt, für Lea"><span class="face front"><img src="${L.cover.src}" alt="" width="1200" height="${L.cover.h}" fetchpriority="high"></span><span class="face back"><img src="img/endpaper-star.webp" alt="" width="900" height="1230" decoding="async"></span></button>
+    <img class="leafdeco" src="img/sprig.webp" alt="" width="360" height="360">
     <div class="hint">antippen zum Öffnen</div></div></div>`;
   document.getElementById("cover").onclick=openBook;
 }
@@ -350,7 +357,7 @@ function relayout(force){
   if(!force&&a&&a.closest&&a.closest("#pages")&&a.matches("input,textarea"))return; // Tastatur offen: nicht umbrechen
   const anchor=!isClosed&&L?anchorOf(pos):null,oldKey=L&&L.key;
   computeLayout();
-  if(isClosed){if(oldKey!==L.key)bookReady=null;return}
+  if(isClosed){if(oldKey!==L.key){bookReady=null;const st=document.getElementById("stage");if(!st||!st.classList.contains("opening"))renderClosed()}return}
   if(!force&&oldKey===L.key)return;
   fitCache.clear();paginate();buildBook();bookReady=Promise.resolve();
   render(norm(clamp(0,anchor?posOf(anchor):pos,maxPos())));
@@ -388,7 +395,8 @@ function songHTML(sg,n){const k="s"+n;
   if(sg.href)return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">anhören ↗</a></div>`;
   return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
 }
-function playlistHTML(){return `<ol class="songbook">${PLAYLIST.map((p,i)=>{const k="pl"+i,src=p.src||(p.f?`audio/lb/${p.f}.mp3`:"");if(src){SRC[k]=src;SONGT[k]=p.t}
+// Liederbuch in Teilen: teil 1 = Lieder der Fianna, teil 2 = übrige; die Nummer i bleibt der Schlüssel des Abspielers
+function playlistHTML(part){return `<ol class="songbook">${PLAYLIST.map((p,i)=>{if(part!==true&&p.teil!==part)return"";const k="pl"+i,src=p.src||(p.f?`audio/lb/${p.f}.mp3`:"");if(src){SRC[k]=src;SONGT[k]=p.t}
   return `<li>${src?`<button type="button" class="play sm" data-audio="${k}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${src?`<div class="bar"><i data-bar="${k}"></i></div>`:""}</div></li>`}).join("")}</ol>`}
 const allQ=s=>document.querySelectorAll(s);
 function setBtns(k,t){allQ(`[data-audio="${k}"]`).forEach(b=>{b.textContent=t;b.setAttribute("aria-label",(t==="❚❚"?"Pause: ":"")+SONGT[k]+(t==="❚❚"?"":" abspielen"))})}
@@ -458,7 +466,7 @@ function status(){const t=today(),st=document.getElementById("status");
   else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)]} Kapitel`}
 function rerender(){status();bookReady=null;if(isClosed)return;ensureBook().then(()=>render(norm(clamp(0,pos,maxPos()))))}
 status();computeLayout();renderClosed();ensureBook();
-["img/endpaper.webp","img/seal.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
+["img/endpaper-star.webp","img/seal-star.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
 (async()=>{try{const u=await claude.use("user");if(u&&await u.isOwner()){preview=true;
   document.getElementById("owner").hidden=false;
   const b=document.getElementById("ownerToggle");b.onclick=()=>{preview=!preview;b.textContent=preview?"Als Lea ansehen":"Alle Kapitel zeigen";rerender()};

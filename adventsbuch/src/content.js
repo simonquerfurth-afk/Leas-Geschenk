@@ -374,7 +374,7 @@ Zweieinhalb Stunden später lag der Antrag vor. Zwei Seiten, mit Aktenzeichen, P
 
 [[EILANTRAG]]`},
 
-8:{art:"gleichtakt",title:"Im Gleichtakt",date:"Dienstag, 20. Oktober",text:
+8:{art:"gleichtakt",title:"Im Gleichtakt",date:"Dienstag, 20., und Mittwoch, 21. Oktober",song:{t:"Iris",by:"gesungen von Simon, 21. Oktober",src:"audio/iris.mp3"},text:
 `Seit dem Wochenende stand noch eine andere Frage im Raum: ob sie mit zu den Fianna kommen dürfe.
 
 L> Hallo, wenn ich ganz lieb sage, heeeeey, ich will bei den Fianna mitmachen und vergebe kostenlos Massagen, dann gibt's sicherlich Platz 😂
@@ -395,10 +395,9 @@ L> Okay, ganz platte Story: Ich war die Schankmaid bei euch 😂😂😂 und wir
 Sie überlegte kurz, ob sie gleich als Lotte kommen solle, mit Pfanne und Kochlöffel. Am Ende wurde es etwas anderes:
 
 L> Okay, erster Instinkt ist eine schottische, gälische Heilerin. Eher so Kräuterfrau, Tinkturen, Salben, klassische Wundversorgung und natürlich Massagen (für die tapferen Krieger).
-L> Wie gesagt, die Salben-und-Öl-Lady 😂`},
+L> Wie gesagt, die Salben-und-Öl-Lady 😂
 
-9:{art:"iris",title:"Iris",date:"Mittwoch, 21. Oktober",song:{t:"Iris",by:"gesungen von Simon, 21. Oktober",src:"audio/iris.mp3"},text:
-`Am Mittwoch hatte er frei. Er nahm die Gitarre und sang ihr ein Lied, das ihm seit Tagen nicht aus dem Kopf ging.
+Am Mittwoch hatte er frei. Er nahm die Gitarre und sang ihr ein Lied, das ihm seit Tagen nicht aus dem Kopf ging.
 
 S> Der Song heißt Iris, keine Ahnung, ob du den kennst, aber ich verbinde ihn nun sehr stark mit dir. Beschreibt so ein bisschen meine Gefühle von Sonntagmorgen mit dir.
 
@@ -423,7 +422,7 @@ S> Liebe Lea, ich werde mich jetzt mal den Träumen hingeben. Ich wünsche dir n
 
 L> Ich tu, was ich kann 🫶 Versuch zu schlafen, das Chaos einfach Chaos sein zu lassen. Wenn nötig, kuschel dich zu deinen Mäusen oder versuch dich an den Sonntagmorgen zu versetzen, vielleicht bringt das ein bisschen Wärme ❤️ Ich bin da für dich.`},
 
-10:{art:"fahne",title:"Kapitulation",date:"Donnerstag, 22. Oktober",text:
+9:{art:"fahne",title:"Kapitulation",date:"Donnerstag, 22. Oktober",text:
 `Am Donnerstag vergaß er ihren Telefontermin.
 
 S> Ich könnte mir grad sowas von dreifach Pinguin-klatschen. Oh Mann, ich bin so ein Idiot, es tut mir leid.
@@ -452,6 +451,46 @@ L> Ich wollte schon fragen, ob's absichtlich zweideutig ist.
 L> Irgendwann können wir das, und dann werd ich es genießen. Bis dahin muss das hier erstmal genügen. Daher schlaf gut und bis morgen ❤️
 
 S> Boah, du solltest gerade meinen Herzschlag spüren. Crazy, was du in mir auslösen kannst.`},
+
+10:{art:"stempel",title:"Das Zentralregister",date:"Ein Zwischenspiel",text:
+`Wie in § 3 des Eilantrags vom 19. Oktober vorgesehen, wurde jede schuldhaft verursachte Verzögerung akribisch dokumentiert. Und nicht nur die. Es folgt ein Auszug aus dem Zentralregister für Unverschämtheiten, Frechheiten und sonstige Provokationen. Die Einträge betreffen beide Seiten.
+
+A> Eintrag Nr. 1 · 5. Oktober
+A> Tatbestand: Unbefugte Fortsetzung eines Gute-Nacht-Kreislaufs
+A> Beweismittel: „Einer muss diesen Kreislauf beenden.“
+A> Status: bis heute ungeklärt
+
+A> Eintrag Nr. 2 · 8. Oktober
+A> Tatbestand: Mais auf Pizza
+A> Beweismittel: „Ahahhhhh, da haben wir es!!!! Ich liebe Mais auf Pizza 😂“
+A> Status: unversöhnlich
+
+A> Eintrag Nr. 3 · 11. Oktober
+A> Tatbestand: Anlegen einer Rache-an-Simon-Liste
+A> Beweismittel: „Das kommt alles auf eine Liste, und wenn wir uns wiedersehen, und das werden wir auch, dann wird die Rache groß!“
+A> Gegenmaßnahme: Lea-war-mal-wieder-frech-Liste (19. Oktober)
+
+A> Eintrag Nr. 4 · 11. Oktober
+A> Tatbestand: Astrologische Einordnung ohne Rückfrage
+A> Beweismittel: „Eine Widderfrau also? Das erklärt so einiges 😉“
+A> Status: Bezeichnung seither in Gebrauch
+
+A> Eintrag Nr. 5 · 13. Oktober
+A> Tatbestand: Mutwillige Erwähnung von Desserts
+A> Beweismittel: „Kannst du bitte nicht davon reden, dass du Dessert machst 🥲“
+A> Status: Wiederholungstäter (siehe Nr. 13)
+
+A> Eintrag Nr. 6 · 13. Oktober
+A> Tatbestand: Einführung des Sauerlevels Pinguin
+A> Beweismittel: „Das ist mein Sauerlevel. Level Pinguin.“
+A> Folgen: zahlreiche Pinguinklatschen, eine davon selbst verabreicht („Ich geb sie mir selbst“, 16. Oktober)
+
+A> Eintrag Nr. 7 · 15. Oktober
+A> Tatbestand: Missbrauch eines Disney-Zitats
+A> Beweismittel: „Hörst du mich, Gefahr? Ich lach dir ins Gesicht!“
+A> Urteil: „Simba ist nicht gerade das beste Vorbild 😂“
+
+Fortsetzung folgt.`},
 
 11:{art:"paeckchen",title:"Gold und dunkles Leder",date:"Freitag, 23., und Samstag, 24. Oktober",text:
 `Am nächsten Morgen, im Wartezimmer beim Kinderarzt, antwortete sie auf seinen Herzschlag:
@@ -600,12 +639,10 @@ L> Ich find's immer geil, wie viele Glückshormone man nach einem geilen Konzert
 S> Ich muss alle Leute missionieren. Das Konzert war soooo gut. Bin ganz beseelt.
 S> Schlaf gut! Ich wünsche dir schöne Träume von Katzenbabys und Seiden-Pyjamas!`},
 
-14:{art:"leier",title:"Das Liederbuch",date:"Ein Zwischenspiel",playlist:true,text:
+14:{art:"leier",title:"Das Liederbuch der Fianna",date:"Ein Zwischenspiel",playlist:1,text:
 `Am 18. Oktober hatte sie ihm versprochen: „Ich sortiere dein Liederbuch spätestens, wenn wir uns das nächste Mal sehen.“ Der Erzähler hat schon einmal damit angefangen.
 
-Hier stehen alle Lieder, die er ihr in diesen Wochen eingesungen hat. Mit seiner Fünfzehn-Euro-Lagerfeuergitarre, in der Küche, auf dem Balkon, am freien Vormittag oder spät am Abend, wenn alle schliefen. „Sicher keine Meisterstücke“, schrieb er damals. Ihre Antwort darauf gilt bis heute:
-
-L> Ich mag deine schiefe Stimme und deine Lagerfeuergitarre, und jetzt nimm das hin.`},
+Den Anfang machen die Lieder der Fianna.`},
 
 15:{art:"nebel",title:"Nebel und Sonne",date:"Mittwoch, 28. Oktober",text:
 `Am Mittwochmorgen fuhr sie über kurvige Landstraßen zu ihren Kursen und sprach ihm unterwegs ins Handy.
@@ -644,7 +681,7 @@ S> Ich vermisse dich sooo sehr! Das kannst du nicht toppen.
 S> Habe manchmal das Gefühl, mein Herz schlägt so heftig, dass mein ganzer Körper darauf reagiert, selbst die Arme zittern beim Tippen.
 S> Du bist wundervoll. Schlaf gut.`},
 
-16:{art:"thermos",title:"Die Thermoskanne",date:"Donnerstag, 29. Oktober",text:
+16:{art:"katze",title:"Lieber einen Moment mit dir",date:"Donnerstag, 29., und Freitag, 30. Oktober",text:
 `Am Donnerstag war er für eine Tagung in Darmstadt. Abends saß er draußen vor seinem Hotel, und sie lag im Bett mit Kaki, Trauben und Erdnüssen. Kaki mit Zitronensaft, schrieb sie, helfe gegen die Übelkeit.
 
 L> Trotzdem lieb ich es, schwanger zu sein.
@@ -667,10 +704,9 @@ L> Ich höre mir auch einfach gerne deine Sprachnachrichten an. Ich höre auch g
 
 Um halb fünf wachte er kurz auf und sprach ihr noch eine letzte Nachricht für diese Nacht:
 
-S> Ich bin mit dem Gedanken an dich eingeschlafen und gerade wieder aufgewacht. Ist schön.`},
+S> Ich bin mit dem Gedanken an dich eingeschlafen und gerade wieder aufgewacht. Ist schön.
 
-17:{art:"katze",title:"Lieber einen Moment mit dir",date:"Freitag, 30. Oktober",text:
-`Um halb fünf am Morgen wachte er in seinem Hotelzimmer kurz auf und stellte fest, dass er ihr keine gute Nacht gewünscht hatte. Sie antwortete um halb acht:
+Sie antwortete um halb acht:
 
 L> Das ist entweder sehr spät oder sehr früh 😅
 L> Erstmal guten Morgen ❤️
@@ -735,6 +771,11 @@ S> … deine Stimme zu hören, dass du voller Begeisterung von deinen Kindern er
 L> Ach Simon, ich würde echt gerne Zeit mit dir haben. Abseits von Larp. Von dir bekocht werden, gemeinsam backen, spielen, Blödsinn mit den Kindern machen, Massagen geben, dir täglich beim Musikmachen lauschen und einfach bei dir sein, mit dir reden über alles und nichts.
 
 S> Es wäre toll! Ich freue mich sehr, dass du das sagst!`},
+
+17:{art:"noten",title:"Das Liederbuch, zweiter Teil",date:"Ein Zwischenspiel",playlist:2,text:
+`Hier stehen die übrigen Lieder, die er ihr in diesen Wochen eingesungen hat. Mit seiner Fünfzehn-Euro-Lagerfeuergitarre, in der Küche, auf dem Balkon, am freien Vormittag oder spät am Abend, wenn alle schliefen. „Sicher keine Meisterstücke“, schrieb er damals. Ihre Antwort darauf gilt bis heute:
+
+L> Ich mag deine schiefe Stimme und deine Lagerfeuergitarre, und jetzt nimm das hin.`},
 
 18:{art:"kuerbis",title:"Ein toller neuer Mensch",date:"Samstag, 31. Oktober, und Sonntag, 1. November",text:
 `Am Samstag war im Laden die Hölle los: Monatsende, Halloween, Ferienende. Und trotzdem bekam er den ganzen Tag Komplimente.
@@ -816,43 +857,8 @@ Bevor er einschlief, scrollte er noch einmal ganz an den Anfang ihres Chats zur�
 
 Eigentlich war die Idee in diesem Moment schon geboren. Sie hielt ihn nicht auf, im Gegenteil. Damit war es beschlossen.`},
 
-20:{art:"stempel",title:"Das Zentralregister",date:"Ein Zwischenspiel",text:
-`Wie in § 3 des Eilantrags vom 19. Oktober vorgesehen, wurde jede schuldhaft verursachte Verzögerung akribisch dokumentiert. Und nicht nur die. Es folgt ein Auszug aus dem Zentralregister für Unverschämtheiten, Frechheiten und sonstige Provokationen. Die Einträge betreffen beide Seiten.
-
-A> Eintrag Nr. 1 · 5. Oktober
-A> Tatbestand: Unbefugte Fortsetzung eines Gute-Nacht-Kreislaufs
-A> Beweismittel: „Einer muss diesen Kreislauf beenden.“
-A> Status: bis heute ungeklärt
-
-A> Eintrag Nr. 2 · 8. Oktober
-A> Tatbestand: Mais auf Pizza
-A> Beweismittel: „Ahahhhhh, da haben wir es!!!! Ich liebe Mais auf Pizza 😂“
-A> Status: unversöhnlich
-
-A> Eintrag Nr. 3 · 11. Oktober
-A> Tatbestand: Anlegen einer Rache-an-Simon-Liste
-A> Beweismittel: „Das kommt alles auf eine Liste, und wenn wir uns wiedersehen, und das werden wir auch, dann wird die Rache groß!“
-A> Gegenmaßnahme: Lea-war-mal-wieder-frech-Liste (19. Oktober)
-
-A> Eintrag Nr. 4 · 11. Oktober
-A> Tatbestand: Astrologische Einordnung ohne Rückfrage
-A> Beweismittel: „Eine Widderfrau also? Das erklärt so einiges 😉“
-A> Status: Bezeichnung seither in Gebrauch
-
-A> Eintrag Nr. 5 · 13. Oktober
-A> Tatbestand: Mutwillige Erwähnung von Desserts
-A> Beweismittel: „Kannst du bitte nicht davon reden, dass du Dessert machst 🥲“
-A> Status: Wiederholungstäter (siehe Nr. 13)
-
-A> Eintrag Nr. 6 · 13. Oktober
-A> Tatbestand: Einführung des Sauerlevels Pinguin
-A> Beweismittel: „Das ist mein Sauerlevel. Level Pinguin.“
-A> Folgen: zahlreiche Pinguinklatschen, eine davon selbst verabreicht („Ich geb sie mir selbst“, 16. Oktober)
-
-A> Eintrag Nr. 7 · 15. Oktober
-A> Tatbestand: Missbrauch eines Disney-Zitats
-A> Beweismittel: „Hörst du mich, Gefahr? Ich lach dir ins Gesicht!“
-A> Urteil: „Simba ist nicht gerade das beste Vorbild 😂“
+20:{art:"stempel",title:"Das Zentralregister, zweiter Teil",date:"Ein Zwischenspiel",text:
+`Fortsetzung des Zentralregisters für Unverschämtheiten, Frechheiten und sonstige Provokationen, ab Eintrag Nr. 8.
 
 A> Eintrag Nr. 8 · 18. Oktober
 A> Tatbestand: Ansteckendes Gähnen per Sprachnachricht
@@ -1017,31 +1023,32 @@ Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dies
 Danke, dass ich unsere Geschichte erzählen durfte.
 
 ~ Dein Erzähler`},
+
 };
 const PLAYLIST=[
- {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize.mp3"},
- {d:"7. Oktober",t:"Das Zwergenlied",f:"00000392"},
- {d:"8. Oktober",t:"Lied vom 8. Oktober (1)",f:"00000609"},
- {d:"8. Oktober",t:"Lied vom 8. Oktober (2)",f:"00000610"},
- {d:"8. Oktober",t:"The Bear and the Maiden Fair",f:"00000611"},
- {d:"8. Oktober",t:"Lied vom 8. Oktober (3)",f:"00000612"},
- {d:"8. Oktober",t:"Lied vom 8. Oktober (4)",n:"„Und für dich zum Üben“",f:"00000614"},
- {d:"9. Oktober",t:"Vielleicht",f:"00000680"},
- {d:"10. Oktober",t:"Du siehst sie tanzen",f:"00000947"},
- {d:"10. Oktober",t:"Lied vom 10. Oktober (2)",n:"„Voll die Schnulzenrunde“",f:"00000950"},
- {d:"10. Oktober",t:"Lied vom 10. Oktober (3)",f:"00000952"},
- {d:"12. Oktober",t:"Lied vom 12. Oktober",n:"„Ich mag das Schlagmuster dieses Songs sehr“",f:"00001337"},
- {d:"12. Oktober",t:"Bleibe dran",n:"selbst geschrieben, 16. Juni 2025",f:"00001375"},
- {d:"14. Oktober",t:"Ein Lied der Fianna",n:"„eins meiner ersten, die ich gelernt habe“",f:"00001850"},
- {d:"18. Oktober",t:"Caledonia",n:"heißt wie sein Fahrrad",f:"00002620"},
- {d:"18. Oktober",t:"Pretty Fair Maid",f:"00002621"},
- {d:"18. Oktober",t:"Great Northwest",f:"00002632"},
- {d:"18. Oktober",t:"Nur ein Wort",f:"00002635"},
- {d:"18. Oktober",t:"Wenn ein Mensch lebt",n:"„Triggerwarnung: Herzschmerz“",f:"00002637"},
- {d:"21. Oktober",t:"Iris",f:"00003073"},
- {d:"21. Oktober",t:"Game-of-Thrones-Interpretation",f:"00003178"},
- {d:"26. Oktober",t:"Lied vom 26. Oktober",f:"00003834"},
- {d:"2. November",t:"Lied vom 2. November",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628"},
+ {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize.mp3",teil:1},
+ {d:"7. Oktober",t:"Das Zwergenlied",f:"00000392",teil:1},
+ {d:"8. Oktober",t:"Lied vom 8. Oktober (1)",f:"00000609",teil:2},
+ {d:"8. Oktober",t:"Lied vom 8. Oktober (2)",f:"00000610",teil:2},
+ {d:"8. Oktober",t:"The Bear and the Maiden Fair",f:"00000611",teil:1},
+ {d:"8. Oktober",t:"Lied vom 8. Oktober (3)",f:"00000612",teil:2},
+ {d:"8. Oktober",t:"Lied vom 8. Oktober (4)",n:"„Und für dich zum Üben“",f:"00000614",teil:2},
+ {d:"9. Oktober",t:"Vielleicht",f:"00000680",teil:2},
+ {d:"10. Oktober",t:"Du siehst sie tanzen",f:"00000947",teil:2},
+ {d:"10. Oktober",t:"Lied vom 10. Oktober (2)",n:"„Voll die Schnulzenrunde“",f:"00000950",teil:2},
+ {d:"10. Oktober",t:"Lied vom 10. Oktober (3)",f:"00000952",teil:2},
+ {d:"12. Oktober",t:"Lied vom 12. Oktober",n:"„Ich mag das Schlagmuster dieses Songs sehr“",f:"00001337",teil:2},
+ {d:"12. Oktober",t:"Bleibe dran",n:"selbst geschrieben, 16. Juni 2025",f:"00001375",teil:2},
+ {d:"14. Oktober",t:"Ein Lied der Fianna",n:"„eins meiner ersten, die ich gelernt habe“",f:"00001850",teil:1},
+ {d:"18. Oktober",t:"Caledonia",n:"heißt wie sein Fahrrad",f:"00002620",teil:1},
+ {d:"18. Oktober",t:"Pretty Fair Maid",f:"00002621",teil:1},
+ {d:"18. Oktober",t:"Great Northwest",f:"00002632",teil:1},
+ {d:"18. Oktober",t:"Nur ein Wort",f:"00002635",teil:2},
+ {d:"18. Oktober",t:"Wenn ein Mensch lebt",n:"„Triggerwarnung: Herzschmerz“",f:"00002637",teil:2},
+ {d:"21. Oktober",t:"Iris",f:"00003073",teil:2},
+ {d:"21. Oktober",t:"Game-of-Thrones-Interpretation",f:"00003178",teil:1},
+ {d:"26. Oktober",t:"Lied vom 26. Oktober",f:"00003834",teil:2},
+ {d:"2. November",t:"Lied vom 2. November",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628",teil:2},
 ];
 const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
 const YEAR=2026;
