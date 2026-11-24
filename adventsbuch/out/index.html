@@ -1784,7 +1784,7 @@ function staticHTML(d){
   switch(d.k){
     case"title":return titleHTML();
     case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p><p>Gesetzt aus der Cormorant Garamond<br>und der IM Fell English</p><p>Ein Exemplar, für Lea</p></div>`;
-    case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil es dein Wunsch war.</p>${SPARK}${d.epi?EPI:""}</div>`;
+    case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil du mich nicht aufgehalten hast und es doch eine gute Idee war.</p>${SPARK}${d.epi?EPI:""}</div>`;
     case"epi":return `<div class="pc epipage">${SPARK}${EPI}</div>`;
     case"toc":return tocHTML(d.part);
     case"cover":return coverHTML(d.n);
