@@ -1012,6 +1012,15 @@ Danke, dass ich unsere Geschichte erzählen durfte.
 
 24:{title:"Das Buch",date:"Heiligabend",finale:true}
 };
+/* ======================= Freigabe =======================
+   Ein Siegel bricht erst, wenn sein Tag gekommen ist UND alles erledigt ist:
+   1. Text: Simon hat das Kapitel überarbeitet und bestätigt -> Nummer in TEXT_OK eintragen.
+   2. Bild: out/img/kap/<n>.webp liegt vor (aus Drive „Projekte/Adventskalender/Bilder/<n>.png“,
+      gen/make_vignettes.py); build.py trägt die vorhandenen Bilder selbst in KAPBILD ein.
+   3. Lieder: jedes Lied hinter dem Siegel hat seine neue Aufnahme (Drive „Musik/AdvKalLB/Weltlich|Fianna“)
+      -> beim Lied neu:"audio/neu/<datei>" setzen. Links auf fremde Aufnahmen (href) brauchen keine.
+   Für Kapitel 21 (Liederbuch) gilt das für jedes Lied der PLAYLIST.                            */
+const TEXT_OK=[];
 const PLAYLIST=[
  {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize.mp3"},
  {d:"7. Oktober",t:"Das Zwergenlied",f:"00000392"},
