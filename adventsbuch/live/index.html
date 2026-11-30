@@ -433,7 +433,7 @@ L> Weißt du eigentlich, wie froh ich bin, dass Dieter mich damals für diese Ro
 
 Manche nennen so etwas Zufall. Die alten Götter nennen es anders.`},
 
-2:{art:"gitarre",title:"Das Lied und die Nacht",date:"Samstag, 3. Oktober",song:{t:"She was the Prize",by:"gesungen von Esmundix",src:"audio/she-was-the-prize.mp3"},text:
+2:{art:"gitarre",bild:"img/bilder/2.webp",title:"Das Lied und die Nacht",date:"Samstag, 3. Oktober",song:{t:"She was the Prize",by:"gesungen von Esmundix",src:"audio/she-was-the-prize.mp3"},text:
 `Als die Zeremonie vorbei und die Feier in vollem Gange war, verschwand die Prinzessin kurz mit ihrem Bräutigam, der in der anderen Welt wichtigen Pflichten nachgehen musste. Als sie zurückkam und ihren Blick durch die Halle schweifen ließ, wusste sie, wohin sie wollte.
 
 L> Ich muss sagen, ich war generell gerne bei dir am Freitag und Samstag. War nie super lange, aber fand dich sehr angenehm.
@@ -1726,6 +1726,11 @@ const dDate=n=>`${YEAR}-12-${String(n).padStart(2,"0")}`;
 let preview=false;
 // Freigabe: ein Kapitel öffnet sich nur, wenn sein Tag erreicht ist UND seine Nummer hier steht.
 // Was noch nicht fertig ist, bleibt versiegelt (auch wenn der Tag schon da ist), bis es hier eingetragen wird.
+// Eingetragen wird ein Kapitel erst, wenn alles erledigt ist:
+//  - alle Lieder dahinter liegen in der neuen Aufnahme vor (Drive: Musik/AdvKalLB/Weltlich bzw. Fianna);
+//    Lieder, die nicht von Simon gesungen sind, kommen nicht ins Buch
+//  - das Bild ist da (Drive: Projekte/Adventskalender/Bilder/<n>.png -> img/bilder/<n>.webp)
+//  - Simon hat den Text überarbeitet und bestätigt
 const FERTIG=new Set([1]);
 const isDue=n=>clockReady&&today()>=dDate(n);
 const isOpen=n=>preview||(isDue(n)&&FERTIG.has(n));
