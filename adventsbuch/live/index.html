@@ -1501,6 +1501,7 @@ const PLAYLIST=[
  {d:"21. Oktober",t:"Iris",f:"00003073",teil:2},
  {d:"26. Oktober",t:"Eine gute Nachricht",f:"00003834",teil:2},
  {d:"2. November",t:"Kann mich irgendjemand hören",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628",teil:2},
+ {d:"23. November",t:"Wicked Game",src:"audio/wicked-game.mp3",teil:2},
 ];
 // Kleine Charakterkunde zum Sternzeichen, aufklappbar im Kapitel „Widderfrau“
 const INFO={widder:{t:"Die Widderfrau",sub:"Sternzeichen Widder · 21. März bis 20. April · Element Feuer · Herrscher Mars",text:`Der Widder ist das erste Zeichen im Tierkreis. Mit ihm beginnt das astrologische Jahr, und so ist er auch: einer, der anfängt. Wo andere noch überlegen, ist die Widderfrau schon losgegangen.
@@ -1723,7 +1724,11 @@ let clockOff=0,clockReady=false;
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()+clockOff));
 const dDate=n=>`${YEAR}-12-${String(n).padStart(2,"0")}`;
 let preview=false;
-const isOpen=n=>preview||(clockReady&&today()>=dDate(n));
+// Freigabe: ein Kapitel öffnet sich nur, wenn sein Tag erreicht ist UND seine Nummer hier steht.
+// Was noch nicht fertig ist, bleibt versiegelt (auch wenn der Tag schon da ist), bis es hier eingetragen wird.
+const FERTIG=new Set([1]);
+const isDue=n=>clockReady&&today()>=dDate(n);
+const isOpen=n=>preview||(isDue(n)&&FERTIG.has(n));
 
 /* ======================= Hilfen ======================= */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1889,16 +1894,16 @@ function staticHTML(d){
 let freshCover=0;
 function coverHTML(n){
   const d=door(n),top=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${roman(n)}</div>`;
-  if(readable(n))return `<div class="pc cover${freshCover===n?" fresh":""}" data-fk="c${n}">${top}<div class="vig">${vigHTML(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}</div>`;
-  const o=isOpen(n);
+  if(readable(n))return `<div class="pc cover${freshCover===n?" fresh":""}" data-fk="c${n}">${top}<div class="vig">${vigHTML(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}${preview&&!FERTIG.has(n)?`<div class="ownertools">Nur für dich: noch nicht freigegeben</div>`:""}</div>`;
+  const o=isOpen(n),late=!o&&isDue(n),when=late?(today()===dDate(n)?"öffnet heute im Laufe des Tages":"öffnet ganz bald"):`öffnet am ${n}. Dezember`;
   return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap">`
-    +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
-    +`<div class="opens">${o?"Siegel antippen, um es zu brechen":`öffnet am ${n}. Dezember`}</div></div>`;
+    +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":late?"Noch versiegelt, "+when:`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
+    +`<div class="opens">${o?"Siegel antippen, um es zu brechen":when}</div></div>`;
 }
 function titleHTML(){return `<div class="pc titlepage"><div class="tp-main"><h1 class="tt">Die Prinzessin<br>und der Narr</h1>${RULE}<div class="sub">Ein Adventskalender</div></div><div class="imprint">Advent · MMXXVI</div></div>`}
 function tocHTML(part){const a=part===1?1:13;
   return `<div class="pc tocpage" data-fk="${part}${preview?"o":""}"><div class="tochead"${part===1?"":` aria-hidden="true" style="visibility:hidden"`}>INHALT</div><div class="toc-part">${part===1?"Erster Teil":"Zweiter Teil"}</div><ul class="toc">${tocItems(a,a+11)}</ul><div class="orn">${RULE}</div>${part===2&&preview?`<div class="ownertools">Nur für dich: <button type="button" data-seals="1">alle Siegel brechen</button> · <button type="button" data-seals="0">alle verschließen</button></div>`:""}</div>`}
-function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const r=readable(n),reach=chStart[n]!=null,t=r?door(n).title:isOpen(n)?"bereit zum Öffnen":"Versiegelt",p=r?folio(chStart[n]):"";
+function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const r=readable(n),reach=chStart[n]!=null,t=r?door(n).title:isOpen(n)?"bereit zum Öffnen":"Versiegelt",p=(r?folio(chStart[n]):"")+(preview?(FERTIG.has(n)?" ✓":" ○"):"");
   h+=`<li class="${r?"":reach&&isOpen(n)?"ready":"locked"} ${(!preview&&today()===dDate(n))?"today":""}"><button type="button" data-go="${n}" ${reach?"":`aria-disabled="true"`} aria-label="${ORD[n]} Kapitel: ${esc(t)}${p?", Seite "+p:""}"><span class="no">${n}</span><span class="ti">${esc(t)}</span><span class="pgno">${p}</span></button></li>`}
   return h}
 // ein Seitenblatt (ohne Text des Abschnitts; der kommt als Fenster dazu)
@@ -2339,7 +2344,7 @@ async function codeSubmit(f){
 
 /* ======================= Start ======================= */
 function status(){const t=today(),st=document.getElementById("status");
-  if(preview)st.textContent="Vorschau: alle Kapitel offen";
+  if(preview)st.textContent=`Vorschau · freigegeben: ${FERTIG.size} von 24`;
   else if(t<dDate(1)){const d=Math.round((Date.parse(dDate(1))-Date.parse(t))/864e5);st.textContent=d===1?"Morgen öffnet das erste Kapitel":`Noch ${d} Nächte bis zum ersten Kapitel`}
   else if(t>dDate(24))st.textContent="Alle Kapitel sind offen";
   else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)].toLowerCase().replace(/s$/,"")} Kapitel`}
@@ -2352,4 +2357,3 @@ status();computeLayout();renderClosed();ensureBook();
   const b=document.getElementById("ownerToggle");b.onclick=()=>{preview=!preview;b.textContent=preview?"Als Lea ansehen":"Alle Kapitel zeigen";rerender()};
   rerender()}}catch(e){}})();
 </script>
-
