@@ -3,17 +3,7 @@
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const dDate=n=>`${YEAR}-12-${String(n).padStart(2,"0")}`;
 let preview=false;
-const dateReached=n=>today()>=dDate(n);
-/*@@KAPBILD@@*/
-// Was hält das Siegel von Kapitel n noch zu? (leer = bereit)
-function missing(n){
-  const d=DOORS[n]||{},m=[];
-  if(!TEXT_OK.includes(n))m.push("Text noch nicht bestätigt");
-  if(!KAPBILD.includes(n))m.push(`Bild ${n} fehlt`);
-  [d.song,...(d.playlist?PLAYLIST:[])].filter(s=>s&&!s.href&&!s.neu).forEach(s=>m.push(`neue Aufnahme fehlt: ${s.t}`));
-  return m;
-}
-const isOpen=n=>preview||(dateReached(n)&&!missing(n).length);
+const isOpen=n=>preview||today()>=dDate(n);
 
 /* ======================= Hilfen ======================= */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -54,19 +44,16 @@ function tocPage(side){return `<div class="pg ${side}"><div class="tochead">INHA
 function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const o=isOpen(n),t=o?(DOORS[n]?.title||TITLES[n]||"…"):"Versiegelt";
   h+=`<li class="${o?"":"locked"} ${(!preview&&today()===dDate(n))?"today":""}"><button type="button" data-go="${n}" ${o?"":`aria-disabled="true"`} aria-label="${ORD[n]} Kapitel: ${esc(t)}"><span class="no">${n}</span><span class="ti">${esc(t)}</span><span class="pgno">${o?n*2-1:""}</span></button></li>`}
   return h}
-// nur in der Vorschau für Simon: was fehlt noch, damit das Siegel bricht?
-function freiHTML(n){if(!preview)return "";const m=missing(n);
-  return m.length?`<div class="frei"><b>Siegel hält noch</b>${m.map(x=>`<span>· ${esc(x)}</span>`).join("")}</div>`:`<div class="frei ok"><b>bereit</b><span>öffnet am ${n}. Dezember</span></div>`}
 function lockedHTML(n,wide){
   const top=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${n}</div>`;
-  const seal=`<img class="sealimg" src="img/seal.webp" alt="Wachssiegel mit dem Herz" width="360" height="360" decoding="async"><div class="opens">${dateReached(n)?"Der Erzähler legt noch letzte Hand an.<br>Bald bricht das Siegel.":`öffnet am ${n}. Dezember`}</div>`;
+  const seal=`<img class="sealimg" src="img/seal.webp" alt="Wachssiegel mit dem Herz" width="360" height="360" decoding="async"><div class="opens">öffnet am ${n}. Dezember</div>`;
   if(wide) return `<div class="pg l">${top}<h2>Versiegelt</h2></div><div class="pg r lockpage"><div class="lk">${seal}</div></div>`;
   return `<div class="pg r lockpage"><div class="lk">${top}${seal}</div></div>`;
 }
 function chapterHTML(n,wide){
   const d=DOORS[n]||{title:TITLES[n]||"…"};
   if(!isOpen(n)) return lockedHTML(n,wide);
-  const head=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${n}</div><h2 id="ct">${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${KAPBILD.includes(n)?`<img class="vign" src="img/kap/${n}.webp" alt="" width="900" height="728" decoding="async">`:""}${d.song?songHTML(d.song,n):""}${freiHTML(n)}`;
+  const head=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${n}</div><h2 id="ct">${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}`;
   if(d.finale) return wide
     ?`<div class="pg l">${head}<div class="orn">${RULE}</div><span class="folio">${n*2-1}</span></div><div class="pg r">${finaleHTML()}<span class="folio">${n*2}</span></div>`
     :`<div class="pg r"><div class="chead">${head}</div>${finaleHTML()}<span class="folio">${n*2-1}</span></div>`;
@@ -85,9 +72,9 @@ function sheetHTML(s){
 }
 
 /* ======================= Lieder ======================= */
-function playlistHTML(){return `<ol class="songbook">${PLAYLIST.map((p,i)=>`<li>${(p.neu||p.f||p.src)?`<button type="button" class="play sm" data-audio="pl${i}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${(p.neu||p.f||p.src)?`<div class="bar"><i id="barpl${i}"></i></div><audio id="aupl${i}" preload="none" data-src="${p.neu||p.src||`audio/lb/${p.f}.mp3`}"></audio>`:""}</div></li>`).join("")}</ol>`}
+function playlistHTML(){return `<ol class="songbook">${PLAYLIST.map((p,i)=>`<li>${(p.f||p.src)?`<button type="button" class="play sm" data-audio="pl${i}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${(p.f||p.src)?`<div class="bar"><i id="barpl${i}"></i></div><audio id="aupl${i}" preload="none" data-src="${p.src||`audio/lb/${p.f}.mp3`}"></audio>`:""}</div></li>`).join("")}</ol>`}
 function songHTML(sg,n){
-  if(sg.neu||sg.src) return `<div class="song"><button type="button" class="play" data-audio="${n}" aria-label="${esc(sg.t)} abspielen">▶</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i id="bar${n}"></i></div></div><audio id="au${n}" preload="none" data-src="${esc(sg.neu||sg.src)}"></audio></div>`;
+  if(sg.src) return `<div class="song"><button type="button" class="play" data-audio="${n}" aria-label="${esc(sg.t)} abspielen">▶</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i id="bar${n}"></i></div></div><audio id="au${n}" preload="none" data-src="${esc(sg.src)}"></audio></div>`;
   if(sg.href) return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">anhören ↗</a></div>`;
   return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
 }
@@ -238,8 +225,8 @@ function wireFinale(){const box=document.getElementById("fin");if(!box)return;
 function status(){const t=today(),st=document.getElementById("status");
   if(preview)st.textContent="Vorschau: alle Kapitel offen";
   else if(t<dDate(1)){const d=Math.round((Date.parse(dDate(1))-Date.parse(t))/864e5);st.textContent=d===1?"Morgen öffnet das erste Kapitel":`Noch ${d} Nächte bis zum ersten Kapitel`}
-  else if(t>dDate(24)&&isOpen(24))st.textContent="Alle Kapitel sind offen";
-  else{const n=Math.min(24,+t.slice(-2));st.textContent=isOpen(n)?`Heute öffnet das ${ORD[n].toLowerCase().replace(/s$/,"")} Kapitel`:`Das ${ORD[n].toLowerCase().replace(/s$/,"")} Kapitel ist noch versiegelt`}}
+  else if(t>dDate(24))st.textContent="Alle Kapitel sind offen";
+  else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)]} Kapitel`}
 function rerender(){status();sheet<0?renderClosed():show(Math.min(sheet,maxSheet()))}
 status();renderClosed();
 ["img/endpaper.webp","img/seal.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
