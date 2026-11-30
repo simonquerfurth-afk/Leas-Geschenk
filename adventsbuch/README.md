@@ -10,3 +10,6 @@ Veröffentlicht als Artifact: https://claude.ai/artifact/FoCfXB6ruvuvxvtuGezocp
 
 Benötigt zum Neubauen: Python 3 mit numpy, scipy, Pillow; Node mit Playwright; die Schriften
 (IM Fell English SC, Cormorant Garamond, Caveat) aus den npm-Paketen `@fontsource/*` für die lokale Vorschau.
+
+## live/
+Stand der veröffentlichten Seite (Version 48): `live/index.html` plus die in dieser Runde geänderten Bilder (`velvet-rot.webp` dunkler Bordeaux, `endpaper-page.webp` Exlibris nur „Lea“). Alle übrigen Dateien liegen im Artifact.

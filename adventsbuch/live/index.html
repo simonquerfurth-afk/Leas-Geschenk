@@ -1,0 +1,2282 @@
+<title>Leas Adventsbuch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Ein ledergebundenes Buch auf dunklem Filz, Seite für Seite. Der Text wird zur Laufzeit auf Seiten verteilt, die genau
+   auf den Bildschirm passen (Hochformat: eine Seite, Querformat: Doppelseite). Alle Materialien (Leder, Gold, Papier,
+   Marmorpapier, Siegel) sind vorab gerenderte Bilder; animiert werden nur transform und opacity. */
+:root{
+  --stage:#0d1716;
+  --paper:#f2e5c7; --paper-edge:#cdb684;
+  --ink:#2e2118; --ink-soft:#6a5541;
+  --wax:#7a2230; --gold:#c9a24a; --gold-hi:#e8c873; --petrol:#24504f;
+  --f-title:"IM Fell English SC","Iowan Old Style",Georgia,serif;
+  --f-body:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  /* Seitenmaße; werden beim Start und bei jeder Größenänderung aus dem Bildschirm berechnet */
+  --pw:378px; --ph:630px; --np:1; --cp:7px;
+  --mt:44px; --mb:50px; --mi:25px; --mo:26px; --tw:327px; --th:536px; --cg:50px; --fs:19px; --hs:1;
+  --cw:378px; --ch:517px;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--stage);height:100%}
+body{margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column;
+  font-family:var(--f-body);font-size:19px;line-height:1.5;color:var(--paper);background:var(--stage);isolation:isolate;
+  padding:4px max(10px,env(safe-area-inset-right,0px)) max(2px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+  -webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+/* Tisch: Filz mit warmem Lichtkegel */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 90% 60% at 46% 20%,rgba(255,210,150,.10),rgba(255,210,150,0) 70%),
+    radial-gradient(ellipse 120% 95% at 50% 40%,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%),
+    url(img/felt.webp) 0 0/300px 300px,var(--stage)}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+
+.top{flex:none;width:100%;max-width:960px;margin:0 auto;min-height:34px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-family:var(--f-hand);font-size:1.25rem;line-height:1.15;color:#dccca4}
+.top #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}
+.owner button{font:500 .95rem var(--f-body);color:#1b1410;background:var(--gold);border:0;border-radius:999px;padding:5px 14px;min-height:32px;cursor:pointer;white-space:nowrap}
+.nowplay{display:flex;align-items:center;gap:8px;min-width:0}
+.nowplay button{flex:none;width:30px;height:30px;border-radius:50%;border:0;color:#f6e6cf;font-size:.7rem;cursor:pointer;
+  background:radial-gradient(circle at 36% 30%,#a63a4a,#771d2b 58%,#4d1019)}
+.nowplay span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.m-side .top{display:none}
+#app{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+
+/* ---------- geschlossenes Buch ---------- */
+.closedwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-bottom:54px}
+body.m-side .closedwrap{align-items:flex-start;padding:6px 0 0}
+.closedwrap.leaving{position:absolute;inset:0;pointer-events:none;animation:fadeout .45s ease .05s both}
+@keyframes fadeout{to{opacity:0}}
+.stage{position:relative;width:calc(var(--cw) * 2);height:var(--ch);perspective:2200px;transition:transform 1.1s cubic-bezier(.55,.05,.3,1)}
+.stage.closed{transform:translateX(calc(var(--cw) * -.5))}
+.under{position:absolute;left:var(--cw);top:0;width:var(--cw);height:var(--ch);z-index:2;overflow:hidden;border-radius:2px 6px 6px 2px}
+.under .pg{width:100%;height:100%;font-size:var(--fs);line-height:1.5}
+.stage:not(.fit) .under .pg{font-size:calc(var(--fs) * .95)}
+.stage:not(.fit) .under .pc{top:8%;bottom:7%;left:10%;right:8%;width:auto;height:auto}
+.backboard,.block{position:absolute;pointer-events:none;transition:opacity .35s}
+.backboard{z-index:0;left:calc(var(--cw) + 8px);top:9px;width:var(--cw);height:var(--ch);border-radius:3px 9px 9px 3px;
+  background:url(img/leather.webp) 0 0/256px 256px,#3a2214;
+  box-shadow:inset -1px -1px 0 rgba(0,0,0,.5),0 34px 60px -22px #000,0 12px 22px -8px rgba(0,0,0,.75)}
+.block{z-index:1;left:calc(var(--cw) + 3px);top:4px;width:calc(var(--cw) - 1px);height:calc(var(--ch) - 1px);border-radius:1px 4px 4px 1px;
+  background:
+    repeating-linear-gradient(90deg,#efe3c5 0 1px,#d8c59c 1px 2px,#e9dbb9 2px 3px) right top/11px 100% no-repeat,
+    repeating-linear-gradient(0deg,#efe3c5 0 1px,#d6c399 1px 2px,#e8dab7 2px 3px) left bottom/100% 11px no-repeat,
+    #e6d6b2;
+  box-shadow:inset -1px -1px 0 rgba(90,60,30,.35)}
+.ribbon{position:absolute;pointer-events:none;transition:opacity .35s;display:block}
+/* Lesebändchen: kommt bei gut drei Vierteln der Breite unter dem Buch hervor (Bild 360 px breit, Band bei x=112) */
+.ribbon{--rw:min(calc(var(--cw) * .36),140px);z-index:1;left:calc(var(--cw) * 1.74 - var(--rw) * .311);top:calc(var(--ch) - 26px);width:var(--rw);height:auto}
+.stage.opening .backboard,.stage.opening .block,.stage.opening .ribbon{opacity:0}
+.cover3d{position:absolute;z-index:3;left:var(--cw);top:0;width:var(--cw);height:var(--ch);padding:0;border:0;background:none;cursor:pointer;
+  transform-style:preserve-3d;transform-origin:left center;transition:transform 1.1s cubic-bezier(.55,.05,.3,1)}
+.cover3d.open{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:3px 8px 8px 3px;background:#2c180c}
+.face img{display:block;width:100%;height:100%;object-fit:cover}
+.face.front{box-shadow:2px 2px 0 #1f1108,3px 4px 0 #160b05,8px 12px 22px -10px rgba(0,0,0,.7)}
+.face.back{transform:rotateY(180deg);border-radius:8px 3px 3px 8px}
+.hint{position:absolute;z-index:4;left:var(--cw);width:var(--cw);top:calc(var(--ch) + 14px);text-align:center;font-family:var(--f-hand);font-size:1.35rem;color:#dccca4;transition:opacity .3s}
+.stage.opening .hint{opacity:0}
+/* Samttuch über dem ganzen Bildschirm */
+.velvet{position:fixed;inset:0;z-index:60;touch-action:none;cursor:grab;overflow:hidden;outline:none;-webkit-tap-highlight-color:transparent}
+.velvet:focus-visible .vhint{text-decoration:underline}
+.vclip{position:absolute;inset:0;isolation:isolate;will-change:clip-path}
+.vmove{position:absolute;top:0;bottom:0;left:-100%;width:300%;will-change:transform;background-size:256px 256px}
+.v-rot .vmove{background:#4a0e1e url(img/velvet-rot.webp) 0 0/256px 256px}
+.v-gruen .vmove{background:#17402f url(img/velvet-gruen.webp) 0 0/256px 256px}
+.vshade,.vsheen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vshade{mix-blend-mode:multiply}
+.vsheen{mix-blend-mode:screen}
+.vedge{position:absolute;top:0;bottom:0;left:0;width:0;opacity:0;pointer-events:none}
+.vedge::before{content:"";position:absolute;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,214,140,.55) 45%,rgba(160,110,40,.8) 70%,rgba(0,0,0,.45))}
+.vedge::after{content:"";position:absolute;top:0;bottom:0;width:70px}
+.vedge.r::before{right:0}.vedge.r::after{left:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.18) 40%,rgba(0,0,0,0))}
+.vedge.l::before{left:0}.vedge.l::after{right:0;background:linear-gradient(270deg,rgba(0,0,0,.55),rgba(0,0,0,.18) 40%,rgba(0,0,0,0))}
+.vhint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--f-hand);font-size:1.3rem;color:#e8c873;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none;transition:opacity .3s}
+.velvet.going .vhint,.velvet.moving .vhint{opacity:0}
+body.m-single .stage{width:var(--cw)}
+body.m-single .stage.closed{transform:none}
+body.m-single .under{left:0}
+body.m-single .backboard{left:8px}
+body.m-single .block{left:3px}
+body.m-single .cover3d,body.m-single .hint{left:0}
+body.m-single .ribbon{left:calc(var(--cw) * .74 - var(--rw) * .311)}
+body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:transform .95s cubic-bezier(.5,.05,.35,1),opacity .35s .55s}
+@media (prefers-reduced-motion:reduce){.stage,.cover3d{transition:none}}
+
+/* ---------- offenes Buch ---------- */
+.desk{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.bookcase{position:relative;flex:none;padding:var(--cp);border-radius:8px;
+  background:url(img/leather.webp) 0 0/256px 256px,#3a2214;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 1px 1px 0 2px rgba(255,220,180,.06),0 30px 60px -24px #000,0 8px 18px -6px rgba(0,0,0,.7);
+  touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bookcase.fadein{animation:fadein .4s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.pages{position:relative;width:calc(var(--pw) * var(--np));height:var(--ph);font-size:var(--fs);line-height:1.5;color:var(--ink)}
+/* Seitenschnitt: die Kanten der übrigen Blätter, links und rechts je nach Fortschritt dicker oder dünner */
+.edge{position:absolute;top:calc(var(--cp) + 3px);height:calc(var(--ph) - 6px);pointer-events:none;
+  background:repeating-linear-gradient(90deg,#efe3c5 0 1px,#cdb88d 1px 2px)}
+.edge.l{left:calc(var(--cp) - var(--el,0px));width:var(--el,0px);border-radius:2px 0 0 2px}
+.edge.r{left:calc(var(--cp) + var(--pw) * var(--np));width:var(--er,3px);border-radius:0 2px 2px 0}
+
+/* Papier: Faserkachel + Alterungsflecken (multiply) + Rand- und Falzschatten */
+.paper,.pg{background-color:var(--paper);
+  background-image:radial-gradient(130% 100% at 50% 42%,rgba(0,0,0,0) 62%,rgba(150,108,52,.20) 100%),url(img/paper-age.webp),url(img/paper.webp);
+  background-size:auto,880px 880px,384px 384px;background-blend-mode:multiply,multiply,normal}
+.pg{position:absolute;top:0;left:0;width:var(--pw);height:var(--ph);overflow:hidden;color:var(--ink)}
+.pg.l{border-radius:3px 0 0 3px;
+  background-image:linear-gradient(270deg,rgba(96,66,30,.34) 0,rgba(130,96,52,.14) 16px,rgba(0,0,0,0) 54px),radial-gradient(130% 100% at 50% 42%,rgba(0,0,0,0) 62%,rgba(150,108,52,.20) 100%),url(img/paper-age.webp),url(img/paper.webp);
+  background-size:auto,auto,880px 880px,384px 384px;background-blend-mode:multiply,multiply,multiply,normal}
+.pg.r{border-radius:0 3px 3px 0;
+  background-image:linear-gradient(90deg,rgba(96,66,30,.34) 0,rgba(130,96,52,.14) 16px,rgba(0,0,0,0) 54px),radial-gradient(130% 100% at 50% 42%,rgba(0,0,0,0) 62%,rgba(150,108,52,.20) 100%),url(img/paper-age.webp),url(img/paper.webp);
+  background-size:auto,auto,880px 880px,384px 384px;background-blend-mode:multiply,multiply,multiply,normal}
+.pg.inside{background:#2c180c}
+.pg.inside img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* Satzspiegel */
+.pc,.tw{position:absolute;top:var(--mt);width:var(--tw);height:var(--th)}
+.pg.r .pc,.pg.r .tw{left:var(--mi)}
+.pg.l .pc,.pg.l .tw{left:var(--mo)}
+.pc{display:flex;flex-direction:column}
+.tw{overflow:clip;overflow-clip-margin:8px}
+.tw.two{top:var(--mt);left:var(--mo);width:calc(var(--tw) * 2 + var(--cg))}
+.flowbox{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);column-width:var(--tw);column-count:1;column-gap:var(--cg);column-fill:auto;orphans:2;widows:2}
+.endmark{display:block;height:0}
+/* Satzspiegel-Stufen gegen fast leere Schlussseiten (werden beim Umbrechen pro Kapitel gewählt) */
+.flowbox.t1{line-height:1.46}
+.flowbox.t2{line-height:1.43;font-size:.975em}
+.flowbox.t3{line-height:1.41;font-size:.955em}
+.flowbox.t4{line-height:1.38;font-size:.935em}
+.flowbox:is(.t1,.t2,.t3,.t4) .flow p{margin-bottom:.42em}
+.flowbox:is(.t1,.t2,.t3,.t4) .flow .q{margin:.1em 0 .5em}
+.flowbox.l1{line-height:1.53}
+.flowbox.l2{line-height:1.56}
+.flowbox.l0 .flow p{margin-bottom:.88em}
+.flowbox.l0 .flow .q{margin:.3em 0 1em}
+.flowbox.noorn .fin-orn{display:none}
+.flowbox.l3{line-height:1.6}
+.flowbox:is(.l1,.l2) .flow p{margin-bottom:1em}
+.flowbox:is(.l1,.l2) .flow .q{margin:.35em 0 1.1em}
+.flowbox.l3 .flow p{margin-bottom:1.25em}
+.flowbox.l3 .flow .q{margin:.5em 0 1.3em}
+.measure{position:fixed;left:-30000px;top:0;width:var(--tw);height:var(--th);visibility:hidden;pointer-events:none;font-size:var(--fs);line-height:1.5;color:var(--ink)}
+/* Kolumnentitel und Seitenzahl */
+.rh{position:absolute;top:calc(var(--mt) * .46);transform:translateY(-50%);left:var(--mi);width:var(--tw);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:var(--f-title);font-size:.64em;letter-spacing:.12em;color:var(--ink-soft);opacity:.9}
+.pg.l .rh{left:var(--mo)}
+.folio{position:absolute;bottom:calc(var(--mb) * .4);transform:translateY(50%);font-family:var(--f-title);font-size:.72em;line-height:1;color:var(--ink-soft)}
+.pg.r .folio{right:var(--mo)}
+.pg.l .folio{left:var(--mo)}
+.pg .folio.c{left:0;right:0;text-align:center}
+
+/* Fließtext */
+.flow{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:5 2 2}
+.flow p{margin:0 0 .7em;text-align:justify;text-wrap:pretty}
+.flow > p:first-child::first-letter{font-family:var(--f-title);float:left;font-size:3.5em;line-height:.8;padding:.07em .1em 0 0;color:var(--wax)}
+.flow .q{margin:.2em 0 .85em;hyphens:manual;-webkit-hyphens:manual}
+.flow > :last-child{margin-bottom:0}
+.att{break-inside:avoid;margin:.4em 0 1em;display:flex;flex-direction:column;align-items:center;gap:8px}
+.attbtn{all:unset;cursor:pointer;position:relative;display:block;width:min(86%,calc(var(--th) * .48));margin:6px 0 12px}
+.attbtn:focus-visible{outline:2px solid var(--wax);outline-offset:6px}
+.attbtn img{display:block;width:100%;height:auto;aspect-ratio:910/1287;background:#fff;box-shadow:1px 3px 8px rgba(40,25,10,.3)}
+.attbtn .front{position:relative;transform:rotate(-1.8deg)}
+.attbtn .back{position:absolute;top:10px;left:14px;transform:rotate(2.4deg);opacity:.95}
+.att figcaption{font-family:var(--f-hand);font-size:1.1em;color:var(--ink-soft);text-align:center;line-height:1.2}
+.doc{break-inside:avoid;margin:.3em 0 1em;padding:.6em .75em;border:1px solid rgba(160,128,76,.55);box-shadow:1px 2px 0 rgba(150,120,70,.35);
+  background:#fbf4e2 url(img/paper.webp) 0 0/384px 384px;background-blend-mode:multiply;
+  font-family:"Courier New",Courier,monospace;font-size:.72em;line-height:1.5;color:#3a2a1c;hyphens:manual;-webkit-hyphens:manual}
+.flow .niko{margin-top:.6em;break-inside:avoid}   /* Nikolaus-Text und Eingabefelder immer zusammen auf einer Seite */
+.niko .note,.niko label,.niko .send{break-inside:avoid}
+.flow .sig{text-align:right;margin-top:.6em;font-family:var(--f-hand);font-size:1.4em}
+.flow .ps{font-style:italic;font-size:.92em;color:var(--ink-soft);margin-top:1.2em}
+.flow.brief > p:first-child{font-family:var(--f-hand);font-size:1.4em;text-align:left}
+.flow.brief > p:first-child::first-letter{float:none;font:inherit;padding:0;color:inherit}
+.fin-orn{display:flex;justify-content:center;color:#a8823c;margin-top:.4em;break-inside:avoid}
+
+/* Kapitelanfang: immer auf einer rechten Seite, mit kleinem Bild */
+.opener{break-inside:avoid;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(var(--th) * .025 * var(--hs));margin-bottom:calc(1.1em * var(--hs))}
+.opener .eyebrow{margin-bottom:calc(.15em * var(--hs))}
+.opener .chap-no{font-size:calc(2.9em * var(--hs));margin-bottom:calc(.32em * var(--hs))}
+.vig{display:block;width:calc(var(--th) * .24 * var(--hs));height:calc(var(--th) * .185 * var(--hs));color:#3b2a1c;margin:0 auto calc(.55em * var(--hs))}
+.vig svg{display:block;width:100%;height:100%;overflow:visible}
+.opener h2{margin-bottom:.18em}
+.opener .date{margin-top:0}
+.opener .song{margin-top:calc(.75em * var(--hs));width:100%;text-align:left}
+.opener .rule{margin-top:calc(.6em * var(--hs))}
+.eyebrow{font-family:var(--f-title);letter-spacing:.16em;font-size:.74em;line-height:1.3;color:var(--wax)}
+h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;margin:0;text-wrap:balance;color:#2a1d14}
+.date{font-family:var(--f-hand);font-size:1.22em;line-height:1.2;color:var(--ink-soft)}
+.chap-no{font-family:var(--f-title);line-height:.92;color:var(--wax);opacity:.88}
+.q{margin:.1em 0;padding-left:.8em;font-family:var(--f-hand);font-size:1.32em;line-height:1.26}
+.q.l{border-left:2px solid rgba(122,34,48,.75);color:#5a2418}
+.q.s{border-left:2px solid rgba(36,80,79,.75);color:#1f4646;margin-left:1em}
+.orn{display:flex;justify-content:center;color:#a8823c;margin-top:auto;padding-top:12px}
+.soon{font-style:italic;color:var(--ink-soft)}
+.rule{display:block;width:min(150px,60%);height:12px;color:#9a7330}
+.spark{display:block;width:16px;height:16px;color:#9a7330}
+
+/* Lied: aufgeklebter Papierstreifen, Abspielknopf wie ein Wachssiegel */
+.song{display:flex;gap:.6em;align-items:center;padding:.5em .7em;transform:rotate(-.5deg);break-inside:avoid;
+  background:#f8efd9 url(img/paper.webp) 0 0/384px 384px;background-blend-mode:multiply;
+  border:1px solid rgba(170,138,84,.5);border-radius:2px;box-shadow:1px 2px 5px rgba(70,45,20,.18)}
+.song .note{font-size:1.4em;color:var(--wax)}
+.song .note .aries{display:block;width:1.05em;height:1.05em}
+.song .infob{flex:none;font-family:var(--f-hand);font-size:1.15em;color:var(--petrol);background:none;border:0;padding:8px 0 8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.infodlg{border:0;border-radius:4px;padding:0;width:min(92vw,520px);max-height:86vh;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:auto}
+.infodlg::backdrop{background:rgba(10,20,18,.55)}
+.infodlg .ib{padding:26px 24px 8px;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;line-height:1.5}
+.infodlg .it{font-family:var(--f-title);font-size:1.5em;color:var(--wax);text-align:center}
+.infodlg .is{font-family:var(--f-hand);font-size:1.05em;color:var(--ink-soft);text-align:center;margin:.2em 0 .9em}
+.infodlg p{margin:0 0 .7em;text-align:left;hyphens:auto}
+.infodlg form{text-align:center;padding:0 0 20px}
+.infodlg .ic{font-family:var(--f-title);font-size:.9em;color:#f6e6cf;background:var(--wax);border:0;border-radius:999px;padding:9px 22px;min-height:42px;cursor:pointer}
+.song .s1{font-family:var(--f-hand);font-size:1.26em;line-height:1.1}
+.song .s2{font-size:.8em;color:var(--ink-soft);line-height:1.25}
+.song .meta{min-width:0;flex:1}
+.play{flex:none;width:2.3em;height:2.3em;border-radius:50%;border:0;color:#f6e6cf;cursor:pointer;display:grid;place-items:center;font-size:.85em;
+  background:radial-gradient(circle at 36% 30%,#a63a4a,#771d2b 58%,#4d1019);
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,190,190,.22),0 0 0 3px rgba(122,34,48,.18),1px 2px 3px rgba(60,20,20,.4)}
+.song .bar,.songbook .bar{height:3px;background:rgba(160,128,76,.3);border-radius:2px;margin-top:5px;overflow:hidden}
+.song .bar i,.songbook .bar i{display:block;height:100%;width:0;background:var(--wax)}
+.song a{flex:none;font-family:var(--f-hand);font-size:1.15em;color:var(--petrol);padding:8px 0}
+.songbook{list-style:none;margin:.4em 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.songbook li{break-inside:avoid;display:flex;gap:.6em;align-items:center;padding:.3em 2px;border-bottom:1px dashed rgba(160,128,76,.55)}
+.songbook .meta{min-width:0;flex:1}
+.songbook .s1{font-family:var(--f-hand);font-size:1.18em;line-height:1.1}
+.songbook .s2{font-size:.78em;color:var(--ink-soft);line-height:1.25}
+.play.sm{width:2em;height:2em;font-size:.72em}
+.play.sm.off{background:#cdb684;box-shadow:none}
+
+/* Titelei */
+.titlepage{align-items:center;text-align:center}
+.titlepage .tp-main{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:1em;padding-top:6%}
+.titlepage .tt{margin:0;font-family:var(--f-title);font-weight:400;font-size:2em;line-height:1.12;letter-spacing:.02em;color:#2a1d14}
+.titlepage .sub{font-style:italic;font-size:1.15em;color:var(--ink-soft);line-height:1.35}
+.titlepage .imprint{margin-top:auto;font-family:var(--f-title);font-size:.74em;letter-spacing:.22em;color:var(--ink-soft)}
+.colophon{justify-content:flex-end;align-items:center;text-align:center;font-size:.74em;line-height:1.55;color:var(--ink-soft)}
+.colophon p{margin:0 0 .5em}
+.colophon .ct{font-family:var(--f-title);letter-spacing:.12em;color:var(--ink)}
+.dedpage{align-items:center;justify-content:center;text-align:center;gap:1.3em;padding-bottom:8%}
+.dedpage .ded{margin:0;font-style:italic;font-size:1.2em;line-height:1.45;color:var(--ink);text-wrap:balance}
+.dedpage .epi,.epipage .epi{margin:0;font-style:italic;font-size:1.05em;line-height:1.55;color:var(--ink-soft);text-wrap:balance}
+.dedpage .epi span,.epipage .epi span{display:block}
+.epipage{align-items:center;justify-content:center;text-align:center;gap:1.1em;padding-bottom:8%}
+.blankpage{align-items:center;justify-content:center;opacity:.45}
+/* Deckblatt jedes Kapitels: römische Zahl, Bild, Titel, Datum, Lied. Bis zum Datum liegt ein Wachssiegel mit Band darüber. */
+.cover{align-items:center;justify-content:center;text-align:center;padding-bottom:5%}
+.cover .eyebrow{margin-bottom:.25em}
+.cover .chap-no{font-size:calc(3.2em * var(--hs));margin-bottom:.35em;letter-spacing:.04em}
+.cover .vig{width:calc(var(--th) * .34 * var(--hs));height:calc(var(--th) * .26 * var(--hs));margin:0 auto .8em}
+.vig img.handbild{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.cover h2{font-size:1.85em;margin-bottom:.25em}
+.cover .date{font-size:1.3em}
+.cover .song{margin-top:1.1em;width:100%;text-align:left}
+.cover.fresh .vig,.cover.fresh h2,.cover.fresh .date,.cover.fresh .song{animation:rise .9s cubic-bezier(.2,.7,.3,1) both}
+.cover.fresh h2{animation-delay:.12s}.cover.fresh .date{animation-delay:.22s}.cover.fresh .song{animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cover.sealed{gap:.2em}
+.sealwrap{position:relative;width:100%;height:calc(min(var(--tw) * .52, var(--th) * .38));margin:.8em 0 .6em}
+.seal{all:unset;position:absolute;left:50%;top:50%;height:100%;aspect-ratio:1;transform:translate(-50%,-50%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seal:focus-visible{outline:2px solid var(--wax);outline-offset:4px;border-radius:50%}
+.seal .half{position:absolute;inset:0;background:url(img/seal-star.webp) center/contain no-repeat;transition:transform .8s cubic-bezier(.5,0,.75,.4),opacity .8s}
+.seal .half.l{clip-path:polygon(0 0,52% 0,47% 21%,55% 39%,45% 58%,53% 77%,47% 100%,0 100%)}
+.seal .half.r{clip-path:polygon(52% 0,100% 0,100% 100%,47% 100%,53% 77%,45% 58%,55% 39%,47% 21%)}
+.cover.ready .seal{animation:sealpulse 2.6s ease-in-out infinite}
+@keyframes sealpulse{50%{transform:translate(-50%,-50%) scale(1.045)}}
+.seal.nope{animation:sealshake .5s}
+@keyframes sealshake{20%{transform:translate(-52%,-50%) rotate(-4deg)}40%{transform:translate(-48%,-50%) rotate(4deg)}60%{transform:translate(-51%,-50%) rotate(-2deg)}80%{transform:translate(-49%,-50%) rotate(2deg)}}
+.cover.breaking .seal{animation:none}
+.cover.breaking .half.l{transform:translate(-34%,48%) rotate(-32deg);opacity:0}
+.cover.breaking .half.r{transform:translate(30%,56%) rotate(26deg);opacity:0}
+.cover.breaking .opens{opacity:0;transition:opacity .3s}
+.cover.ready .opens{color:var(--wax)}
+.ownertools{margin-top:.6em;font-size:.8em;color:var(--ink-soft);text-align:center}
+.ownertools button{all:unset;cursor:pointer;color:var(--wax);text-decoration:underline;text-underline-offset:2px}
+
+/* Inhaltsverzeichnis, über zwei Seiten */
+.tocpage{font-size:var(--tocfs,1em)}
+.tochead{font-family:var(--f-title);letter-spacing:.16em;font-size:.8em;color:var(--wax);text-align:center;margin:.2em 0 .5em}
+.toc-part{font-style:italic;font-size:1.02em;color:var(--ink-soft);margin:0 0 .25em}
+.toc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.toc li button{all:unset;display:grid;grid-template-columns:1.7em 1fr auto;align-items:baseline;gap:6px;width:100%;padding:.17em 0;cursor:pointer;font-size:.98em;line-height:1.3;box-sizing:border-box}
+.toc li button:focus-visible{outline:2px solid var(--wax);outline-offset:2px}
+.toc .no{font-family:var(--f-title);color:var(--wax)}
+.toc .ti{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.toc .ti::after{content:" . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .";color:rgba(150,120,70,.6)}
+.toc .pgno{font-family:var(--f-title);font-size:.88em;color:var(--ink-soft);min-width:1.4em;text-align:right}
+.toc li.locked button{cursor:default;color:#8f7957}
+.toc li.locked .no{color:#b39b74}
+.toc li.locked .ti{font-style:italic}
+.toc li.ready .ti{font-style:italic;color:var(--wax)}
+.toc li.today .ti{font-weight:500;color:#2a1d14}
+.toc li.today .no::after{content:"";display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:var(--wax);vertical-align:middle}
+
+/* versiegeltes Kapitel */
+.opens{font-family:var(--f-hand);font-size:1.3em;color:var(--ink-soft)}
+
+/* Brief */
+.letterbox .letter{text-align:left;font-family:var(--f-hand);font-size:1.32em;line-height:1.38;color:var(--ink)}
+.letter p{margin:0 0 .7em}
+.letter .sig{text-align:right;margin-top:.6em}
+
+/* Finale */
+.finale{display:flex;flex-direction:column;align-items:center;gap:.8em;text-align:center;margin:1.6em 0 0;break-inside:avoid}
+.finale .obj{all:unset;display:block;cursor:pointer;max-width:100%}
+.finale .obj:focus-visible{outline:2px solid var(--wax);outline-offset:4px}
+.finale .fh{font-family:var(--f-hand);font-size:1.3em;color:var(--ink-soft)}
+.finale .hrt{width:calc(var(--th) * .16);max-width:110px}
+.env{position:relative;display:block;width:min(240px,calc(var(--tw) * .8),calc(var(--th) * .5));aspect-ratio:3/2;background-color:#ead8b2;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(120,90,50,.25),0 8px 16px -6px rgba(50,30,10,.45),0 2px 4px rgba(50,30,10,.2)}
+.env svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.env img{position:absolute;left:50%;top:54%;width:30%;height:auto;transform:translate(-50%,-50%) rotate(-8deg)}
+.flow .finale .riddle{margin:0;font-style:italic;font-size:1.08em;max-width:30ch;line-height:1.42;text-align:center;hyphens:manual;-webkit-hyphens:manual}
+.code{display:flex;flex-direction:column;align-items:center;gap:.7em}
+.code .words{display:flex;gap:8px;justify-content:center}
+.code input{font-family:var(--f-hand);font-size:1.35em;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink-soft);width:3.6em;text-align:center;padding:2px;border-radius:0;user-select:text;-webkit-user-select:text}
+.code input:focus{outline:none;border-bottom-color:var(--wax)}
+.go{font-family:var(--f-title);font-size:.9em;color:#f6e6cf;background:var(--wax);border:0;border-radius:999px;padding:9px 22px;min-height:42px;cursor:pointer}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Nikolaus */
+.niko{border-top:1px dashed rgba(106,85,65,.6);padding-top:.7em;display:grid;gap:.45em}
+.niko .note{font-family:var(--f-hand);font-size:1.25em;line-height:1.25}
+.niko label{display:flex;flex-direction:column;gap:2px;font-size:.85em;color:var(--ink-soft)}
+.niko input{font:inherit;font-size:1.05em;color:var(--ink);background:rgba(255,251,240,.6);border:1px solid rgba(170,138,84,.6);border-radius:3px;padding:6px 9px;min-width:0;user-select:text;-webkit-user-select:text}
+.niko .send{justify-self:start;font-family:var(--f-title);font-size:.85em;color:#f6e6cf;background:var(--wax);border:0;border-radius:999px;padding:9px 20px;min-height:42px;cursor:pointer}
+.niko .msg{font-family:var(--f-hand);font-size:1.3em;color:#4f5a30}
+.niko .err{color:var(--wax);font-size:.85em}
+/* flache Seiten (Handy quer): Felder zweispaltig, damit Text und Eingabe zusammen auf eine Seite passen */
+body.m-short .niko{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35em .6em;padding-top:.5em}
+body.m-short .niko label{min-width:0}
+body.m-short .niko input{width:100%;box-sizing:border-box}
+body.m-short .niko .note{grid-column:1/-1;font-size:1.08em;line-height:1.2}
+body.m-short .niko label{font-size:.78em}
+body.m-short .niko input{padding:4px 7px}
+body.m-short .niko .send{align-self:end;min-height:36px;padding:7px 14px;font-size:.78em}
+body.m-short .niko .err{grid-column:1/-1}
+
+/* Dokument-Ansicht (Eilantrag) */
+.docview{position:fixed;inset:0;z-index:40;background:rgba(8,14,13,.94);overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(12px,env(safe-area-inset-left,0px))}
+.docview .dbar{width:min(860px,100%);display:flex;justify-content:space-between;gap:10px;font-family:var(--f-hand);font-size:1.25rem}
+.docview .dbar button,.docview .dbar a{font:inherit;color:var(--paper);background:none;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 16px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.docview img{width:min(860px,100%);background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.65)}
+
+/* Bedienleiste unten (Hochformat) bzw. an den Seiten (flaches Querformat) */
+.navrow{flex:none;width:min(100%,calc(var(--pw) * var(--np) + var(--cp) * 2 + 8px));margin:0 auto;height:54px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.navrow button,.side button{font-family:var(--f-hand);font-size:1.28rem;line-height:1;color:#ead9b4;background:rgba(0,0,0,.22);border:1px solid rgba(232,200,115,.3);border-radius:999px;padding:6px 16px;min-height:42px;cursor:pointer}
+.navrow button:disabled,.side button:disabled{opacity:.28;cursor:default}
+.navrow .pgi{font-family:var(--f-title);font-size:.8rem;letter-spacing:.1em;color:#bfae88;min-width:4em;text-align:center}
+.navrow .mid{display:flex;flex-direction:column;align-items:center;gap:2px}
+.side{display:none}
+body.m-side .navrow{display:none}
+body.m-side .side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:none;width:46px;align-self:stretch}
+body.m-side .side button{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.6rem}
+body.m-side .side button.tocb{font-size:1rem}
+.side svg{width:20px;height:20px}
+
+/* Blättern: ein Blatt dreht sich um den Buchrücken */
+.turnlayer{position:absolute;inset:0;z-index:6;pointer-events:none}
+.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-origin:left center;transform-style:preserve-3d;will-change:transform}
+.leaf > .pg{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf > .pg.back{transform:rotateY(180deg)}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(40,25,10,.06),rgba(40,25,10,.5))}
+.pg.back .shade{background:linear-gradient(270deg,rgba(40,25,10,.06),rgba(40,25,10,.5))}
+.cast{position:absolute;top:0;width:var(--pw);height:var(--ph);opacity:0;pointer-events:none}
+.cast.r{background:linear-gradient(90deg,rgba(20,12,4,.55),rgba(20,12,4,.12) 45%,rgba(20,12,4,0) 80%)}
+.cast.l{left:0;background:linear-gradient(270deg,rgba(20,12,4,.55),rgba(20,12,4,.12) 45%,rgba(20,12,4,0) 80%)}
+@media (prefers-reduced-motion:reduce){.shake{animation-duration:.01s}.bookcase.fadein,.cover.ready .seal,.cover.fresh *{animation:none}.seal .half{transition:none}}
+</style>
+
+<div class="top" id="top"><span id="status"></span><span class="nowplay" id="nowplay" hidden></span>
+  <span class="owner" id="owner" hidden><button type="button" id="ownerToggle">Als Lea ansehen</button></span>
+</div>
+<main id="app" lang="de"></main>
+
+<script>
+/* ======================= Kapitel =======================
+   L> Zitat von Lea, S> Zitat von Simon (aus dem Chat).                         */
+const DOORS={
+1:{art:"schwert",title:"Die Befreiung",date:"Freitag, 2. Oktober",text:
+`Es war einmal, im Lande Brettwalda, eine Königstochter. Sie war sechzehn Jahre alt, das brave christliche Kind eines Königs, und man hatte sie einem Mann versprochen, den sie nicht wollte. Ihr Herz gehörte längst einem anderen.
+
+Sie war klüger als die Mädchen in den alten Geschichten. Oder vielleicht war sie auch nur ein bisschen naiver. Jedenfalls wartete sie nicht darauf, dass jemand sie rettete. Sie bezahlte heimlich ein paar Halunken dafür, sie zu entführen.
+
+Was keiner wusste: Auch die Frau, die diese Königstochter spielte, zitterte an diesem Tag ein wenig. Sie war seit Jahren auf keinem solchen Fest mehr gewesen, ganz allein angereist, und überall standen Zelte, Menschen in Gewandung und halb vertraute Gesichter.
+
+L> Ich war so nervös, als ich ankam.
+
+Mit einem allerdings hatte sie nicht gerechnet. Unter den Kriegern der Fianna gab es einen Gallier namens Esmundix. Er war Koch, er war Schildträger, und er hatte sich vorgenommen, an diesem Tag überall der Erste zu sein. Er war es auch hier.
+
+Als der Trupp das Versteck der Entführer erreichte, zog er nicht sofort das Schwert. Zuerst sprach er mit dem Mann, der sie festhielt, und dann mit ihr. Er bemerkte, dass sie grinste, wo sie eigentlich hätte zittern müssen. Dann tat er, was ein Krieger tun muss: ein Schritt nach vorn, ein einziger Hieb, und der letzte der Halunken sank ins Laub.
+
+Wochen später schrieb er ihr, was er in diesem Augenblick gesehen hatte:
+
+S> Dein leichtes Grinsen, als ich dich von deinen Entführern „gerettet“ habe, und der zarte Widerstand, den du versucht hast. Deine Blicke, die du nach kurzem Augenkontakt Richtung Boden wendest …
+
+Er brachte sie ins Lager der Fianna. Und noch am selben Abend redete er ihr ins Gewissen: Über ihr Leben dürfe niemand bestimmen, kein Vater, kein König und schon gar kein Haufen Halunken. Die Wahl sei allein ihre.
+
+L> Ich muss sagen, ich war generell gerne bei dir am Freitag und Samstag. War nie super lange, aber fand dich sehr angenehm.
+
+In der Nacht lag er mit zwei jungen Kriegern im Gebüsch, wartete auf die Angreifer und fiel ihnen in den Rücken. Das Herz schlug ihm bis zum Hals. Er ahnte noch nicht, dass es in diesen Tagen aus ganz anderen Gründen so schlagen würde.
+
+Dabei wäre er beinahe gar nicht gekommen.
+
+S> Ich war schon dreimal auf das Brettwalda angemeldet. Kam immer was dazwischen … Hatte schon überlegt, ob ich es einfach lassen soll …
+
+Und sie hätte beinahe eine ganz andere Rolle gespielt, bei ganz anderen Leuten.
+
+L> Weißt du eigentlich, wie froh ich bin, dass Dieter mich damals für diese Rolle angeschrieben hatte? … Welche Wege mich jetzt zu diesem Moment geführt haben, dass ich das zu dir schreibe.
+
+Manche nennen so etwas Zufall. Die alten Götter nennen es anders.`},
+
+2:{art:"gitarre",title:"Die Hochzeit und das Lied",date:"Samstag, 3. Oktober",song:{t:"She was the Prize",by:"gesungen von Esmundix",src:"audio/she-was-the-prize.mp3"},text:
+`Am Morgen weihten die Fianna einen Ritualplatz dem Cernunnos. Als Esmundix dem König davon berichtete, kamen ihm die Tränen. So einer war dieser Krieger: Er schlug zu, wenn es sein musste, und weinte, wenn ihn etwas berührte.
+
+Am Nachmittag traf die Königstochter ihre Wahl. Sie heiratete nicht den Keltenkönig, den man ihr zugedacht hatte, sondern ihren Liebsten, unter den alten Göttern. Ihre Mutter rauschte empört davon. Und ein gewisser Gallier stand dabei und hatte einen ziemlich unköniglichen Gedanken.
+
+S> Ich habe überlegt, nachdem die Mutter abgerauscht ist, ob ich mich auch zur Wahl stellen soll.
+S> Fand den Gedanken lustig und dich anziehend.
+
+Er tat es nicht. Er freute sich für sie, und man sah es ihm an.
+
+Noch während der Zeremonie rollte die Karawane der Fianna heran. Die Krieger stellten sich in einer langen Reihe an, um mit der Braut zu trinken, jeder einzeln. Wer getrunken hatte, verkleidete sich ein wenig als jemand anderes und stellte sich hinten wieder an. So trank die Braut nicht mit einem Dutzend Fianna, sondern mit zig.
+
+L> Am Ende habe ich auch unvernünftig und maßlos übertrieben, und ich hab's genossen 🤪 Das ist mir der Ärger wert. Mal totale Unvernunft!
+
+Auf den Bildern strahlte die Braut.
+
+L> Hallo, die Sechzehnjährige hat ihren Traummann bekommen, natürlich muss sie strahlen.
+
+Als das Fest vorbei und der Bräutigam verabschiedet war, stieg die Braut allein hinauf in die Feierhalle der Fianna.
+
+L> Und dann hab ich mich einfach zu dir gesetzt und hatte keine Lust mehr, groß mit wem zu interagieren. Und der Rest nahm seinen Lauf.
+
+Diesen Platz gab sie nicht mehr her. Als er kurz hinausging, wollte sich ein anderer Sänger neben sie setzen.
+
+L> Ich hab deinen Sitzplatz mit meinem Leben verteidigt.
+L> Ich bin sofort aufgestanden, als du zum Tanzen bist. Ich wollte, dass du neben mir sitzt, und ich bin dir auf die Pelle gerückt 😂
+
+In der Halle wurde gesungen, denn bei den Fianna gilt: Wer nicht schön singen kann, muss eben laut singen. Dazu gab es Nutellalikör, den sie so hingebungsvoll schmatzte, dass er noch eine Woche später schrieb:
+
+S> Werde immer an dich denken, wenn ich den trinke. Wie du geschmatzt und gekichert hast …
+
+Spät in der Nacht nahm er die Gitarre und spielte ein Lied, das er noch nie jemandem vorgespielt hatte: She was the Prize. Sie lehnte sich an ihn und schloss die Augen.
+
+L> Ich war echt müde und wollte die Nähe, aber ich wollte dich auch nicht am Spielen stören. Daher hab ich mich so an dich geschmiegt und die Augen zugemacht und wäre fast eingeschlafen. Das war so schön.
+
+S> Du hast echt mein Herz geöffnet mit deiner zärtlichen Art und deiner liebevollen Bewunderung.
+
+Geschlafen wurde in dieser Nacht nicht viel. Um genau zu sein, gar nicht. Es gab eine Massage, ein warmes Bett und sehr wenig Abstand. Zuerst lag sie ihm zugewandt.
+
+L> Wir waren uns teilweise so nah, dass ich schon echt schlucken musste. Ich war sooo versucht. Deswegen habe ich mich dann umgedreht, aber dann war plötzlich alles enger und deine Hände überall, und hui, da dachte ich kurz, dass die Position nicht besser ist für meine Willenskraft 😂
+
+S> Ich konnte die Hände echt nicht mehr von dir lassen. Und das war ja noch zurückhaltend.
+
+L> Ich bin ein guter kleiner Löffel.
+
+Der Vollständigkeit halber sei erwähnt, dass Kai im selben Bett schlief. Die alten Götter haben Humor.`},
+
+3:{art:"kerze",title:"Leere Akkus, volles Herz",date:"Sonntag, 4., und Montag, 5. Oktober",text:
+`Der Morgen kam trotzdem, und mit ihm ein Augenblick, über den die beiden noch Wochen später schrieben.
+
+S> Du hast deinen Arm so leicht gehoben und mich an deine Brust gelassen. Das war so krass. … nicht so ein „Los, nimm mich!“, sondern eher wie ein Fühlenlassen. Das hat gut gepasst und war unglaublich schön.
+
+L> Ich wollte dich küssen, wissen, wie du küsst, wie sich das anfühlt. … Ich wollte wissen, ob dein Herz genauso wild pumpt, ob dein Mund auch trocken ist. Ich wollte wissen, was du gerade denkst … Und noch viel mehr.
+
+Sie küssten sich nicht. Stattdessen redeten sie, lange und ehrlich, über Dinge, die keiner von beiden sonst aussprach.
+
+L> Danke für das Gespräch heute Morgen. War echt schön, dass wir da auf einer Wellenlänge sind und ich ein paar Gedanken aussprechen konnte, die ich sonst nicht aussprechen kann.
+
+Dann kam der Abschied. Unterwegs schickte die Königstochter ein Foto von einem Parkplatz, sie selbst mit geschlossenen Augen hinterm Steuer:
+
+L> Vielleicht bin ich doch noch nicht sooooo fähig fürs Autofahren. Ich probiere es mal mit einem Powernap.
+
+Am Nachmittag wollten beide im selben Moment schreiben. „Das war Telepathie“, schrieb sie. Er schrieb, die letzten Tage hätten ihn sehr bewegt. Und sie antwortete mit dem Satz, der über diesem ganzen Buch stehen könnte:
+
+L> Meine Körper-Akkus sind zwar leer, aber mein Herz-Akku ist so voll wie nie.
+
+S> Das trifft es!
+
+L> Ich hab mich auf jeden Fall sehr wohl und geborgen bei dir gefühlt. Und ich liebe deine Stimme, ich hätte dir stundenlang zuhören können. … Ich hätte auf jeden Fall noch ewig da liegen können, auch wenn irgendwann mein Herz aus der Brust gehüpft wäre.
+
+S> Schlaf gut. Ich hoffe, wir begegnen uns im Traum!
+
+Im wirklichen Leben hieß der Gallier Simon und leitete einen Laden in Freiburg. Die Königstochter hieß Lea und lebte mit ihrer Familie in der Pfalz. Am Montag hatte der Alltag die beiden wieder, und keiner kam darin so richtig zurecht.
+
+S> Ich bin heute so neben der Welt, es ist unfassbar. … Was hast du mit meinem Herzen gemacht? Ich habe echt Probleme, klarzukommen gerade.
+
+L> Du würdest mich gerade auslachen, wenn du mich sehen würdest. Dauernd am Tippen und Löschen, weil ich meine Gedanken nicht richtig formuliert bekomme.
+
+Sie fragte, was sie nun damit machen sollten. Er antwortete:
+
+S> Im Moment bin ich eigentlich für genießen. Und schauen, was daraus wird.
+
+Also schlug sie eine Abmachung vor: keine bedeutungsschweren Nachrichten mehr, nur noch „leichte Unterhaltungskost“. Und dann schickte sie ihm eine Liste mit Dingen über sich. Sie trinkt Tee nur brühend heiß oder eiskalt, weil er zwischendurch in Vergessenheit gerät. Sie ist ein Brettspielfreak mit einer gigantischen Sammlung. Sie hätte gern Hühner im Garten und war in diesem Sommer unfassbar stolz auf ihre ersten zwei Tomatenpflanzen. Sie hat eine Spinnenphobie und trug sechzehn Jahre lang Dreadlocks. Und ihr allererster LARP-Charakter war ein Kobold namens Baumkrone, bewaffnet mit einem Kochlöffel. Man hätte es ahnen können.
+
+Am Abend kamen ihre ersten Sprachnachrichten, so lang wie kleine Podcasts. Er gestand, dass er sich ein altes Foto von ihr mit Babybauch heute sicher fünfzig Mal angesehen hatte.
+
+S> Deine Blicke habe ich noch bildlich vor mir und den süßen Duft deiner Haare.
+S> Ich sende dir einen Kuss hinter dein rechtes Ohrläppchen und wünsche dir süße Träume.
+
+L> Schreib doch sowas nicht, da pocht das Herz schon wieder.
+
+Die leichte Unterhaltungskost hielt also genau einen Tag. Kurz vor Mitternacht gestand sie:
+
+L> Noch eine halbe Stunde mehr im Bett und ich wäre schwach geworden.
+
+S> Sowas kannst du mir doch nicht sagen … Ich hätte mich nicht gewehrt. … Das holen wir nach, hoffe ich, irgendwann.
+
+Fürs Erste blieben sie beim Singen. Er wollte sie unbedingt einmal Disney-Lieder singen hören. Sie schwor, eine grauenvolle Singstimme zu haben. Er verriet ihr die Regel der Fianna, nach der laut singen muss, wer nicht schön singen kann. Sie bot an, die Rassel oder die Triangel zu übernehmen. Er schrieb nur: „Kazoooooo!!!“ Und es stellte sich heraus, dass ein Mini-Kazoo an einer Halskette lange das Erkennungszeichen ihres Charakters gewesen war.
+
+Als sie sich für ihre Sprachnachrichten entschuldigte, die springen und sich verzetteln, schrieb er:
+
+S> Wenn man den Faden wieder findet, hätte man ihn nie verloren.
+
+Danach versuchten beide eine halbe Stunde lang, einander gute Nacht zu sagen. „Einer muss diesen Kreislauf beenden“, schrieb sie. Keiner tat es.`},
+
+4:{art:"feuer",title:"Am Feuer. Neben dir.",date:"Dienstag, 6., bis Freitag, 9. Oktober",song:{t:"Vielleicht, vielleicht!",by:"gesungen von Simon, 9. Oktober",src:"audio/lied-0910.mp3"},text:
+`Am Dienstag telefonierten sie zum ersten Mal. Beide waren nervös, und sie hatte sich vorher zurechtgelegt, was sie sagen wollte. Danach zerhackte sie einen Kürbis, der das nicht verdient hatte, und tanzte mit ihrem Kleinen durch die Küche.
+
+L> Ihr habt mir die Freude an Musik gezeigt, da hat echt mein Herz getanzt.
+
+Er schickte ihr einen Steckbrief von sich, in vielen kleinen Nachrichten: Grafikdesign, Bundeswehr, die Metalbar, in der er Kai kennenlernte, die Kochausbildung mit französischer Küche, Eier und Butter als Lieblingslebensmittel. Und dann:
+
+S> Disneyfilme haben meine Kindheit komplett bestimmt. Wir hatten unter dem Sofa einen Koffer, in dem alle Videokassetten drin waren.
+
+L> Okay, dein Disney-Universum muss ich testen. … Ich muss wissen, auf welchem Nerd-Level ich mich da bewegen kann.
+
+Dann zählte sie zusammen, was sie bisher über ihn wusste:
+
+L> Also, ich fasse zusammen. Du bist musikalisch abartig begabt, du bist kreativ in diversen Disziplinen, und du kannst kochen.
+
+Er konnte das kaum glauben, so etwas hatte ihm lange niemand gesagt. Sie bestand darauf. Und als er erzählte, dass er drei Jahre im Verein Tischkicker gespielt hatte, schrieb sie:
+
+L> Aber ich werde nie Tischkicker gegen dich spielen, nur mit dir 😂
+
+Kurz nach Mitternacht kam noch eine Nachricht:
+
+L> Ich fühle mich schon länger echt verloren, und seit dem Wochenende habe ich das Gefühl, Teile von mir wiederzufinden.
+
+Am nächsten Morgen grüßte er sie vom Fahrrad aus, das Handy um den Hals gehängt: „Einen wunderschönen guten Morgen, meine Liebe.“ Auf der Arbeit fragte ihn sein Kollege Maxi besorgt, ob er ein Vorstellungsgespräch gehabt habe, so komisch und grinsend, wie er herumlaufe.
+
+S> Ich habe ihm erzählt, dass ich mich in ne Frau verguckt habe.
+
+L> Das „verguckt“ hat mich kurz erröten lassen.
+
+Er nahm Lieder für sie auf, mit seiner Fünfzehn-Euro-Lagerfeuergitarre. Sie sprachen über Apfelkuchen mit Puddingfüllung und Kartoffelgratin, über Omas Erdbeerkuchen und Dampfnudeln. Und als er schrieb, er werde gerne erschlagen, warum sonst werde man Krieger, bot sie an, als Heilerin mitzukommen und ihn wieder zusammenzuflicken. Ihre Massagen seien inzwischen allerdings nur noch besonderen Personen vorbehalten.
+
+Am Donnerstag stellte sie ihm eine Aufgabe:
+
+L> Kannst du mir eigentlich mal irgendwas erzählen, wo ich nicht denke, wie toll das ist, oder dass wir schon wieder Gemeinsamkeiten haben? 😂
+
+Er gab sich Mühe. Fußball? Mochte sie auch nicht. Dann gestand er, dass er lieber eine Pizza Hawaii essen würde als eine mit Mais.
+
+L> Ahahhhhh, da haben wir es!!!! Ich liebe Mais auf Pizza 😂😂😂
+
+Es blieb der einzige ernsthafte Streitpunkt zwischen ihnen. Am Abend schrieb er, er würde ihr seine Lieder viel lieber persönlich vorspielen. Sie antwortete:
+
+L> Ich würde es auch lieber live hören. Am Feuer. Neben dir.
+
+Am Freitag schickte er ihr ein Lied, in das er sich gerade verliebt hatte und das er noch übte: „Vielleicht“. Es handelte davon, wie leicht etwas sein kann.
+
+L> Okay, wir dürfen uns nie wieder sehen. Wenn du den Song mir live vorspielst … Ufff.
+L> Und deine Lieder sind echt heilsam für meine Seele aktuell.
+
+An diesem Abend war er auf einer Hochzeit, und sie konnten nicht schreiben. Kurz vor Mitternacht schrieb sie trotzdem:
+
+L> Ist es okay zu sagen, dass es komisch ist, dass wir heute Abend nicht schreiben können? Ich hab mich irgendwie dran gewöhnt, so als Tagesabschluss.`},
+
+5:{art:"widder",title:"Widderfrau",date:"Samstag, 10., bis Donnerstag, 15. Oktober",song:{t:"Sternzeichen Widder",by:"21. März bis 20. April · das erklärt so einiges",icon:"widder",cta:"lesen",info:"widder"},text:
+`Von der Hochzeit kam er spät und beschwingt zurück, und plötzlich wurde geflirtet. Sie hatte ihm am Abend ein Foto schicken wollen und es sich dann anders überlegt. Es war ein Bild von ihr im Hochzeitskleid, und sie fand es plötzlich „zuuuuu kitschig“.
+
+L> Du hast mich mit deiner Flirterei angesteckt, schäm dich.
+
+S> Für sowas werde ich mich sicher nie schämen.
+
+L> Nach dem Lied vorhin wäre ich wirklich gerne bei dir gewesen.
+
+S> Träum süß. Vielleicht wünschen wir uns denselben Traum, könnte heiß werden.
+
+Am Samstag schickte er ihr Lieder von Danger Dan, zum Einstieg in eine Welt, die sie noch nicht kannte.
+
+L> Toll, erstes Lied und ich hab Pipi in den Augen. … Omg, welche Welt hast du mir gerade eröffnet.
+
+Mit seinen eigenen Aufnahmen war er nie zufrieden. Sie ließ das nicht gelten.
+
+L> Ich mag deine schiefe Stimme und deine Lagerfeuergitarre, und jetzt nimm das hin.
+
+Er neckte sie gern, und sie fing an, Buch darüber zu führen.
+
+L> Du, das kommt alles auf eine Liste, und wenn wir uns wiedersehen, und das werden wir auch, dann wird die Rache groß!
+
+So entstand die Rache-an-Simon-Liste. Kurz danach schrieb er ihr, was er auf dem Fest an ihr gesehen hatte:
+
+S> Ich finde deine Augen unfassbar reizvoll. Du hast auf mich den Eindruck einer schüchternen, schlauen und zärtlichen Frau gemacht, wo aber auch Abenteuer dahintersteht.
+
+Am Sonntagmorgen fand er heraus, unter welchem Sternzeichen sie geboren war.
+
+S> Eine Widderfrau also? Das erklärt so einiges 😉
+
+Von da an hieß sie bei ihm manchmal nur noch so. Am Nachmittag tanzte die Widderfrau mit ihrem Sohn zu Disney-Liedern, und abends schickte sie ihm Bilder ihrer alten Charaktere. Darunter war auch der Kobold Baumkrone mit Coco, dem Affen, der auf ihrem Hut wohnte und nur mit Baumkrone sprach.
+
+S> Ich liebe Baumkrone und Coco!
+
+In der Nacht zum Montag wurde es ernst. Sie sprachen darüber, warum man mit wem zusammen ist und was gewesen wäre, wenn das Leben anders verlaufen wäre. Er schickte ihr ein altes Lied, das er selbst geschrieben hatte. Und sie schrieb:
+
+L> Ich will am Ende vom Tage, dass wir beide glücklich sind. Egal mit wem und wie und wo.
+
+S> Ich finde dich wirklich toll, bezaubernd, NIEDLICH und mag deine Fragen und Gedanken sehr gerne. So oder so hast du mein Leben schon bereichert.
+
+L> Du hast so mein Herz berührt.
+
+L> Auch wenn's heute nicht ist, irgendwann werden wir uns wieder umarmen 😊
+
+Am Dienstagabend telefonierten sie wieder, bis das Gespräch viel zu früh endete. Danach saß sie da und weinte ein bisschen, und es war nicht seine Schuld.
+
+L> Egal was das hier ist oder mal sein wird oder nicht sein wird, du fängst mich gerade bei allem auf.
+
+Er schickte ihr eine leise, besorgte Sprachnachricht hinterher, und sie hätte ihm dafür „statt der Umarmung gerne eine übergezogen, du Doofi“.
+
+L> Das ist mein Sauerlevel. Level Pinguin. Also chill, alles gut, ich kann nur niedlich sauer werden.
+
+S> Niedlich sauer ist ok.
+
+L> Du weißt gar nicht, wie viel mir das hier bedeutet. Und wie gut du mir tust.
+
+So kam der Pinguin in diese Geschichte, und mit ihm die Pinguinklatsche.
+
+Am Mittwochmorgen sprach er ihr, noch halb verschlafen, auf: „Fühle dich gelöffelt.“ In der Nacht darauf wünschte er „dir und Zukunfts-Lea schöne Träume und warme Füße“. Und als sie ihn am Donnerstagmorgen mit ein paar Nachrichten völlig um den Verstand brachte, antwortete er wie ein junger Löwenkönig:
+
+S> Hörst du mich, Gefahr? Ich lach dir ins Gesicht!
+
+L> So sehr ich es liebe, wenn Disneyzitate verwendet werden, ist Simba nicht gerade das beste Vorbild 😂`},
+
+6:{art:"feder",title:"Die hauchzarte Linie",date:"Freitag, 16., und Samstag, 17. Oktober",nikolaus:true,text:
+`Der Tag begann mit Kopfschmerzen. Sie lag mit einem Kühlpack auf der Stirn im dunklen Schlafzimmer und hoffte, dass keine Migräne daraus würde. Er stand in seinem Laden, kam zu nichts und war aufgeregt wie ein kleines Kind, weil er ihr nicht antworten konnte.
+
+Zwischendurch schrieben sie sich die kleinen Dinge, die einen Tag tragen. Sie verriet ihm, wie sie sich ihn vorstellte:
+
+L> Ich glaube, du bist jemand, bei dem man sich gut auf dem Schoß einkuscheln und einigeln kann. … Einfach so auf den Schoß setzen und mein Gesicht in der Halsbeuge vergraben … und mich ganz klein machen und die Welt ausblenden.
+
+Er schickte ihr einen Postkartenspruch: You deserve to be loved and accepted fully. Sie fand es ein bisschen gemein, dass er genau die Dinge sagte, die sie sich in einer idealen Welt vorstellte. Er antwortete:
+
+S> Tut mir nicht leid. Ich bin Romantiker und Gentleman. Meine Mutter hat mich lange allein großgezogen, was soll ich machen, hab's nicht anders gelernt.
+
+Am Nachmittag erwähnte sie fast beiläufig, dass später Tests ankommen würden. „Aber ich habe eigentlich so ein Gefühl, dass der nicht positiv ist.“
+
+Spät am Abend wurde es still im Chat. Dann:
+
+L> Ich weiß die ganze Zeit nicht, was ich schreiben soll. Ich bin ein bisschen in Schockstarre, glaub ich.
+L> Ich hab getestet.
+L> Und ich hab echt mit nichts gerechnet. Aber da war sie dann. Diese hauchzarte Linie.
+
+Sie hatte den Test in den Müll geworfen, Gute Nacht gesagt und lag seitdem im Bett, mit leerem Kopf und dem Gefühl, im falschen Film zu sein. Er erinnerte sie sanft daran, wie unsicher sie in den letzten Tagen gewesen war:
+
+S> Ich weiß, du warst dir die letzten Tage echt unsicher, ob du das noch willst, aber das ist doch trotzdem mega schön.
+
+L> Ich weiß.
+L> Ich lieb dieses kleine Wunder jetzt schon.
+L> Ok, jetzt ist der Damm gebrochen.
+
+Dann kam die Angst. Sie habe zuerst überlegt, ihm gar nichts zu sagen.
+
+L> Ich habe Angst, dass das etwas ändert zwischen uns. … Ich liebe es einfach, wie es aktuell ist.
+
+Er zögerte keine Sekunde.
+
+S> Erstmal ändert das gar nichts.
+S> Nicht meine Gefühle zu dir, nicht unseren Kontakt.
+
+Und weil er ehrlich sein wollte, schrieb er auch, dass sie ihm nichts schuldig sei. Wenn Zukunfts-Lea sich irgendwann um anderes kümmern müsse, dann liege dieser Ball immer bei ihr.
+
+S> Jetzt bist du wieder sauer und ich kriege eine Pinguinklatsche …
+
+Drei Minuten später kam ihre Antwort:
+
+L> Ich will dich nicht mehr in meinem Leben missen. Ok
+
+Er schickte ein GIF hinterher: „Ich geb sie mir selbst.“ Dann brauchte er eine Weile.
+
+S> Jetzt bin ich auch etwas überwältigt.
+S> Weil ich dich wirklich gerne habe. Weil ich das Gefühl habe, du hast mir in meinem Leben gefehlt. Nicht weil du eine Projektionsfläche meiner Bedürfnisse bist, sondern weil ich eine unglaubliche Schnittmenge und so viel Liebenswertes in dir sehe. Und weil du mir nach nicht mal zwei Wochen schreibst, du willst mich nicht mehr missen.
+
+S> Unglaublich, was mir entgangen wäre, wenn ich nicht auf dieser Con gewesen wäre. Und was ist das bitte für ein Zeitpunkt, an dem du mir begegnest.
+S> Daran arbeiten wir im nächsten Leben mal noch.
+
+S> Hätte ich früher gewusst, dass es dich gibt, wäre ich schon nach dir auf die Jagd gegangen, Widderfrau!
+
+L> Ja, echt mal. Besseres Timing.
+
+Er hätte jetzt gern eine Zigarette gehabt, sie einen Nutellaschnaps, und am Ende einigten sie sich auf: „Vielleicht nur Nutella.“ Dann fragte er, warum sie es ihm überhaupt erzählt habe.
+
+L> Weil ich dir alles erzählen will.
+L> Ich musste mich bei dir noch nicht verstellen, nix beschönigen.
+
+Er antwortete mit einer langen Sprachnachricht. Er habe noch nie eine Verbindung gehabt, in der beide sich immer ungefiltert die Wahrheit sagen können, und genau das wolle er mit ihr.
+
+S> Ich will, dass es leicht bleibt, über alles mit dir zu reden.
+
+Und weil es zwischen den beiden nie lange nur ernst blieb:
+
+S> Und apropos versaut … Hab ich schon erwähnt, wie anziehend ich die Vorstellung finde, dich mit Babybauch zu sehen?
+
+L> Tja, musst du mich doch einladen zur nächsten Veranstaltung 😁
+
+Kurz vor zwei gestand er noch, er sei sich nur zu achtzig Prozent sicher, dass sie den Kontakt zu ihm behalten wolle.
+
+L> Wie kann ich dir die 100 % geben?
+
+S> Dazu müssen wir uns, glaube ich, wirklich einfach mal sehen.
+
+L> Okidoki, wird erledigt.
+
+Und dann, zum Abschluss:
+
+L> Du bereicherst mein Leben sehr. Und das will ich wirklich nicht vermissen. Meine Gefühle sind auch da, und ja, es ist zeitweise ein bisschen Chaos im Kopf. Aber das ist es mir wert. Die Alternative möchte ich mir einfach nicht mehr vorstellen.
+
+S> Ich lass das genauso stehen.`},
+
+7:{art:"antrag",title:"Der Eilantrag",date:"Sonntag, 18., und Montag, 19. Oktober",song:{t:"Pretty Fair Maid",by:"gesungen von Simon, 18. Oktober",src:"audio/pretty-fair-maid.mp3"},text:
+`Am Abend darauf saß er bis spät mit seiner Pen-&-Paper-Runde am Tisch. Als er endlich wieder aufs Handy schaute, schrieb er nur einen Satz:
+
+S> Mann, ärgere ich mich gerade, dass ich dich nicht einfach in den Arm nehmen kann.
+
+L> Das täte mir echt gut.
+
+Am Sonntag sang er ihr zwei alte Lieder ein. Das eine hieß wie sein Fahrrad: Caledonia. Das andere erzählte von einem Fremden, der nach langer Zeit an den Gartenzaun eines Mädchens kommt und sie fragt, ob sie seine Braut werden will. Am Abend schrieb sie:
+
+L> Ich bin so froh, dass du wieder Musik in mein Leben gebracht hast. Abgesehen von dem Kinderzeugs, was ich beim Tanzen nutze, war's ganz schön lautlos hier.
+L> Ich sortiere dein Liederbuch spätestens, wenn wir uns das nächste Mal sehen.
+
+Sie sprachen über Nähe. Über das Einschlafen mit dem Gesicht am Nacken des anderen, ohne Angst, ihn mit den eigenen Haaren zu ersticken.
+
+S> In deinem Nacken den Atem zu verlieren, stelle ich mir als wünschenswerte Todesursache vor.
+
+L> Also wir würden uns sicherlich auch mal ohne viel Worte verstehen 🙃
+
+Als Gegenstück zu ihrer Rache-Liste kündigte er eine „Lea-war-mal-wieder-frech-Liste“ an. Und dann schrieb er einen Satz, gegen den sie nicht viel ausrichten konnte:
+
+S> Ich mag diese Mischung aus Unschuld und Abenteuerlust.
+
+L> Bin ganz lieb und süß und soooooo 😁
+
+S> Versuche nur, mich zu täuschen, Widderfrau. Vermutlich werde ich mich darauf einlassen.
+S> Wehe, ich sehe deinen Babybauch nicht in persona irgendwann mal. Schon zwei verpasst, nicht auch noch den dritten.
+
+Am Montag ging es um einen neuen Telefontermin. Sie antwortete im Ton einer Behörde: Er möge bitte einen schriftlichen Antrag stellen. Es gebe einen Eingangsstempel, die Bearbeitung dauere leider bis zu vier Wochen, danach werde vermutlich Formularblatt 27b, Seite 2, fehlen, und am Ende liege der gewünschte Termin in der Vergangenheit.
+
+Zweieinhalb Stunden später lag der Antrag vor. Zwei Seiten, mit Aktenzeichen, Paragrafen und dem Formularblatt 27B, Seite 2, „zur Vermeidung weiterer Verzögerungen bereits vollständig ausgefüllt beigefügt“.
+
+[[EILANTRAG]]`},
+
+8:{art:"gleichtakt",title:"Im Gleichtakt",date:"Dienstag, 20., und Mittwoch, 21. Oktober",song:{t:"Iris",by:"gesungen von Simon, 21. Oktober",src:"audio/iris.mp3"},text:
+`Seit dem Wochenende stand noch eine andere Frage im Raum: ob sie mit zu den Fianna kommen dürfe.
+
+L> Hallo, wenn ich ganz lieb sage, heeeeey, ich will bei den Fianna mitmachen und vergebe kostenlos Massagen, dann gibt's sicherlich Platz 😂
+
+Er fragte in seiner Gruppe nach. Und am Dienstagmorgen, auf dem Weg zur Arbeit, erzählte er ihr, was die Fianna ausmacht: die Abende in der Feierhalle, der ewige Streit darüber, ob Minze in die Soße gehört, und vor allem das gemeinsame Singen. Einmal habe ihn jemand gefragt: „Esmundix, warum singen wir eigentlich?“
+
+S> Und ich sagte: Weil es unseren Herzschlag gleichsetzt. Und das ist tatsächlich bewiesen. Wenn du zusammen musizierst und zusammen singst, dein Herzrhythmus gleicht sich an.
+
+S> Kommst du mal ein paar Mal mit, schaust sie dir an, lernst die Leute kennen, die lernen dich kennen. Und wenn du denen nur halb so gut gefällst, wie du mir gefällst, dann bist du quasi schon initiiert.
+S> Ich hoffe, das klingt jetzt nicht irgendwie nach „Simon ist ein verknallter Idiot“ oder so.
+
+L> Ich habe mich in die Fianna einfach verliebt. … Ich möchte einfach wieder das Gefühl haben, ich gehöre irgendwo dazu.
+
+Am Abend bauten sie ihr gemeinsam einen Charakter. Er erzählte, wie Esmundix zu den Fianna gekommen war: Seine Familie hatte ein Wirtshaus, er war der Koch, und römische Soldaten brannten es nieder, während er mit seiner Schwester auf dem Geflügelmarkt war.
+
+L> Okay, ganz platte Story: Ich war die Schankmaid bei euch 😂😂😂 und wir haben uns durch den Brand aus den Augen verloren!
+
+Sie überlegte kurz, ob sie gleich als Lotte kommen solle, mit Pfanne und Kochlöffel. Am Ende wurde es etwas anderes:
+
+L> Okay, erster Instinkt ist eine schottische, gälische Heilerin. Eher so Kräuterfrau, Tinkturen, Salben, klassische Wundversorgung und natürlich Massagen (für die tapferen Krieger).
+L> Wie gesagt, die Salben-und-Öl-Lady 😂
+
+Am Mittwoch hatte er frei. Er nahm die Gitarre und sang ihr ein Lied, das ihm seit Tagen nicht aus dem Kopf ging.
+
+S> Der Song heißt Iris, keine Ahnung, ob du den kennst, aber ich verbinde ihn nun sehr stark mit dir. Beschreibt so ein bisschen meine Gefühle von Sonntagmorgen mit dir.
+
+Zu Hause zog an diesem Vormittag ein Gewitter auf, das nichts mit ihr zu tun hatte. Sie schrieb ihm:
+
+L> Atme tief durch, spüre die Gitarre in deiner Hand und versuche, dich wieder zu erden.
+
+Mittags fragte sie vorsichtig, ob es nicht doch eine dumme Idee sei, mit zu den Fianna zu kommen.
+
+S> Ich kann mir nicht vorstellen, warum es keine gute Idee sein sollte, dich mit auf Con zu nehmen. … Alles andere kriegen wir schon geklärt.
+
+Dann fuhr sie zum Kindertanz. An diesem Tag ging es dort darum, den eigenen Körper und sich selbst zu lieben. Er schmiedete derweil Pläne:
+
+S> Ich würde dich gerne sehen. Kann ich mich nicht einfach beim Tanzkurs anmelden mit Helena? … Ich sitze auch ruhig in der Ecke und tue nichts. Außer zufrieden grinsen und die Seele baumeln lassen vielleicht.
+S> Und falls du doch lieber mal mit mir auf ne Insel auswandern willst, sag Bescheid. Ich trage dich hin, wo immer du hinwillst. Und wenn es nur ein paar Stunden sind.
+
+Am Abend gestand sie ihre Schwäche für Weihnachtsschnulzen, die sie immer allein schauen müsse. Und dass sie eigentlich den neuen Moana-Film hatte sehen wollen und ihn seinetwegen auf morgen verschob. „Fühl dich geehrt.“
+
+Kurz vor Mitternacht schrieb er:
+
+S> Liebe Lea, ich werde mich jetzt mal den Träumen hingeben. Ich wünsche dir ne gute Nacht. Bin sehr durcheinander heute, es tut gut, mit dir trotzdem so viel Leichtigkeit zu spüren.
+
+L> Ich tu, was ich kann 🫶 Versuch zu schlafen, das Chaos einfach Chaos sein zu lassen. Wenn nötig, kuschel dich zu deinen Mäusen oder versuch dich an den Sonntagmorgen zu versetzen, vielleicht bringt das ein bisschen Wärme ❤️ Ich bin da für dich.`},
+
+9:{art:"fahne",title:"Kapitulation",date:"Donnerstag, 22. Oktober",text:
+`Am Donnerstag vergaß er ihren Telefontermin.
+
+S> Ich könnte mir grad sowas von dreifach Pinguin-klatschen. Oh Mann, ich bin so ein Idiot, es tut mir leid.
+
+Am Nachmittag holten sie das Telefonat nach. Abends bot er ihr einen Kochkurs an, „ich liebe gemeinsam Kochen“, und dann wurde es spät und ehrlich.
+
+L> Grundsätzlich mag ich dich auch sehr, und manchmal ganz schön doll sehr, und manchmal noch doller, und jaaa, ist manchmal echt chaotisch in mir drin.
+
+S> Ich finde dich wirklich richtig toll. So toll, das überrascht mich selbst. In Flaggen gesehen bist du nicht mal mehr grün, sondern ich würde einfach die weiße auspacken und dich machen lassen mit mir, was du willst.
+S> Kapitulation!
+
+L> 🥹 Das sind so süße Worte.
+
+Sie fand, alles Weitere wäre gerade sehr unvernünftig. Er fand:
+
+S> Glaubst du nicht, dass man auch einfach glücklicher ist, wenn man ab und an etwas Unvernünftiges tut, weil man einfach mal dem Herzen folgt? … 20 % Unvernunft macht zu 80 % Glück.
+S> Wer nie mit dem Feuer spielt, der wird nie für etwas brennen. Ich will brennen!
+
+S> Weißt du eigentlich, wie schön ich deine Augen finde? … Vor allem die Augen strahlen, wenn du lachst. Es ist gar nicht der Mund. Wäre ich noch geübt, würde ich dich mal zeichnen wollen.
+
+Kurz nach Mitternacht wurde es noch einmal zweideutig:
+
+S> Schade, dass wir nicht miteinander schlafen können … Also so gemeinsam, meine ich.
+
+L> Ich wollte schon fragen, ob's absichtlich zweideutig ist.
+L> Irgendwann können wir das, und dann werd ich es genießen. Bis dahin muss das hier erstmal genügen. Daher schlaf gut und bis morgen ❤️
+
+S> Boah, du solltest gerade meinen Herzschlag spüren. Crazy, was du in mir auslösen kannst.`},
+
+10:{art:"stempel",title:"Das Zentralregister",date:"Ein Zwischenspiel",text:
+`Wie in § 3 des Eilantrags vom 19. Oktober vorgesehen, wurde jede schuldhaft verursachte Verzögerung akribisch dokumentiert. Und nicht nur die. Es folgt ein Auszug aus dem Zentralregister für Unverschämtheiten, Frechheiten und sonstige Provokationen. Die Einträge betreffen beide Seiten.
+
+A> Eintrag Nr. 1 · 5. Oktober
+A> Tatbestand: Unbefugte Fortsetzung eines Gute-Nacht-Kreislaufs
+A> Beweismittel: „Einer muss diesen Kreislauf beenden.“
+A> Status: bis heute ungeklärt
+
+A> Eintrag Nr. 2 · 8. Oktober
+A> Tatbestand: Mais auf Pizza
+A> Beweismittel: „Ahahhhhh, da haben wir es!!!! Ich liebe Mais auf Pizza 😂“
+A> Status: unversöhnlich
+
+A> Eintrag Nr. 3 · 11. Oktober
+A> Tatbestand: Anlegen einer Rache-an-Simon-Liste
+A> Beweismittel: „Das kommt alles auf eine Liste, und wenn wir uns wiedersehen, und das werden wir auch, dann wird die Rache groß!“
+A> Gegenmaßnahme: Lea-war-mal-wieder-frech-Liste (19. Oktober)
+
+A> Eintrag Nr. 4 · 11. Oktober
+A> Tatbestand: Astrologische Einordnung ohne Rückfrage
+A> Beweismittel: „Eine Widderfrau also? Das erklärt so einiges 😉“
+A> Status: Bezeichnung seither in Gebrauch
+
+A> Eintrag Nr. 5 · 13. Oktober
+A> Tatbestand: Mutwillige Erwähnung von Desserts
+A> Beweismittel: „Kannst du bitte nicht davon reden, dass du Dessert machst 🥲“
+A> Status: Wiederholungstäter (siehe Nr. 13)
+
+A> Eintrag Nr. 6 · 13. Oktober
+A> Tatbestand: Einführung des Sauerlevels Pinguin
+A> Beweismittel: „Das ist mein Sauerlevel. Level Pinguin.“
+A> Folgen: zahlreiche Pinguinklatschen, eine davon selbst verabreicht („Ich geb sie mir selbst“, 16. Oktober)
+
+A> Eintrag Nr. 7 · 15. Oktober
+A> Tatbestand: Missbrauch eines Disney-Zitats
+A> Beweismittel: „Hörst du mich, Gefahr? Ich lach dir ins Gesicht!“
+A> Urteil: „Simba ist nicht gerade das beste Vorbild 😂“
+
+Fortsetzung folgt.`},
+
+11:{art:"paeckchen",title:"Gold und dunkles Leder",date:"Freitag, 23., und Samstag, 24. Oktober",text:
+`Am nächsten Morgen, im Wartezimmer beim Kinderarzt, antwortete sie auf seinen Herzschlag:
+
+L> Und mir geht's genauso (hab ich das schon erwähnt? 😅). Hat auch direkt wieder ein warmes Gefühl ausgelöst.
+
+Er hatte an diesem Freitag Gesangsstunde und war bester Laune. So guter Laune, dass er ihr, die in der Schwangerschaft auf so vieles verzichten musste, ein Foto von einem Roastbeef schickte und sie per Sprachnachricht begrüßte: „Hallihallo, geliebtes Fleischmonster.“
+
+Am Abend saß sie in einer großen Runde und fühlte sich trotzdem allein.
+
+L> Ich fühle mich gerade echt ein bisschen einsam, ist verrückt in so einer Runde.
+L> Mit welcher positiven Energie du gerade über deine Musikstunde da gesprochen hast, ist echt schön.
+
+S> Gute Nacht, selige Träume, und ich wünsche dir, dass du trotz allem mit deinem Lächeln (das ich so sehr an dir liebe) aufwachst, oder es zumindest findest.
+
+L> Guten Morgen ❤️
+
+Der Samstag war voll. Sie schrieb nur zwischendurch:
+
+L> Ich denk an dich, auch wenn ich echt keine freie Minute zum Schreiben habe 🫠
+
+S> Ich hab auch Bock auf Fleisch. Kommste vorbei? Ich mache uns schöne Kalbshüfte mit Pfifferlingen und Kartoffelgratin.
+
+Am Nachmittag stellte er ihr ganz beiläufig ein paar Fragen. Ob sie eher ein Typ für Silber oder für Gold sei. Welcher Holzton, welcher Lederton ihr am liebsten sei.
+
+L> Gold, wobei ich generell wenig Schmuck trage. … Generell trage ich auch gerne Lederarmbänder mit Steinchen dran oder bei Halsketten ähnlich, also darf auch ein simples Band sein mit einem schönen Anhänger.
+L> Puhh, Lederfarbton definitiv eher dunkles Braun.
+L> Farben definitiv Naturtöne.
+L> Hab die Nachricht nicht angehört, daher keine Ahnung, ob die Fragen auf was Bestimmtes abzielen 😆
+
+S> Ne, kein Bezug. Einfach so.
+
+Kein Bezug. Einfach so. Das war ein bisschen geschwindelt, denn er hatte längst einen Plan. Wer in diesen Tagen ein Päckchen bekommen hat, ahnt, welchen.
+
+Am Abend stellten die beiden fest, dass sie ihre Online-Warenkörbe auf genau dieselbe Weise benutzen: alles hineinwerfen, was gefällt, und dann wieder aussortieren, bis fast nichts übrig bleibt. Kurz vor Mitternacht fragte er:
+
+S> Wann telefonieren wir eigentlich das nächste Mal?
+
+L> Ich fand es gerade schön, dass du gefragt hast. Bisher habe ich, glaube ich, gefragt, ob wir telefonieren, und meine Unsicherheiten führen dann manchmal doch dazu zu überlegen, ob die Frage nun zu aufdringlich war 🫣`},
+
+12:{art:"narr",title:"Ein Narr, der verliebt ist",date:"Sonntag, 25. Oktober",text:
+`In der Nacht kamen wieder Sprachnachrichten. Sie hörte sie im Dunkeln.
+
+L> Hab's Telefon am Ohr liegen bei den Sprachnachrichten und die Augen zu und bin einfach nur beseelt.
+
+S> Wenn wir telefonieren, könnte ich dir etwas vorlesen. Das mache ich richtig gerne! Ich wollte immer Synchronsprecher oder Hörbuchsprecher werden.
+S> Ich bin müde, kuschelbedürftig, horny und habe das starke Verlangen, dir zu zeigen, wie sehr ich dich mag! Stattdessen muss ich mal schlafen.
+
+L> Solche Sätze machen kribbelnde, warme Gefühle im ganzen Körper, das ist schön.
+L> Was machst du mit mir, kann ich genauso fragen.
+
+Am Morgen las er die Nachrichten der Nacht noch einmal und kam zu einem Urteil:
+
+S> Ich bin ein Narr und du hast mich in der Hand. Und ich mag das auch noch.
+
+L> Du bist kein Narr, und wenn, dann sind wir beide einer.
+
+S> Entweder bin ich ein Narr oder verliebt in dich. Oder ein Narr, der verliebt in dich ist.
+
+Dann hörte er Schritte auf dem Flur.
+
+S> Gott sei Dank, ich verstricke mich sonst noch mehr in irgendwelche komplizierten Eingeständnisse.
+
+L> Du überforderst mich am frühen Morgen damit. Es ist echt schön zu hören und gleichzeitig auch beängstigend.
+
+S> Tut mir leid. Tun wir so, als wäre nichts passiert.
+
+Zwei Minuten später schickte er eine Sprachnachricht hinterher: „Ich weiß gar nicht, wovon du redest. Mir tut überhaupt nichts leid.“
+
+L> An irgendeinem Punkt müssen wir mal drüber reden, aber das kann warten. Bis dahin ist nichts passiert 🙃
+
+S> Wir können uns einfach darauf einigen, dass ich eben doch ein Narr bin!
+
+L> Ich sitze gerade schon auf der Treppe und lausche dem Rest, aber hänge mit Gedanken an dich noch fest.
+
+Am Mittag bekam er Angst, er habe zu viel gesagt. Sie antwortete ausführlich und, wie immer, ganz ehrlich:
+
+L> Hey Simon, es ist alles in Ordnung. Ich bin, seit wir uns kennengelernt haben, teilweise überfordert mit meiner Seite der Gefühle, weil's mir ähnlich geht. … Und ich wäre vorhin fast explodiert, also im positiven Sinne 😅
+L> Am Ende rufen Gefühle bei mir auch immer Ängste hervor. Verletzt zu werden oder zu verletzen. Aber auch die Angst, Liebe und Zuneigung nicht zu verdienen, oder dass man das auch wieder verlieren könnte.
+L> Ich finde es wichtig, dass wir offen miteinander reden können. Und das soll bleiben.
+
+S> Ich hatte echt kurz Angst heute Morgen, dass ich dich überfordert habe und du weg bist 🥺. Tu das bitte nicht. Du kannst mir alles sagen, ich rede über alles mit dir, aber nicht einfach abwenden. Bitte!
+
+L> Würde ich nie tun!
+
+Am Abend ging er spazieren, und sie riefen sich zum ersten Mal per Video an.
+
+S> Du weißt nicht, wie sehr ich mich gerade gefreut habe, dein Gesicht zu sehen 🥰
+
+Später redeten sie über Komplimente, und wie selten man sie im Alltag bekommt. Er erklärte, er habe vor, sie langsam daran zu gewöhnen, und schickte ihr gleich ein paar per Sprachnachricht.
+
+L> Die werde ich mir abspeichern und sollte ich täglich als Affirmationsnachricht anhören 🤭
+
+An diesem Abend erzählte sie ihm auch, wie gern sie früher Geschenke gebastelt hatte. Ein Rollenspielbuch, in dem jeder Freund ein Kapitel schrieb. Und einmal einen Adventskalender aus Briefen, für den sie alle gebeten hatte, eine schöne Erinnerung aufzuschreiben. Er hörte sehr genau zu.
+
+L> Vielen Dank für die warme Dusche, die tat gut. Fand es auch schön, dich heute mal live zu sehen.`},
+
+13:{art:"uhr",title:"Zwei Stunden zwanzig",date:"Montag, 26., und Dienstag, 27. Oktober",text:
+`Am Montagmorgen riefen sie sich wieder per Video an, und als sie auflegten, waren zwei Stunden und zwanzig Minuten vergangen.
+
+S> Zwei Stunden zwanzig, die sich anfühlen und vorbeigehen wie zehn Minuten. … Ich war vorher komplett aufgeregt und dachte so: Gott, was sag ich denn? Worüber reden wir? Da dachte ich: Entspann dich mal, Simon. Und im Zweifel freu dich einfach.
+
+L> Ich bin noch echt beseelt von heute Morgen 🤭 Und ja, ich mag das Wort beseelt.
+
+S> Es war so ein tolles Gespräch. Es war so wundervoll, dich mal in deinem Alltag zu sehen.
+
+L> Ich hab mich zwischendrin gefragt, ob das so toll für dich ist. Ich war so oft abgelenkt, hab den Faden verloren und alles, aber dir schien das nichts auszumachen. Das war schön.
+
+Man erinnert sich: Wenn man den Faden wiederfindet, hat man ihn nie verloren.
+
+S> Ich habe zum Teil einfach nur genossen, dir zuzuhören und zuzusehen. Ich habe manchmal das Gefühl gehabt, so richtig in Trance zu sein. Finde dich wirklich bezaubernd.
+
+L> Ich find's total leicht, mit dir zu reden. Das ist echt schön.
+L> Wir sollten aufhören, beide nervös vor Telefonaten zu sein. Gibt absolut keinen Grund 😂
+L> Und es hätte noch länger gehen können ohne weltliche Verpflichtungen.
+
+Sie sprachen über ihre Kinder. Er erzählte, was seine Cousine Anna über seine beiden Mädchen sagt: „Eine sieht aus wie ich, und die andere ist wie ich.“ Und er gestand, dass er ihren kleinen Ben jetzt schon ziemlich feierte.
+
+Dann schrieb er, dass er sie lustig finde und ihren Humor sehr möge. Ihre Antwort bestand ausschließlich aus Herzen.
+
+L> ❤️💙💛💜❤️💚💙💛🧡💙💜💛❤️🖤💚💜💛💙
+
+S> Deine Tastatur ist glaub kaputt, es kommen wirklich nur noch Herzen.
+S> Jetzt sitze ich lachend in der Küche. Mein Grinsen würde nicht mehr in unseren Kühlschrank passen. Und der ist echt groß.
+
+Er gestand auch, dass er früher einmal ein cooler Rapper hatte werden wollen und sich inzwischen eingestehen müsse, dass er eine große Liebe für romantische Popkultur habe. Und für tragische.
+
+L> I🧡h lie💙💜 Schn🖤lz💚n
+
+S> Halt doch ein Softie. Aber wehe, man sagt mir, ich wäre süß … Ich bin nicht süß, ich bin ein großer starker Bär …
+
+L> Süßer großer starker Bär.
+
+Er fragte, ob er sich richtig erinnere, dass sie sich in jener Nacht auf dem Fest beim Musizieren an ihn gekuschelt habe, oder ob das nur ein Wunschtraum sei. Sie erinnerte sich genau.
+
+L> Ohh, jetzt werd ich ganz sentimental, ich will wieder zurück.
+
+S> Ich mag freche Mädchen, hab ich das schon mal gesagt?
+S> Ich wünsche dir eine außerordentlich gute Nacht. Träum von Seifenblasen und Teddybären.
+S> „Prettiest girl with lovely brown eyes …“ Schade, dass es schon zu spät zum Musikmachen ist.
+
+Am Dienstag fuhr er zu einem Konzert von Danger Dan. Sie schrieb ihm:
+
+L> Ich find's immer geil, wie viele Glückshormone man nach einem geilen Konzert ausschüttet. Genieß es!
+
+S> Ich muss alle Leute missionieren. Das Konzert war soooo gut. Bin ganz beseelt.
+S> Schlaf gut! Ich wünsche dir schöne Träume von Katzenbabys und Seiden-Pyjamas!`},
+
+14:{art:"leier",title:"Das Liederbuch der Fianna",date:"Ein Zwischenspiel",playlist:1,text:
+`Am 18. Oktober hatte sie ihm versprochen: „Ich sortiere dein Liederbuch spätestens, wenn wir uns das nächste Mal sehen.“ Der Erzähler hat schon einmal damit angefangen.
+
+Den Anfang machen die Lieder der Fianna.`},
+
+15:{art:"nebel",title:"Nebel und Sonne",date:"Mittwoch, 28. Oktober",text:
+`Am Mittwochmorgen fuhr sie über kurvige Landstraßen zu ihren Kursen und sprach ihm unterwegs ins Handy.
+
+L> Ich liebe es übrigens, diese Strecke gerade zu fahren. … riesige Hänge mit Bäumen … Gelb, Gold, Grün, Rot. Und dann ist es so neblig gerade. Das sieht gerade alles so magisch aus.
+
+Auf dem Rückweg kam die nächste Nachricht:
+
+L> Nebel hat sich verzogen und die Sonne kommt gerade raus. Ich kann mich gerade gar nicht entscheiden, was schöner ist oder war. … Das eine ist mystischer, das andere ist so ein bisschen schöner.
+
+S> Die Kombination aus Nebel und Sonne. Ich liebe es gerade sehr.
+
+Den ganzen Tag über schickte sie ihm eine Flut von Sprachnachrichten, und zwar mit Absicht:
+
+L> Ich mache das übrigens mit Absicht, so eine Never-ending-Sprachnachrichten-Flut, dass du nie nachkommst. … Ich habe heute so einen richtigen Laberflash … und dann finde ich es gut, wenn ich ein Opfer habe, das das erträgt.
+
+S> Ich bin gerne dein Opfer. Auch ne Art, deine ungeteilte Aufmerksamkeit zu bekommen …
+
+Er legte sich einen Zettel an und schrieb jedes ihrer Themen auf, um nichts unbeantwortet zu lassen. Als sie davon hörte, schrieb sie:
+
+L> Du musst danach das Blatt verbrennen 🤣 Spuren beseitigen.
+
+Spät am Abend kamen sie zum ersten Mal ganz offen auf den Sonntagmorgen nach dem Fest zurück. Auf das, was geschehen war, und auf das, was nicht geschehen war.
+
+S> Ich bin sehr glücklich damit, wie wir uns kennengelernt haben.
+
+L> Ich wollte einfach mehr Berührung. Gar nicht mal unbedingt im sexuellen Sinne, also klar, war's irgendwo sexuell, aber ich mochte dieses vorsichtige Körpererforschen, und ja, das hätte noch Stunden gehen können.
+
+S> Ehrlich gesagt, ich habe nicht vor, mit dir zu schlafen, wenn wir uns wiedersehen. … Ich bin mir sicher, es wäre schön, aber ich glaube nicht, dass es schöner ist, als dich im Arm zu halten und zu wissen, wie es ist, dich zu küssen.
+S> Ich kann mir vorstellen, dass ein Treffen alles Mögliche bewirken kann. Von schüchterner Zärtlichkeit bis hemmungslosem Herfallen. … Aber ich will es wissen! Und nicht erst in einer Ewigkeit.
+
+L> Mein Herz war gerade Strobo.
+L> Und hab harte Vermissung.
+
+S> Ich vermisse dich sooo sehr! Das kannst du nicht toppen.
+S> Habe manchmal das Gefühl, mein Herz schlägt so heftig, dass mein ganzer Körper darauf reagiert, selbst die Arme zittern beim Tippen.
+S> Du bist wundervoll. Schlaf gut.`},
+
+16:{art:"katze",title:"Lieber einen Moment mit dir",date:"Donnerstag, 29., und Freitag, 30. Oktober",text:
+`Am Donnerstag war er für eine Tagung in Darmstadt. Abends saß er draußen vor seinem Hotel, und sie lag im Bett mit Kaki, Trauben und Erdnüssen. Kaki mit Zitronensaft, schrieb sie, helfe gegen die Übelkeit.
+
+L> Trotzdem lieb ich es, schwanger zu sein.
+
+Am nächsten Morgen sollte sie drei Stunden lang im kalten Wald stehen, beim Schnuppertag im Waldkindergarten. Er fragte, ob sie eine gute Thermoskanne habe. Ihre stand noch im Auto, mit irgendetwas gefüllt, und müsste vermutlich erst einmal gewaschen werden.
+
+S> Ich würde dir einen Tee kochen und deine Thermos gerne sauber machen. Aber na ja, ich kann dir eine schicken. Sag mir, wohin. … Heißgetränke sind so eine schöne Geste.
+
+L> Das sind so kleine Kommentare, die mich zum Schmelzen bringen.
+
+S> Also wenn man dich mit so Kleinigkeiten schon zum Schmelzen kriegt, dann ist es vielleicht gut, dass wir uns nicht öfter sehen. Am Ende bist du nur noch so ein schwimmender Fleck am Boden.
+
+L> 🥹 Ich finde diese kleinen Gesten so wichtig.
+
+Spät in der Nacht sprach er ihr noch einmal leise auf:
+
+S> Es ist schon wieder so spät und ich liege schon wieder irgendwie alleine in einem Bett und denke: Ach, es wäre doch so gemütlich, wenn einfach jemand kommt und sich einfach auf mich drauflegt wie so ein Kätzchen. Ich vermisse das total, und ja, auch dich total.
+
+L> Ich höre mir auch einfach gerne deine Sprachnachrichten an. Ich höre auch gerne deine Stimme.
+
+Um halb fünf wachte er kurz auf und sprach ihr noch eine letzte Nachricht für diese Nacht:
+
+S> Ich bin mit dem Gedanken an dich eingeschlafen und gerade wieder aufgewacht. Ist schön.
+
+Sie antwortete um halb acht:
+
+L> Das ist entweder sehr spät oder sehr früh 😅
+L> Erstmal guten Morgen ❤️
+
+Er lag noch im Hotelbett, der Wecker klingelte zum dritten Mal, und er schickte ihr eine verschlafene Sprachnachricht: Wenn er schnurren könnte wie eine Katze, würde er es jetzt tun. „Ich will gekrault werden.“
+
+Sie stand an diesem Morgen schon zwischen Wollsachen und Gummistiefeln, ihr war übel, und drei Stunden kalter Wald lagen vor ihr.
+
+L> Sorry, ich bin gerade eher so diese fauchende, grumpy Katze, die aber mit viel Streicheleinheiten trotzdem schnurrt.
+
+S> Ich finde dich gerade so süß!
+S> Ich wünschte, ich könnte dir was von deinem Unwohlsein abnehmen, dass du ein paar Stunden deine Ruhe hast. … Aber meine Fernheilkräfte sind noch nicht so ausgeprägt.
+
+Am späten Nachmittag, auf dem Weg zum Tanzen, kam ihr ein Gedanke, den sie lieber gleich aussprach. Er stand zu der Zeit am Bahnhof in Darmstadt und wartete auf seinen Zug.
+
+L> Ich habe so einen kleinen Gedanken, der ist jetzt vielleicht ein bisschen doof, aber … wenn wir uns ja im März sehen, werde ich ja schon wahrscheinlich ziemlich dick sein. … Fändest du es dann komisch, sag ich mal, wenn wir kuscheln würden? Weißt du, was ich meine?
+
+S> Die Frage ist auf jeden Fall nicht belanglos. Und süß. Bist du unsicher, findest du es selbst komisch oder hast du Bedenken?
+S> Also ganz kurz: NEIN!
+S> Genauso die Frage, ob ich zulassen würde, dass du mit meinen Mädchen kuscheln würdest. Ich würde dabei schmelzen.
+S> Grundsätzlich sind schwangere Frauen mal etwas ganz Wunderbares. Ich werde dich wohl eher nicht rumtragen, aber sonst stört mich daran mal gar nichts. Wenn dieses Kind nicht spätestens dann eine Art Verbundenheit zu mir hat, wegen unserer engen Bindung und der Gefühle zueinander, dann fände ich das bedenklich.
+
+L> Ja, ich weiß es ehrlich gesagt nicht. Ich wollte wissen, ob du das vielleicht komisch findest. Vielleicht kannst du dann schon Tritte spüren oder so, und jaaa … Ich hab ja noch nie mit jemand anderem gekuschelt, als ich schwanger war. Ich stell es mir sehr intim vor. … Ich fand unser Kuscheln ja auch schon sehr intim.
+
+S> Wundervoll. Tritte!
+S> Ich habe auch noch nie mit einer Frau gekuschelt, die ein Kind im Leib trug, das nicht meins ist. Aber es ist ja ein Teil von dir. Und ich mag so viel an dir, das werde ich auch mögen und extrem schätzen.
+S> Ich freue mich sehr darauf, mit dir sehr intime Momente zu haben. Seelisch gibt es das schon, deswegen wird es körperlich sicher auch sehr schön.
+
+L> Deine Antworten waren herzerwärmend.
+
+S> Du hast gefragt ☺️
+
+Am Abend, endlich wieder zu Hause, saß er stundenlang über dem Lied, das er ihr vor ein paar Tagen gesungen hatte. Er wollte es richtig lernen, schaute sich Cover und Live-Aufnahmen an und stolperte dabei über seine Geschichte.
+
+S> Ich bin seit Stunden dabei, mich mit Iris zu beschäftigen. Da hat sich ne Welt geöffnet, krass. Jetzt mag ich den Song noch mehr.
+
+Das Lied war für einen Film geschrieben worden. Ein Engel verliebt sich darin in eine Frau. Um von ihr gesehen zu werden, gibt er seine Unsterblichkeit auf. Er begegnet ihr, und dann verliert er sie.
+
+S> Jetzt hab ich Angst, den Song zu singen. Und was auch immer zwischen uns ist, zu verlieren.
+S> Die Message ist einfach stark: Lieber einen Moment mit dir als eine Ewigkeit ohne dich!
+
+L> Wegen dem Song? Ich steh aufm Schlauch 😅
+
+S> Du bist mir einfach wichtig geworden, und ich will nicht irgendwann ohne dich sein. Der Gedanke, dass das passieren kann, hat mich gerade einfach gekriegt.
+
+Sie antwortete mit einem Satz, den man sich aufschreiben möchte:
+
+L> Ich kann nicht in die Zukunft blicken, was irgendwann passiert. Aber du bist mir auch soo ans Herz gewachsen, und ich kann mir mein Leben auch nicht mehr ohne dich vorstellen. Ja, vielleicht verändert sich mal irgendwas. Wir wissen nicht, wie unsere Leben verlaufen werden. Aber so eine Verbindung verschwindet nicht einfach. Die bleibt.
+
+Dann schickte sie ihm ein Video von singenden Vätern, die dabei ihre Kinder im Arm halten. Er hörte es beim Zähneputzen.
+
+S> The Rose hat meine Mutter immer gesungen.
+S> Ich bin selbst etwas überrascht, dass ich so emotional reagieren kann, aber wahrscheinlich, weil ich es sonst auch einfach für mich behalte.
+
+L> Und das musst du hier nicht 😊
+
+Kurz vor dem Einschlafen schrieb er ihr noch eine lange Liste. Er nannte sie selbst „super cheesy“:
+
+S> … wie sehr es mir fehlt, dass du dich beim Gitarrespielen an mich lehnst oder beim Singen deinen Kopf an meiner Brust hast … dass ich bald wieder ein Videotelefonat mit dir brauche oder zumindest ein Bild, um mich in deinem wunderschönen Lächeln zu verlieren …
+S> … deine Stimme zu hören, dass du voller Begeisterung von deinen Kindern erzählst oder von den kreativen Geschenkideen, die du hast, wie gerne ich mal ein Spiel mit dir spielen möchte, dass ich dich beim nächsten Mal sicher anders und wesentlich emotionaler aus den Klauen von Entführern befreien würde, dass ich dich für emotional viel klüger halte, als du dir selbst zutraust, dass ich deinen Stil, deine natürliche Art und deinen Humor toll finde …
+
+L> Ach Simon, ich würde echt gerne Zeit mit dir haben. Abseits von Larp. Von dir bekocht werden, gemeinsam backen, spielen, Blödsinn mit den Kindern machen, Massagen geben, dir täglich beim Musikmachen lauschen und einfach bei dir sein, mit dir reden über alles und nichts.
+
+S> Es wäre toll! Ich freue mich sehr, dass du das sagst!`},
+
+17:{art:"noten",title:"Das Liederbuch, zweiter Teil",date:"Ein Zwischenspiel",playlist:2,text:
+`Hier stehen die übrigen Lieder, die er ihr in diesen Wochen eingesungen hat. Mit seiner Fünfzehn-Euro-Lagerfeuergitarre, in der Küche, auf dem Balkon, am freien Vormittag oder spät am Abend, wenn alle schliefen. „Sicher keine Meisterstücke“, schrieb er damals. Ihre Antwort darauf gilt bis heute:
+
+L> Ich mag deine schiefe Stimme und deine Lagerfeuergitarre, und jetzt nimm das hin.`},
+
+18:{art:"kuerbis",title:"Ein toller neuer Mensch",date:"Samstag, 31. Oktober, und Sonntag, 1. November",text:
+`Am Samstag war im Laden die Hölle los: Monatsende, Halloween, Ferienende. Und trotzdem bekam er den ganzen Tag Komplimente.
+
+S> Ich bekomme heute den ganzen Tag Komplimente von meinen Mitarbeitern. Ich kann damit doch nicht umgehen 🫣
+
+Seine Kollegin Gabi hatte ihn schon morgens bei der Besprechung gefragt, was mit ihm los sei. Er laufe mit so stolzer Brust und sehe zwanzig Jahre jünger aus. Und sie hörte gar nicht mehr auf.
+
+S> Sie meinen, ich wäre in letzter Zeit auch irgendwie anders. Schiebe es auf Sport und Ernährung, stimmt auch ein bisschen, aber ich glaube, der Großteil, den sie eigentlich merken, ist dieser tolle neue Mensch in meinem Leben, der mir extrem viel Selbstvertrauen und Glücksgefühle gibt 🫶
+
+L> Es ist doch einfach schön, wenn man jemanden kennenlernt, der einem irgendwie so viel Positives im Leben bringt. … Du bringst da bei mir auch so viel positive Energie rein.
+
+S> Du glaubst gar nicht, wie sehr ich mich über deine letzte Nachricht gestern Abend gefreut habe. Heute auch immer noch. Das wird auch lange so bleiben.
+
+Am Abend zog sie mit den Kindern durchs Dorf, mit einem Feuer und Marshmallows bei einer Freundin. Er schminkte seine Große als Vampirin, und seine Kleine merkte im letzten Moment, dass ihr das Gruseln doch zu viel war.
+
+Zu Hause kam seine Geschichte von den Komplimenten weniger gut an. Sie schrieb ihm daraufhin, wie sie selbst reagiert hätte:
+
+L> Ich hätte an der Stelle gesagt, dass ich mich für dich freue, dass du ein so tolles Team hast, die dich und deine Führung wertschätzen. … Ich hätte gefragt, ob ich mal einen Kuchen backen soll, den du mitnehmen kannst.
+
+S> Krass, wenn ich sowas lese … Es löst ein Funkeln in meinen Augen aus.
+
+Am Sonntag ging er mit seinen Mädchen schwimmen. Sie besuchte einen Hobbykünstlermarkt, kaufte die ersten Weihnachtsgeschenke und stand vor der nächsten großen Aufgabe:
+
+L> Ja, aber dann kommen auch noch die Adventskalender. Da bin ich ja gerade echt überfordert.
+
+Sie ahnte nicht, dass gerade einer für sie entstand.
+
+Am Abend schickte sie ihm einen Persönlichkeitstest. Bei ihm kamen als berühmte Vergleiche Barack Obama, Morpheus aus Matrix und Daenerys Targaryen heraus.
+
+L> Haben wir den gleichen Test gemacht? Ich will auch Daenerys sein 😂
+
+S> Musst halt die richtigen Antworten geben 😅
+S> Was hast du denn herausbekommen? Wenn ich raten müsste, würde ich auf Mediator tippen.
+
+L> Jaaaa, das stimmt.
+
+Später lag sie zwischen ihren beiden schlafenden Kindern.
+
+L> Jetzt liege ich nur wie ein gequetschtes Hotdog-Würstchen zwischen meinen beiden Brötchenhälften 😅
+
+S> Finde die Hotdog-Vorstellung extrem witzig.
+S> Und ich mag es, wenn du dich innerlich nackig machst … Ich glaube, du gefällst mir nackt am besten!
+
+Zwei Tage später hatte sie ein Vorstellungsgespräch, und langsam kam die Panik. Er bot sich als Übungspartner an, er habe die andere Seite schon einige hundert Mal erlebt.
+
+S> Und Panik ist nicht schlimm. … Keine Angst davor, dass man dir Aufgeregtheit anmerkt, das ist etwas Gutes.`},
+
+19:{art:"buch",title:"Das Buch, das sie schreiben wollte",date:"Montag, 2. November",text:
+`Am Montagmorgen hatte es in Freiburg ein Grad, und er ließ ausnahmsweise das Rad stehen. Bei ihr keuchte, hustete und schniefte es aus allen Ecken. Vormittags telefonierten sie, viel zu kurz.
+
+Auf dem Weg zum Einkaufen sprach sie ihm eine lange Nachricht ins Handy. Sie erzählte von einer Fernsehsendung, die sie früher gern geschaut hatte. Darin lernen sich Männer und Frauen in kleinen Kabinen kennen, ohne sich je zu sehen. Sie können nur miteinander reden, und jeder bekommt ein Notizbuch, um festzuhalten, was die anderen erzählen.
+
+L> Wenn halt das ganze Physische wegfällt, … kann man sich ja eigentlich nur emotional nackt machen.
+L> Ich denke manchmal auch … ich weiß es gerade selber nicht mehr, weil wir schon so viel erzählt haben … Und dann dachte ich nur: Eigentlich müsste ich mal ein Buch anfangen und alles über dich aufschreiben. Ich komme mir ein bisschen weird vor, also mache ich jetzt auch nicht, aber eigentlich ist es relativ smart.
+
+Kurz darauf kam noch eine Nachricht:
+
+L> Bin schon in der 7. SSW 😱 Verrückt. Bin so aufgeregt auf Donnerstag!
+
+Er antwortete erst ziemlich nüchtern:
+
+S> Also, ein Buch über mich schreiben wollte jetzt bisher auch noch niemand 😅🫣🤣
+
+Eigentlich brauche er so etwas nicht, sagte er per Sprachnachricht, man bekomme ja ohnehin ein Bild vom anderen. Aber die Idee ließ ihn nicht los. Den ganzen Tag nicht. Am Abend, im Bett, sprach er ihr noch einmal auf:
+
+S> Ich habe mir heute irgendwie den ganzen Tag nochmal Gedanken gemacht zu dieser Show, von der du erzählt hast, und diesen Notizbüchern. … Je länger ich darüber nachdenke, desto weniger verstehe ich eigentlich, warum ich da erst mal dachte: Ne, braucht man nicht.
+S> Ich glaube, weil ich es echt einfach falsch verstanden habe. Es geht ja eigentlich um etwas ganz anderes. Nämlich nicht darum, sich jemanden zu merken, also dich zu merken, sondern darum, die Erinnerungen festzuhalten. Nicht: Was habe ich an dir kennengelernt? Sondern: Wie war die Zeit, als ich dich kennengelernt habe?
+S> Ich fände es total cool, wenn man jeden Tag eine Sache aufschreiben würde. So irgendwas, was ganz besonders war und was besonders schön war und besonders berührt hat. Irgendwie schade, dass man das nicht doch schon von Anfang an gemacht hat.
+S> Und je mehr ich drüber nachdenke, desto mehr bin ich an dem Punkt, wo ich denke: Also wenn, dann jetzt noch. … Es beißt mich. Es nagt richtig an mir. Wenn ich einmal die Idee geil fand, will ich halt auch sagen: Okay, jetzt mache ich es einfach. Fuck it.
+S> Dass du gesagt hast, du würdest so ein Buch über mich anlegen … Wie sehr du mir damit schmeichelst. Das ist unfassbar, wie du mit sowas mein Herz berührst.
+
+L> Du bist süß, weißt du das?
+
+S> Ein Idiot, aber süß? Damit kann ich leben 😅
+S> Und du wolltest sagen: ein Bär.
+
+Bevor er einschlief, scrollte er noch einmal ganz an den Anfang ihres Chats zurück und las die ersten Nachrichten wieder. Er brauchte zwei, drei Minuten, nur um dorthin zu kommen.
+
+Eigentlich war die Idee in diesem Moment schon geboren. Sie hielt ihn nicht auf, im Gegenteil. Damit war es beschlossen.`},
+
+20:{art:"stempel",title:"Das Zentralregister, zweiter Teil",date:"Ein Zwischenspiel",text:
+`Fortsetzung des Zentralregisters für Unverschämtheiten, Frechheiten und sonstige Provokationen, ab Eintrag Nr. 8.
+
+A> Eintrag Nr. 8 · 18. Oktober
+A> Tatbestand: Ansteckendes Gähnen per Sprachnachricht
+A> Beweismittel: „Du hast immer wieder gegähnt und jetzt muss ich auch die ganze Zeit gähnen. Das ist deine Schuld.“
+
+A> Eintrag Nr. 9 · 23. Oktober
+A> Tatbestand: Versand eines Roastbeef-Fotos an eine Schwangere
+A> Beweismittel: „Hallihallo, geliebtes Fleischmonster.“
+
+A> Eintrag Nr. 10 · 24. Oktober
+A> Tatbestand: Vorsätzliche Irreführung
+A> Beweismittel: „Ne, kein Bezug. Einfach so.“
+A> Status: aufgeklärt am Nikolaustag
+
+A> Eintrag Nr. 11 · 26. Oktober
+A> Tatbestand: Verniedlichung eines Kriegers
+A> Beweismittel: „Ich bin nicht süß, ich bin ein großer starker Bär …“ – „Süßer großer starker Bär.“
+
+A> Eintrag Nr. 12 · 28. Oktober
+A> Tatbestand: Vorsätzliche Sprachnachrichten-Flut
+A> Beweismittel: „Ich mache das übrigens mit Absicht, so eine Never-ending-Sprachnachrichten-Flut, dass du nie nachkommst.“
+A> Status: Beschuldigter erklärt sich gerne zum Opfer
+
+A> Eintrag Nr. 13 · 4. November
+A> Tatbestand: Versand eines Schokoladenkuchen-Fotos
+A> Beweismittel: „Hast du mir jetzt doch ein Kuchenbild geschickt? Das ist frech!“
+A> Einlassung des Beschuldigten: „Aber er ist doch so hübsch geworden.“
+
+Die gesammelten Einträge bleiben, wie im Antrag festgelegt, „für zukünftige Gespräche, etwaige Neckereien und mögliche Vergeltungsmaßnahmen dauerhaft abrufbar“.`},
+
+21:{art:"herzschlag",title:"Ein Herzschlag",date:"Dienstag, 3., bis Samstag, 7. November",text:
+`Am Dienstag fuhr sie mit dem Zug zu ihrem Vorstellungsgespräch, überpünktlich wie immer. Vor der Tür war sie unsicher, weil sie drinnen die Bewerberin vor ihr lachen hörte. Er drückte ihr von der Arbeit aus die Daumen.
+
+S> Hoffe, du hast alles rechtzeitig geschafft und es läuft gut. Bin gespannt, was du erzählst.
+
+Auf dem Heimweg sprach sie ihm auf:
+
+L> Ich habe mich gerade wieder ein bisschen beim Zugfahren mit meinen Storys abgelenkt. Sonst würde ich jetzt zu extrem über alles nachdenken, was ich gesagt habe.
+
+Ihre Storys, das waren Textabenteuer auf dem Handy, in denen sie selbst mitspielte. In diesen Wochen waren sie ihr Rückzugsort. Abends, wenn sie zum Reden zu müde war, spielte sie noch ein bisschen, bis ihr nach einer halben Stunde die Augen zufielen.
+
+Am Mittwochmorgen kam die Antwort.
+
+L> Absage 😮‍💨
+
+S> Oh, wie schade! Ärger dich nicht, sollte vielleicht nicht.
+
+Danach telefonierten sie, eine ganze Stunde lang, und nach einer kurzen Pause noch einmal achtunddreißig Minuten.
+
+Am Abend backte er mit Yasmin, einer jungen Freundin, die gerade Musikerin wird, einen Schokoladenkuchen, zum ersten Mal ganz ohne Mehl. Und weil er nicht anders konnte, schickte er ihr ein Foto davon.
+
+L> Hast du mir jetzt doch ein Kuchenbild geschickt? Das ist frech!
+
+S> Aber er ist doch so hübsch geworden.
+S> Ich würde ihn dir ja auch lieber bringen … Ich hätte glaube ich so viel Spaß, dich mit Essen zu versorgen …
+S> Schreib es auf meine Liste, aber ich konnte es mir jetzt nicht verkneifen, das zu erzählen.
+
+Als sie danach still wurde, fragte er, ob der Ärger über das Kuchenbild der Grund dafür sei.
+
+L> Das ist nun wirklich frech zu schreiben.
+
+Sie war nicht verärgert. Sie hatte ihren Mutterpass herausgesucht, den sie in zwei Tagen brauchen würde.
+
+L> Und dann nochmal Bens ganze Schwangerschaft durchgeblättert und mich darin verloren.
+L> Und dann noch mehr Trauben geholt.
+
+Am Donnerstag saß sie im Wartezimmer bei ihrer Frauenärztin. Am Abend kam eine Sprachnachricht.
+
+L> Heute ist ein richtig krasser Tag. Mir ist übel wie noch nie. … Ja, aber es ist soweit alles gut. Der Embryo ist zeitgerecht entwickelt. Herzschlag hat man gesehen. … Mein Mutterpass wurde auch ausgefüllt, und ich habe jetzt in drei Wochen den nächsten Termin. … Jetzt erst mal: Die erste Last ist ab.
+
+S> Erstmal herzlichen Glückwunsch. Das klingt doch alles ziemlich gut.
+
+Zwei Tage später schrieb er ihr noch einmal:
+
+S> Ich bekomme richtig Gänsehaut bei dem Gedanken, wie es war, das erste Mal den Herzschlag zu hören. Ich freue mich sehr für dich, weiß nicht, ob ich das schon gesagt hatte.
+S> Es passt irgendwie zu dir. Und falls ich irgendeine Form der Energie in diesem Universum habe, sei dir sicher, dass ich dir davon sende!
+
+In ihr schlugen jetzt zwei Herzen. Und irgendwo in Freiburg ein drittes, ziemlich heftig, wie man inzwischen weiß.`},
+
+22:{art:"mond",title:"Die stillen Wochen",date:"November",text:
+`Danach wurde es stiller. Bei ihr waren die Kinder krank, die Übelkeit kam jeden Morgen, die Tage waren voll, und abends fiel sie nur noch ins Bett. Am liebsten verkrümelte sie sich in ihre Geschichten und Hörbücher. Bei ihm kamen Spätschichten, Rollenspiel-Vorbereitungen bis nach Mitternacht und eine Woche, in der er seine eigenen Kinder kaum sah.
+
+S> Es tut mir sehr leid, dass wir diese Woche so wenig voneinander gehört haben. Ich vermisse es, mit dir so viel zu schreiben, aber ich merke auch, dass es gerade so sein muss, leider 🥺
+
+Am Samstag hatte sie ihr Krimidinner, auf das sie wochenlang hingearbeitet hatte. Die Gäste gaben ihm die Note 1,14. Auf der Heimfahrt, voller Endorphine, sprach sie ihm auf:
+
+L> Ich finde es so spannend von der Wahrnehmung her. Du entschuldigst dich, weil von dir irgendwie so wenig kam, und ich denke mir eigentlich: Von dir kam doch super viel, und ich war immer so kurz angebunden. … Warum fühlen wir uns dann irgendwie beide schlecht?
+
+Bei den Fianna erinnerten sich inzwischen die Ersten an sie. Einige von ihnen hatten sie schon 2017 auf einem ganz anderen Fest gesehen, damals noch mit Dreadlocks. „Ahhh, jetzt!“, sagte der König der Fianna. „Ich dachte doch, ich kenne sie irgendwoher.“
+
+Er überlegte, ob er sie in diesen Tagen lieber in Ruhe lassen sollte. Sie schrieb:
+
+L> Also du musst mich nicht in Ruhe lassen. … Es ist an sich schön zu wissen, wenn jemand an einen denkt. Wenn man einfach mal ein bisschen was lesen oder hören kann, ohne vielleicht selbst antworten zu müssen.
+L> Ich find's immer angenehm, zum Beispiel vom Rollenspiel zu hören, was du mir da alles erzählst. Füllt ein bisschen die Leere im Kopf.
+
+S> Ich denke viel an dich und habe ja auch immer wieder mal ein kurzes Lebenszeichen gesendet und auch von dir bekommen.
+S> Keine Sorge. Ich erwarte nichts und bekomme dennoch so viel von dir!
+
+Sie kaufte ein Buch mit Disney-Gutenachtgeschichten als Weihnachtsgeschenk und plante für die ganze Woche gesunde Gerichte: Bratwurst mit Sauerkraut und Kartoffelpüree, Fischstäbchen, Burger.
+
+S> Klingt lecker bei euch. Ich komme zum Abendessen vorbei, sag einfach, wann es passt. Ich koche auch mit, mache Abwasch und Massage nach dem Dessert 😉😅
+
+Zwischendurch erzählte sie ihm von früheren Live-Rollenspielen. Vom Krimidinner, auf dem sie nach Jahren viele alte Bekannte wiedergetroffen hatte:
+
+L> Und dass ich ja auch über 7 Jahre raus war, das merkt man auch. War auch echt schön beim Krimidinner, so viele bekannte Gesichter zu sehen. Schon verrückt, was in der Zwischenzeit alles passiert ist.
+
+Und von einer Cthulhu-Con in Frankreich:
+
+L> Also diese Cthulhu-Con war in dem Sinne richtig, richtig geil, weil wir waren ja in Frankreich auf einem Jagdschloss gewesen und es war alles IT. … Wir hatten IT ein Nachthemd und, was weiß ich, in meinem Nachtschrank eine Kerze und so. Das war richtig geil.
+L> Ich war die Küchenhilfe. … ich hatte eine Zwillingsschwester, die aus der Klapse abgehauen ist. … Ich hatte so ein Leibchen an und so Lederbänder, die aussahen wie alte Handschellen. Und es war halt blutverschmiert, und auch so Blut im Gesicht. Und ich bin dann immer so an den Fenstern entlanggehuscht. Die Köchin hat einmal echt geschrien, und die haben sich alle OT auch erschreckt.
+L> … Und dann habe ich einfach nur durchs Fenster gepiekt und dran gekratzt. Und da sind halt alle aufgeschrien voller Angst. … Und die haben mich halt gejagt über das ganze Grundstück.
+L> Ich hatte so ein Buch gemacht … mit Blutflecken, mit Haarsträhnen, mit Kinderliedertexten, aber halt so diesen ganzen sehr dunklen Texten. … Es hat richtig Spaß gemacht, das zu gestalten. Ich hoffe, du hältst mich jetzt nicht für krank. Aber ich liebe Horrorfilme.
+
+Er schrieb zurück:
+
+S> Oha, das klingt ja wirklich mal geil. Ich bin nicht so ein Horrorfilm-Typ, catcht mich einfach zu selten, aber live finde ich das schon geil.
+S> Ich mag es sehr, wenn du von deinen Larp-Erfahrungen erzählst. Du hast Liebe dafür, das merkt man.
+S> Und ja, ich bin mir mittlerweile sehr sicher, dass du eine dunkle Seite in dir hast, das brauchst du nicht mehr verbergen wollen. Aber solange du die mit Büchergestaltung und auf Rollenspiel auslebst, habe ich nur ein bisschen Angst vor dir.
+S> Wünsche dir schöne Träume von Eiscreme und Käsekuchen.
+
+Ein paar Tage später:
+
+S> Würde mich sehr freuen, dein freches Kichern mal wieder zu hören oder dein Lächeln mal wieder zu sehen.
+
+Und als ihr Kleiner in die Kita kam und die Eingewöhnung sie ihre letzten Kräfte kostete:
+
+S> Hoffe, du hast noch Kraft die Woche. Zwei Tage noch, dann hast du's geschafft. Gutes Durchhalten!
+
+Manchmal ist eine Verbindung laut, mit Herzen-Lawinen und Sprachnachrichten-Fluten bis tief in die Nacht. Und manchmal ist sie leise. Dann besteht sie aus einem Guten Morgen, einem kurzen Lebenszeichen und dem Wissen, dass der andere an einen denkt. Auch das gehört dazu. Sie bleibt trotzdem.`},
+
+23:{art:"tanne",title:"Die nächsten Tage"},
+
+24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
+`Liebe Lea,
+
+ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Dreiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
+
+Du hast im November einmal gesagt, eigentlich müsste man ein Buch anfangen und alles aufschreiben. Du kamst dir ein bisschen komisch dabei vor und hast es dann doch nicht gemacht. Jemand hat sich diesen Satz gemerkt. Er hat ihn den ganzen Tag mit sich herumgetragen, und am Abend wusste er, worum es eigentlich ging: nicht darum, was man am anderen kennengelernt hat, sondern darum, wie die Zeit war, in der man sich kennengelernt hat.
+
+Für dieses Buch habe ich mir alles noch einmal angehört. Die Sprachnachrichten vom Fahrrad, aus dem Büro, vom Balkon spät in der Nacht. Die halben Sätze, die abbrachen, weil sein Handy wieder einmal ausging. Die Lieder, und die Antworten, in denen man dich lächeln hörte.
+
+Es fing an mit einer Königstochter, die sich selbst entführen ließ, und einem Gallier, der erst redete und dann zuschlug. Danach kamen ein Sonntagmorgen, ein Eilantrag, eine hauchzarte Linie, eine Pinguinklatsche und ein Herzschlag. Dann wurde es stiller.
+
+Ihr zwei redet nicht nur miteinander, ihr hört einander zu. Ihr stellt euch die Fragen, um die andere Leute ein Leben lang herumschleichen, und ihr beantwortet sie, auch wenn es ein bisschen wehtut. Wenn eine Frage zu groß wird, singt einer von euch ein Lied.
+
+Du hast auch die Fragen gestellt, vor denen du ein bisschen Angst hattest. Er hat darauf einmal nur geantwortet: „Du hast gefragt.“ In diesen drei Wörtern steckt mehr Bewunderung, als hineinpasst. Das weiß ich zufällig ziemlich genau.
+
+Esmundix hat einmal behauptet, gemeinsames Singen gleiche den Herzschlag an. Er hatte recht, das ist sogar bewiesen. In diesem Herbst gab es aber noch einen zweiten Herzschlag, der mich sehr berührt hat. Er war winzig und schnell, und er gehört dem kleinen Wunder, das du schon geliebt hast, bevor man ihn hören konnte.
+
+Es gibt Dinge, die dieses Buch nicht erzählt. Nicht, weil sie unwichtig wären, sondern weil sie euch gehören. Ein guter Erzähler weiß, wann er die Tür leise zumacht.
+
+Märchen erzählen selten von den stillen Wochen, weil man glaubt, darin passiere nichts. Das stimmt nicht. In den stillen Wochen zeigt sich, was bleibt. Bei euch blieb ein Lebenszeichen hier, ein Foto dort, ein „Ich denke viel an dich“. Und ein Satz von ihm, den ich jederzeit unterschreiben würde: „Ich erwarte nichts und bekomme dennoch so viel von dir.“
+
+Vielleicht hast du dich beim Lesen manchmal gefragt, woher dieser Erzähler das alles so genau weiß. Wie heftig sein Herz schlug, als ihm beim Tippen die Arme zitterten. Wo er stand, als deine Frage nach dem Kuscheln kam. Warum er bei „Iris“ an einen Sonntagmorgen denkt. Ein unbeteiligter Erzähler wüsste das nicht.
+
+Du hast es bestimmt längst geahnt. Ich war nie unbeteiligt. Ich habe nur eine Weile gebraucht, um mich zu trauen, „ich“ zu sagen.
+
+Wie diese Geschichte weitergeht, weiß ich nicht. Das ist das Ehrlichste, was ein Erzähler sagen kann, und vielleicht auch das Schönste. Eine Geschichte, deren Ende man kennt, kann man nur noch lesen. Eine, deren Ende offen ist, lebt man.
+
+Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dieses Kapitels liegt noch ein Brief an dich, ganz ohne Erzähler. Er ist versiegelt.
+
+Danke, dass ich unsere Geschichte erzählen durfte.
+
+~ Dein Erzähler`},
+
+};
+const PLAYLIST=[
+ {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize.mp3",teil:1},
+ {d:"8. Oktober",t:"Oak and Ash and Thorn",f:"00000609",teil:1},
+ {d:"8. Oktober",t:"Last of the Giants",f:"00000610",teil:1},
+ {d:"8. Oktober",t:"The Bear and the Maiden Fair",f:"00000611",teil:1},
+ {d:"8. Oktober",t:"Kan an Kann",n:"„Und für dich zum Üben“",f:"00000614",teil:1},
+ {d:"9. Oktober",t:"Vielleicht, vielleicht!",f:"00000680",teil:2},
+ {d:"10. Oktober",t:"Fanpost",f:"00000952",teil:2},
+ {d:"12. Oktober",t:"Immer wenn du nicht da bist",n:"„Ich mag das Schlagmuster dieses Songs sehr“",f:"00001337",teil:2},
+ {d:"14. Oktober",t:"Vier Jahreszeiten an einem Tag",n:"„eins meiner ersten, die ich gelernt habe“",f:"00001850",teil:2},
+ {d:"18. Oktober",t:"Pretty Fair Maid",f:"00002621",teil:1},
+ {d:"18. Oktober",t:"Great Northwest",f:"00002632",teil:1},
+ {d:"18. Oktober",t:"Nur ein Wort",f:"00002635",teil:2},
+ {d:"18. Oktober",t:"Wenn ein Mensch lebt",n:"„Triggerwarnung: Herzschmerz“",f:"00002637",teil:2},
+ {d:"21. Oktober",t:"Iris",f:"00003073",teil:2},
+ {d:"26. Oktober",t:"Eine gute Nachricht",f:"00003834",teil:2},
+ {d:"2. November",t:"Kann mich irgendjemand hören",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628",teil:2},
+];
+// Kleine Charakterkunde zum Sternzeichen, aufklappbar im Kapitel „Widderfrau“
+const INFO={widder:{t:"Die Widderfrau",sub:"Sternzeichen Widder · 21. März bis 20. April · Element Feuer · Herrscher Mars",text:`Der Widder ist das erste Zeichen im Tierkreis. Mit ihm beginnt das astrologische Jahr, und so ist er auch: einer, der anfängt. Wo andere noch überlegen, ist die Widderfrau schon losgegangen.
+
+Sie ist direkt und ehrlich, manchmal schneller, als ihr selbst lieb ist. Was sie denkt, steht ihr im Gesicht, und was sie fühlt, sagt sie. Ausweichende Antworten mag sie nicht, Spielchen noch weniger.
+
+Ihr Feuer ist ansteckend. Sie begeistert sich schnell und ganz, für Menschen, Ideen und Abenteuer, und reißt andere mit. Langeweile ist ihr größter Feind, ein neuer Plan ihr bestes Mittel dagegen.
+
+Sie ist mutig und beschützt die, die sie liebt, mit ganzer Kraft. Dahinter steckt ein weiches Herz, das sie nicht jedem zeigt. Wer es sehen darf, hat ihr Vertrauen gewonnen.
+
+Geduld ist nicht ihre Stärke, und ihr Temperament kann aufbrausen. Aber es verraucht so schnell, wie es kommt, und nachtragend ist sie nicht.
+
+In der Liebe will sie Echtheit, Leidenschaft und jemanden, der mit ihrem Tempo mithält. Halbe Sachen sind nichts für sie. Wenn sie liebt, dann ganz.`}};
+const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
+const YEAR=2026;
+const RIDDLE="Wir haben uns gesehen, bevor wir uns kannten. Kennengelernt haben wir uns erst, als wir einander nicht mehr sehen konnten.";
+const LETTER=`Liebe Lea,
+
+wir haben uns gesehen, bevor wir uns kannten. Drei Tage Brettwalda, eine Königstochter, ein Gallier, ein Lied, das ich dir vorgespielt habe. Kennengelernt habe ich dich erst danach, als ich dich nicht mehr sehen konnte: in Sprachnachrichten vom Fahrrad, in Nachrichten um zwei Uhr nachts, in deinen Fragen und in deinem Lachen. Love is blind, sagt man. Bei uns war es fast umgekehrt. Erst als ich dich nicht mehr sehen konnte, habe ich dich richtig gesehen.
+
+Im Oktober habe ich dir geschrieben: Entweder bin ich ein Narr oder verliebt in dich. Oder ein Narr, der verliebt in dich ist. Heute weiß ich es genauer. Ich habe mich in dich verliebt. In dein Lächeln, das ich so sehr an dir liebe. In deine Ehrlichkeit, die bei dir nie eine Ausnahme ist. In deine Fragen, die mich manchmal umhauen. In die Art, wie du mit deinen Kindern bist und wie du von deinem kleinen Wunder sprichst.
+
+Du hast mir in meinem Leben gefehlt. Das habe ich dir in der Nacht geschrieben, in der du mir von der hauchzarten Linie erzählt hast, und es stimmt bis heute. Unglaublich, was mir entgangen wäre, wenn ich nicht auf dieser Con gewesen wäre.
+
+Du hast mal gesagt, eigentlich müsste man ein Buch anfangen und alles aufschreiben. Ich habe es angefangen. Mit Füller, ein Satz für jeden Tag, so gut ich es geschafft habe. Es ist nicht fertig. Aber vielleicht ist genau das das Schönste daran: Es ist noch Platz.
+
+Ich weiß nicht, was das Leben mit uns vorhat und wann wir uns wiedersehen. Ich will dir nichts versprechen, was ich nicht halten kann. Aber eines kann ich dir sagen: Ich warte auf dich. Egal, wann es passiert. Wenn es dauert, dann dauert es. Lieber einen Moment mit dir als eine Ewigkeit ohne dich.
+
+Und bis dahin trage ich dich in Gedanken hin, wo immer du hinwillst. Und wenn es nur ein paar Stunden sind.
+
+Frohe Weihnachten, meine Liebe.
+
+~ Dein Simon`;
+
+/* ======================= Kapitel-Vignetten =======================
+   Kleine Tuschezeichnungen für die Kapitelanfänge; im Kapitel per art:"name" ausgewählt (Strich in Tintenfarbe, Akzente in Siegelrot und Gold). */
+const ART=(()=>{
+  const W="#7a2230",G="#b08a3e",P="#24504f";
+  const V=(inner,vb="0 0 120 96")=>`<svg viewBox="${vb}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+  const heart=(x,y,s,attr)=>`<path vector-effect="non-scaling-stroke" transform="translate(${x} ${y}) scale(${s})" d="M0 6C-1.5 2.5-7 1-7-3.2C-7-6.4-4.6-8-2.6-8C-1.2-8-.3-7.2 0-6C.3-7.2 1.2-8 2.6-8C4.6-8 7-6.4 7-3.2C7 1 1.5 2.5 0 6Z" ${attr}/>`;
+  const star=(x,y,r,attr)=>`<path transform="translate(${x} ${y}) scale(${r/8})" d="M0-8Q1.3-1.3 8 0Q1.3 1.3 0 8Q-1.3 1.3-8 0Q-1.3-1.3 0-8Z" ${attr}/>`;
+  const thin=`stroke-width="0.8"`;
+  // fünfzackiger Weihnachtsstern
+  const pstar=(x,y,r,attr)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?"L":"M")+(x+q*Math.cos(a)).toFixed(2)+" "+(y+q*Math.sin(a)).toFixed(2)}return `<path d="${d}Z" ${attr}/>`};
+  // Schneeflocke: sechs Arme mit kleinen Verzweigungen
+  const snow=(x,y,r,attr)=>{let d="";for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.cos(a),s=Math.sin(a),P=(u,v)=>(x+u*c-v*s).toFixed(2)+" "+(y+u*s+v*c).toFixed(2);
+    d+=`M${P(0,0)}L${P(r,0)}M${P(r*.55,0)}L${P(r*.8,r*.22)}M${P(r*.55,0)}L${P(r*.8,-r*.22)}`}return `<path d="${d}" ${attr}/>`};
+  // Stechpalmenzweig: zwei gezackte Blätter und drei rote Beeren
+  const holly=(x,y,s)=>{const leaf="M0 0Q-3-1-4-4Q-6-2-8-5Q-10-3-13-4Q-12 0-9 1Q-5 2 0 0Z";
+    return `<g transform="translate(${x} ${y}) scale(${s})"><path d="${leaf}" fill="#41603f" stroke="currentColor" stroke-width=".55"/><path d="${leaf}" transform="scale(-1 1) rotate(-12)" fill="#4d6e49" stroke="currentColor" stroke-width=".55"/><circle cx="-1.8" cy="1.6" r="1.9" fill="${W}" stroke="none"/><circle cx="1.8" cy="1.8" r="1.9" fill="${W}" stroke="none"/><circle cx="0" cy="-.6" r="1.9" fill="#8e2a38" stroke="none"/></g>`};
+  return {
+  // Die Befreiung: Schwert und durchtrenntes Seil
+  schwert:V(`<circle cx="60" cy="9" r="3.4"/><path d="M57.6 12.6h4.8v12h-4.8z"/><path d="M57.6 15.5l4.8 1.6M57.6 18.8l4.8 1.6M57.6 22l4.8 1.6" ${thin}/>
+    <path d="M42 27.5c4-2.6 8-1.8 18-1.8s14-.8 18 1.8c-1.2 1.3-3.4 1.6-5 1.2H47c-1.6.4-3.8.1-5-1.2z"/><circle cx="40.6" cy="27" r="1.6"/><circle cx="79.4" cy="27" r="1.6"/>
+    <path d="M56.4 29.4h7.2l-.6 49.2L60 87l-3-8.4z"/><path d="M60 32v44" ${thin}/>
+    <path d="M12 48c7-4 14-3 19 1s9 6 15 6" stroke-width="3.4"/><path d="M12 48c7-4 14-3 19 1s9 6 15 6" stroke="#f2e5c7" stroke-width="1.6" stroke-dasharray="1.1 2.1"/>
+    <path d="M46 55l3-2.4M46 55l3.6.2M46 55l2.6 2.6" ${thin}/>
+    <path d="M108 55c-7-4-14-3-19 1s-9 6-15 6" stroke-width="3.4"/><path d="M108 55c-7-4-14-3-19 1s-9 6-15 6" stroke="#f2e5c7" stroke-width="1.6" stroke-dasharray="1.1 2.1"/>
+    <path d="M74 62l-3-2.4M74 62l-3.6.2M74 62l-2.6 2.6" ${thin}/>
+    ${star(24,26,3.2,`fill="${G}" stroke="none"`)}${star(98,30,2.4,`fill="${G}" stroke="none"`)}`),
+  // Die Hochzeit und das Lied: Gitarre und Noten
+  gitarre:V(`<g transform="rotate(-32 60 50)">
+    <path d="M60 33c10 0 13 7 12 13-1 5-5 8-4 12 2 4 9 6 9 14 0 9-8 14-17 14s-17-5-17-14c0-8 7-10 9-14 1-4-3-7-4-12-1-6 2-13 12-13z" fill="#e9d6ae" fill-opacity=".55"/>
+    <circle cx="60" cy="58" r="4.6"/><circle cx="60" cy="58" r="6.4" ${thin}/>
+    <path d="M54.5 74.5h11" stroke-width="2.4"/>
+    <path d="M57.6 33.6V10.4h4.8v23.2"/><path d="M57.6 16h4.8M57.6 21h4.8M57.6 26h4.8M57.6 30.4h4.8" ${thin}/>
+    <path d="M57 10.4l-.8-9h7.6l-.8 9z"/><path d="M55.2 4h-2M55.4 7h-2M64.8 4h2M64.6 7h2"/>
+    <path d="M59 2v72.6M61 2v72.6" stroke-width=".55"/></g>
+    <path d="M88 30.6V17.4l9-2.6v13.2" /><ellipse cx="85.6" cy="31" rx="3" ry="2.2" transform="rotate(-20 85.6 31)" fill="currentColor"/><ellipse cx="94.6" cy="28.4" rx="3" ry="2.2" transform="rotate(-20 94.6 28.4)" fill="currentColor"/>
+    <path d="M100 52V41.6c2.6 1.4 4.6 2.8 4 6" /><ellipse cx="97.6" cy="52.4" rx="3" ry="2.2" transform="rotate(-20 97.6 52.4)" fill="currentColor"/>
+    ${holly(24,22,1)}`),
+  // Leere Akkus, volles Herz: heruntergebrannte Kerze
+  kerze:V(`<ellipse cx="60" cy="80" rx="27" ry="5.6"/><path d="M33 80c0 3.4 12 6.2 27 6.2s27-2.8 27-6.2" ${thin}/><path d="M86.4 78.6c5-1.6 8.8-.4 8.8 2.4 0 2.6-4 3.6-8.4 2.6"/>
+    <path d="M52 79.4V61h16v18.4" fill="#f7eed8"/><ellipse cx="60" cy="61" rx="8" ry="2.2" fill="#f7eed8"/><path d="M53.4 62.6c0 3 .2 6-1 7.4" stroke-width="1.2"/><path d="M66 63c.4 2 .6 4 .2 5.2" ${thin}/>
+    <path d="M60 58.8v-4.6"/>
+    <path d="M60 30c-7 8-9.5 13.5-6.2 18.4 1.6 2.4 3.8 3.4 6.2 3.4s4.6-1 6.2-3.4c3.3-4.9.8-10.4-6.2-18.4z" fill="#e8c873" stroke="${G}" stroke-width=".8"/><path d="M60 39c-3 3.8-3.6 6.6-2 8.8.6.8 1.2 1.1 2 1.1s1.4-.3 2-1.1c1.6-2.2 1-5-2-8.8z" fill="${W}" stroke="none"/>
+    <path d="M60 23v-5M73 30l3.4-3.4M47 30l-3.4-3.4M79 43h5M41 43h-5" stroke="${G}"/>`),
+  // Am Feuer. Neben dir.: Lagerfeuer mit zwei Funken
+  feuer:V(`<path d="M30 84L88 70" stroke-width="8.4"/><path d="M30 84L88 70" stroke="#efe1c1" stroke-width="5.2"/>
+    <path d="M32 70l58 14" stroke-width="8.4"/><path d="M32 70l58 14" stroke="#efe1c1" stroke-width="5.2"/>
+    <ellipse cx="30.4" cy="84" rx="2.4" ry="4" transform="rotate(-14 30.4 84)"/><ellipse cx="89.6" cy="84" rx="2.4" ry="4" transform="rotate(14 89.6 84)"/>
+    <path d="M60 74c-12-4-15-14-10-24 1 5 4 7 6 7-3-10 1-20 9-28-1 9 3 13 7 17 4 5 6 13 1 20-3 5-8 8-13 8z" fill="${G}" fill-opacity=".38"/>
+    <path d="M60 72c-5-3-6-8-3-13 1 3 3 4 4 4 0-5 2-9 5-12 0 5 2 8 3 11 1 5-3 9-9 10z" fill="${W}" fill-opacity=".8" stroke="none"/>
+    ${star(40,30,3.4,`fill="${G}" stroke="none"`)}${star(82,22,2.8,`fill="${G}" stroke="none"`)}
+    <circle cx="46" cy="18" r=".9" fill="currentColor"/><circle cx="76" cy="38" r=".9" fill="currentColor"/>`),
+  // Widderfrau: Widderkopf mit gedrehten Hörnern und geschlossenen Augen
+  widder:V(`<g transform="translate(60 48) scale(1.14) translate(-60 -46)"><path d="M52 33C46 18 27 17 23 31c-4 13 9 22 18 17 6-4 4-12-1-12-4 0-5 4-3 6"/><path d="M50 37C44 26 32 25 29 33c-2 7 5 12 10 9" ${thin}/>
+    <path d="M68 33c6-15 25-16 29-2 4 13-9 22-18 17-6-4-4-12 1-12 4 0 5 4 3 6"/><path d="M70 37c6-11 18-12 21-4 2 7-5 12-10 9" ${thin}/>
+    <path d="M51 35c3-4 15-4 18 0 1 6 .4 14-1 22-1 9-4 17-8 17s-7-8-8-17c-1.4-8-2-16-1-22z" fill="#efe1c1"/>
+    <path d="M51 43c-4 0-8 3-11 6 4 1 8 0 11-3M69 43c4 0 8 3 11 6-4 1-8 0-11-3"/>
+    <path d="M53.4 49.6c1.6 1.6 3.6 1.6 5 0M61.6 49.6c1.4 1.6 3.4 1.6 5 0"/><path d="M54 51l-.8 1.6M56 51.6v1.8M58 51l.8 1.6M62 51l-.8 1.6M64 51.6v1.8M66 51l.8 1.6" ${thin}/>
+    <path d="M57.4 68.6c1.6 1.4 3.6 1.4 5.2 0M60 66.4v2.6" />
+    <path d="M55 38c3 2 7 2 10 0" ${thin}/></g>
+    ${star(18,70,3,`fill="${G}" stroke="none"`)}${star(102,66,2.4,`fill="${G}" stroke="none"`)}${star(96,80,1.8,`fill="${G}" stroke="none"`)}`),
+  // Die hauchzarte Linie: Feder
+  feder:V(`<path d="M28 88C46 66 66 40 92 10"/>
+    <path d="M38 76c-6-14 6-38 34-56 6-4 13-7 20-10-2 8-5 16-10 22l-4-1 2 4c-4 6-9 11-14 15l-4-2 1 5c-7 6-15 10-25 23z" fill="#efe1c1" fill-opacity=".6"/>
+    <path d="M42 70c-1-8 2-16 8-24M47 64c1-9 6-18 13-25M53 57c2-9 9-17 17-23M59 50c4-8 11-14 19-18M65 43c5-6 12-10 19-13M71 35c5-4 11-7 16-9" ${thin}/>
+    <path d="M40 73c8-1 15-5 21-11M47 66c8-1 15-5 21-12M54 59c7-2 13-6 18-12M61 51c6-2 11-6 15-11M68 42c5-2 9-5 13-9" ${thin}/>
+    <path d="M28 88l2.6-3.6" stroke-width="2.2"/>`),
+  // Der Eilantrag: Schriftstück mit Paragraf, Siegel und Feder
+  antrag:V(`<g transform="rotate(-5 60 48)"><path d="M38 14h42l6 6v62H38z" fill="#f7eed8"/><path d="M80 14v6h6" ${thin}/>
+    <text x="45" y="31" font-family="IM Fell English SC,Georgia,serif" font-size="13" fill="currentColor" stroke="none">§</text>
+    <path d="M55 24h22M55 29h18M44 38h34M44 43h30M44 48h34M44 53h26M44 58h32M44 63h20" ${thin}/></g>
+    <circle cx="77" cy="73" r="8" fill="${W}" stroke="none"/><circle cx="77" cy="73" r="5.6" stroke="#f0c9cf" stroke-width=".7"/>${pstar(77,73.3,3.6,`fill="#f0c9cf" stroke="none"`)}
+    <path d="M73 80.4l-2.4 7M81 80.4l2.6 6.6" stroke="${W}" stroke-width="2.4"/>`),
+  // Im Gleichtakt: zwei verbundene Noten über einem gemeinsamen Herzschlag
+  gleichtakt:V(`<ellipse cx="45.4" cy="44" rx="4.6" ry="3.3" transform="rotate(-20 45.4 44)" fill="currentColor"/><ellipse cx="73.4" cy="40" rx="4.6" ry="3.3" transform="rotate(-20 73.4 40)" fill="currentColor"/>
+    <path d="M49.4 42.6V16M77.4 38.6V12" stroke-width="1.8"/><path d="M49.4 17L77.4 13" stroke-width="4.6" stroke-linecap="butt"/><path d="M49.4 23.6L77.4 19.6" stroke-width="3" stroke-linecap="butt"/>
+    <path d="M6 72h30l3-7 4 18 5-28 4 17h16l3-7 4 18 5-28 4 17h30" stroke="${W}" stroke-width="1.8"/>
+    ${star(24,30,3,`fill="${G}" stroke="none"`)}${star(98,26,2.4,`fill="${G}" stroke="none"`)}`),
+  // Iris: Irisblüte mit Schwertblättern
+  iris:V(`<path d="M60 52v38"/><path d="M60 90C54 78 46 66 38 58c6 2 14 10 20 22M60 90c4-12 12-24 22-30-4 6-12 16-18 26" fill="#efe1c1"/>
+    <path d="M60 46c-8-8-7-22 0-32 7 10 8 24 0 32z" fill="${P}" fill-opacity=".22"/><path d="M60 44V20" ${thin}/>
+    <path d="M58 45c-7-3-12-10-12-20 5 2 10 8 12 16M62 45c7-3 12-10 12-20-5 2-10 8-12 16" fill="${P}" fill-opacity=".14"/>
+    <path d="M57 48c-8-3-18-1-23 6 2 6 6 8 10 7 5-1 10-6 13-11z" fill="${P}" fill-opacity=".3"/><path d="M63 48c8-3 18-1 23 6-2 6-6 8-10 7-5-1-10-6-13-11z" fill="${P}" fill-opacity=".3"/>
+    <path d="M60 50c-3 6-4 12-1 17 3-1 4-5 4-9 0-3-1-6-3-8z" fill="${P}" fill-opacity=".3"/>
+    <path d="M50 53l-6 3M70 53l6 3" stroke="${G}" stroke-width="2"/>`),
+  // Kapitulation: weiße Fahne mit kleinem Stern
+  fahne:V(`<path d="M36 90L54 10"/><circle cx="54.6" cy="7.6" r="2.6" fill="${G}"/>
+    <path d="M53 16c10-6 18 2 28-2s12-6 16-4c-2 7-1 16 2 24-6-3-10 0-16 3-9 5-17-3-26 1z" fill="#fbf6ea"/>
+    <path d="M60 22c6-2 10 2 16 0M58 30c6-2 11 2 17 0" ${thin}/>
+    ${pstar(80,23.6,5,`fill="${G}" stroke="none"`)}
+    <path d="M24 90h28" ${thin}/>`),
+  // Gold und dunkles Leder: Päckchen mit Schnur und Anhänger
+  paeckchen:V(`<path d="M28 42l32-10 32 10-32 10z" fill="#efe1c1"/><path d="M28 42v30l32 12V52M60 84l32-12V42"/>
+    <path d="M44 37l32 10M76 37l-32 10" stroke="${W}" stroke-width="1.4"/><path d="M44 47v30M76 47v30" stroke="${W}" stroke-width="1.4"/>
+    <path d="M60 42c-6-9-15-8-14-2 1 4 8 4 14 2zm0 0c6-9 15-8 14-2-1 4-8 4-14 2zm0 0c-3 4-7 8-11 9m11-9c3 4 7 8 11 9" stroke="${W}" stroke-width="1.4" fill="${W}" fill-opacity=".15"/>
+    <path d="M71 51c4 2 9 6 10 12"/><path d="M78 62l9-3 4 10-9 3z" fill="#f7eed8"/>${pstar(84.6,65.6,3,`fill="${G}" stroke="none"`)}${holly(52,36,.9)}`),
+  // Ein Narr, der verliebt ist: Narrenkappe mit Schellen
+  narr:V(`<path d="M34 66c14 5 38 5 52 0v7c-14 5-38 5-52 0z" fill="#efe1c1"/><path d="M40 68.6l4 3.4 4-3.4 4 3.4 4-3.4 4 3.4 4-3.4 4 3.4 4-3.4 4 3.4 4-3.4" ${thin}/>
+    <path d="M37 66c-4-12-10-20-18-26 12 1 22 8 29 22" fill="${W}" fill-opacity=".14"/>
+    <path d="M48 63c1-18 5-33 12-46 7 13 11 28 12 46" fill="${G}" fill-opacity=".18"/>
+    <path d="M72 62c7-14 17-21 29-22-8 6-14 14-18 26" fill="${W}" fill-opacity=".14"/>
+    <circle cx="17" cy="39" r="3.4"/><circle cx="60" cy="13.6" r="3.4"/><circle cx="103" cy="39" r="3.4"/>
+    <path d="M15.6 40.4h2.8M58.6 15h2.8M101.6 40.4h2.8" ${thin}/>
+    ${pstar(60,44,6,`fill="${G}" stroke="currentColor" stroke-width=".5"`)}`),
+  // Zwei Stunden zwanzig: Taschenuhr auf 2:20
+  uhr:V(`<circle cx="60" cy="54" r="27" fill="#f7eed8"/><circle cx="60" cy="54" r="23" ${thin}/>
+    <path d="M56 27v-4h8v4"/><circle cx="60" cy="16" r="5.6"/>
+    <path d="M60 33v4M60 71v4M81 54h-4M39 54h4M70.5 35.8l-1.6 2.8M78.2 43.5l-2.8 1.6M78.2 64.5l-2.8-1.6M70.5 72.2l-1.6-2.8M49.5 72.2l1.6-2.8M41.8 64.5l2.8-1.6M41.8 43.5l2.8 1.6M49.5 35.8l1.6 2.8" stroke-width="1.2"/>
+    <path d="M60 54l9.6-5" stroke-width="2.4"/><path d="M60 54l15 8.6" stroke-width="1.4"/><circle cx="60" cy="54" r="1.8" fill="${W}" stroke="none"/>`),
+  // Nebel und Sonne: Sonne über Nebelbändern und kurviger Landstraße
+  nebel:V(`<path d="M42 50a18 18 0 0 1 36 0" fill="${G}" fill-opacity=".3"/>
+    <path d="M60 22v-8M74 27l5-6M46 27l-5-6M83 39l7-3M37 39l-7-3M88 50h7M32 50h-7" stroke="${G}" stroke-width="1.8"/>
+    <path d="M14 52c8-3 14 2 22 0s14-3 22 0 14 2 22 0 14-3 26 0"/><path d="M22 60c8-2 14 2 22 0s12-3 20 0 12 2 20 0 10-2 16 0" ${thin}/>
+    <path d="M30 67c6-2 12 2 18 0s10-2 16 0 10 2 18 0" ${thin}/>
+    <path d="M52 90c2-8 10-10 12-15s-4-6-2-9M68 90c0-7 6-10 6-15s-6-6-5-9" />`),
+  // Die Thermoskanne: Thermoskanne mit dampfendem Becher
+  thermos:V(`<path d="M42 30h22v4H42z" fill="#efe1c1"/><path d="M40 26c0-2 2-4 4-4h18c2 0 4 2 4 4v4H40z"/>
+    <path d="M43 34h20c2 4 3 8 3 12v36c0 2-2 4-4 4H44c-2 0-4-2-4-4V46c0-4 1-8 3-12z" fill="${P}" fill-opacity=".2"/>
+    <path d="M40 50h26M40 74h26" ${thin}/>${snow(53,62,6.5,`stroke="#f7eed8" stroke-width="1.3"`)}
+    <path d="M74 66h16l-2 18c0 1-1 2-2 2h-8c-1 0-2-1-2-2z" fill="#efe1c1"/><path d="M89 70c5 0 6 8 0 9"/>
+    <path d="M78 60c-3-4 3-6 0-10s3-6 1-9M84 60c-3-4 3-6 0-10s3-6 1-9" stroke-width="1.2"/>`),
+  // Lieber einen Moment mit dir: zusammengerollte, schnurrende Katze
+  katze:V(`<path d="M44 52c4-6 10-10 18-10 16 0 28 10 28 22 0 8-5 14-14 14H40" fill="#efe1c1" fill-opacity=".6"/>
+    <path d="M30 56l2-12 8 7M46 51l4-10 3 11"/><path d="M28 64c0-7 6-13 13-13s12 5 12 12c0 6-5 10-12 10s-13-3-13-9z" fill="#f7eed8"/>
+    <path d="M33.4 61.6c1.2 1.2 3 1.2 4.2 0M44.4 61.6c1.2 1.2 3 1.2 4.2 0"/><path d="M40 66.2l1-1 1 1" />
+    <path d="M30 66h-9M30 68l-8 2M52 66h7M52 68l7 2" ${thin}/>
+    <path d="M90 66c6 8 0 16-10 16H38c-6 0-10-2-10-5" />
+    <path d="M70 52c4 2 6 6 6 10" ${thin}/>
+    <path d="M92 30l6-.4-6 7 6-.4M100 18l4-.2-4 4.6 4-.2" stroke-width="1.2"/>`),
+  // Ein toller neuer Mensch: Kürbis mit geschnitztem Stern
+  kuerbis:V(`<path d="M60 34c-12-3-30 2-32 20-2 16 12 28 32 28s34-12 32-28c-2-18-20-23-32-20z" fill="${G}" fill-opacity=".25"/>
+    <path d="M60 34c-10 4-14 30 0 48M60 34c10 4 14 30 0 48M46 37c-8 8-9 34 4 44M74 37c8 8 9 34-4 44" ${thin}/>
+    <path d="M58 34c0-6-2-10-5-12l4-2c3 3 5 8 5 14"/><path d="M62 27c6-6 14-4 16 1-6 2-12 1-16-1z" fill="#efe1c1"/>
+    ${pstar(60,58,10,`fill="#e8c873" stroke="currentColor" stroke-width=".7"`)}
+    ${star(20,30,2.6,`fill="${G}" stroke="none"`)}${star(100,26,2,`fill="${G}" stroke="none"`)}`),
+  // Das Buch, das sie schreiben wollte: aufgeschlagenes Buch mit Feder
+  buch:V(`<path d="M60 42c-10-6-26-7-38-3v38c12-4 28-3 38 3 10-6 26-7 38-3V39c-12-4-28-3-38 3z" fill="#f7eed8"/><path d="M60 42v38"/>
+    <path d="M22 77c12-3 26-2 38 3 12-5 26-6 38-3v4c-12-3-26-2-38 3-12-5-26-6-38-3z" ${thin}/>
+    <path d="M28 47c9-2 17-1 25 2M28 53c9-2 17-1 25 2M28 59c9-2 17-1 25 2M28 65c9-2 15-1 21 1" ${thin}/>
+    <path d="M70 66C80 50 92 30 108 14" stroke-width="1.2"/><path d="M108 14c-2 6-6 12-12 17 1-4 2-7 4-9-4 3-7 7-9 12 0-6 3-12 7-16 3-2 6-3 10-4z" fill="#efe1c1"/>
+    ${holly(80,57,.85)}`),
+  // Ein Herzschlag: zwei Herzen ineinander
+  herzschlag:V(`${heart(60,46,4.2,`fill="#efe1c1" fill-opacity=".5" stroke-width="1.8"`)}${heart(60,45.6,3.5,`stroke-width=".7"`)}${heart(60,48,1.5,`fill="${W}" stroke="none"`)}
+    <path d="M22 30l-5-3M20 40h-6M98 30l5-3M100 40h6" stroke="${G}"/>`),
+  // Die stillen Wochen: Mondsichel und Sterne
+  mond:V(`<path d="M66 16c-14 2-24 14-24 28s10 26 24 28c-8 4-20 4-28-2-12-8-16-24-10-38 6-12 22-20 38-16z" fill="${G}" fill-opacity=".28"/>
+    ${star(82,26,4.4,`fill="${G}" stroke="none"`)}${star(94,48,2.6,`fill="${G}" stroke="none"`)}${star(76,60,1.8,`fill="${G}" stroke="none"`)}
+    <path d="M60 80c4-4 10-4 14 0 4-4 12-4 14 2 4 0 6 2 6 4H56c0-4 2-6 4-6z" fill="#efe1c1" stroke-width="1.2"/>`),
+  // Die nächsten Tage: Tannenzweig mit Stern
+  tanne:V(`<path d="M24 80C46 62 70 42 96 20"/>
+    <path d="M34 72l-6-10M34 72l10-2M44 64l-6-11M44 64l11-2M54 56l-5-12M54 56l12-3M64 48l-4-12M64 48l12-4M74 39l-3-11M74 39l11-5M84 31l-2-9M84 31l9-5" />
+    <path d="M30 70l-2-4M39 66l-2-5M49 58l-2-5M59 50l-2-5M69 42l-1-5M79 34l-1-4" ${thin}/>
+    ${star(96,20,6,`fill="${G}" stroke="currentColor" stroke-width=".25"`)}<circle cx="40" cy="80" r="3.4" fill="${W}" stroke="none"/><circle cx="50" cy="74" r="2.6" fill="${W}" stroke="none"/>`),
+  // Das Zentralregister: Stempel mit Paragrafen-Abdruck
+  stempel:V(`<path d="M30 30c0-5 4-8 8-8s8 3 8 8c0 3-2 5-4 6v6h-8v-6c-2-1-4-3-4-6z" fill="#efe1c1"/><path d="M30 42h16l3 8H27z"/><path d="M26 50h24v4H26z" fill="${W}" fill-opacity=".7"/>
+    <ellipse cx="80" cy="66" rx="18" ry="13" stroke="${W}" stroke-width="1.4" transform="rotate(-8 80 66)"/><ellipse cx="80" cy="66" rx="14" ry="9.6" stroke="${W}" stroke-width=".6" transform="rotate(-8 80 66)"/>
+    <text x="80" y="72" text-anchor="middle" font-family="IM Fell English SC,Georgia,serif" font-size="17" fill="${W}" fill-opacity=".85" stroke="none" transform="rotate(-8 80 66)">§</text>
+    <path d="M58 66c-6 1-10 4-12 8M14 82h92" ${thin}/>`),
+  // Das Liederbuch: Leier mit Noten
+  leier:V(`<path d="M46 82c-12-8-16-24-12-40 2-8 0-14-6-18M74 82c12-8 16-24 12-40-2-8 0-14 6-18" stroke-width="2"/>
+    <path d="M36 36c14-4 34-4 48 0" stroke-width="2"/><path d="M44 82h32c0 4-6 7-16 7s-16-3-16-7z" fill="#efe1c1"/>
+    <path d="M48 36v46M54 35v47M60 35v47M66 35v47M72 36v46" stroke-width=".7"/><circle cx="28" cy="24" r="2.2" fill="${G}" stroke="none"/><circle cx="92" cy="24" r="2.2" fill="${G}" stroke="none"/>
+    <path d="M100 58V46l6 3"/><ellipse cx="98" cy="58.4" rx="2.6" ry="1.9" transform="rotate(-20 98 58.4)" fill="currentColor"/>
+    <path d="M18 64V52l6 3"/><ellipse cx="16" cy="64.4" rx="2.6" ry="1.9" transform="rotate(-20 16 64.4)" fill="currentColor"/>`),
+  // Das Liederbuch, zweiter Teil: Notenblatt mit Stechpalme
+  noten:V(`<g transform="rotate(-6 60 50)"><path d="M30 16h56v62c-6-3-12-3-18 0H30z" fill="#f7eed8"/><path d="M68 78c2-3 2-6 0-9 6 2 12 2 18-1" ${thin}/>
+    <path d="M36 26h44M36 30h44M36 34h44M36 38h44M36 42h44M36 54h44M36 58h44M36 62h44M36 66h44M36 70h44" stroke-width=".5"/>
+    <ellipse cx="44" cy="38" rx="2.6" ry="1.9" transform="rotate(-20 44 38)" fill="currentColor"/><path d="M46.4 37.4V27" stroke-width="1"/>
+    <ellipse cx="54" cy="34" rx="2.6" ry="1.9" transform="rotate(-20 54 34)" fill="currentColor"/><ellipse cx="64" cy="30" rx="2.6" ry="1.9" transform="rotate(-20 64 30)" fill="currentColor"/><path d="M56.4 33.4V22.6M66.4 29.4V20.6M56.4 22.6L66.4 20.6" stroke-width="1"/>
+    <ellipse cx="48" cy="64" rx="2.6" ry="1.9" transform="rotate(-20 48 64)" fill="currentColor"/><path d="M50.4 63.4V53" stroke-width="1"/><ellipse cx="62" cy="60" rx="2.6" ry="1.9" transform="rotate(-20 62 60)" fill="currentColor"/><path d="M64.4 59.4V49c2 1.6 3.6 3 3 5.6" stroke-width="1"/></g>
+    ${holly(90,74,1.15)}`),
+  // Weihnachtsstern (versiegelte Kapitel, Ersatzmotiv)
+  stern:V(`${pstar(60,48,24,`fill="#e8c873" fill-opacity=".55" stroke="currentColor" stroke-width="1.4"`)}${pstar(60,48,9,`fill="${G}" stroke="none"`)}
+    <path d="M60 10v-6M60 86v6M22 48h-6M98 48h6" stroke="${G}" stroke-width="1.2"/>${star(28,22,3,`fill="${G}" stroke="none"`)}${star(94,74,2.4,`fill="${G}" stroke="none"`)}${star(92,18,2,`fill="${G}" stroke="none"`)}`),
+  // Was der Erzähler noch sagen wollte: Laterne
+  laterne:V(`<path d="M54 14a6 6 0 0 1 12 0"/><path d="M50 22h20l-4-6H54z"/><path d="M46 28l4-6h20l4 6z" fill="#efe1c1"/>
+    <path d="M48 28h24v42H48z" fill="${G}" fill-opacity=".16"/><path d="M56 28v42M64 28v42" stroke-width=".9"/>
+    <path d="M44 70h32l-3 6H47z" fill="#efe1c1"/>
+    <path d="M57 62h6v8h-6z" fill="#f7eed8" stroke-width="1"/><path d="M60 61c-4-3-3-8 0-12 3 4 4 9 0 12z" fill="${W}" stroke="none"/>
+    <path d="M38 48h-6M82 48h6M40 36l-5-3M80 36l5-3M40 60l-5 3M80 60l5 3" stroke="${G}"/>`),
+  };
+})();
+
+/* ======================= Zeit ======================= */
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const dDate=n=>`${YEAR}-12-${String(n).padStart(2,"0")}`;
+let preview=false;
+const isOpen=n=>preview||today()>=dDate(n);
+
+/* ======================= Hilfen ======================= */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
+const reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const div=(c,h)=>{const d=document.createElement("div");d.className=c;if(h)d.innerHTML=h;return d};
+function txt(t){
+  return t.split(/\n\s*\n/).map(block=>{
+    if(block.trim()==="[[EILANTRAG]]") return `<figure class="att"><button type="button" class="attbtn" data-doc="eilantrag" aria-label="Den Eilantrag lesen"><img src="docs/eilantrag-2.png" alt="" class="back" width="910" height="1287"><img src="docs/eilantrag-1.png" alt="Eilantrag, Seite 1" class="front" width="910" height="1287"></button><figcaption>Der Antrag im Original · antippen zum Lesen</figcaption></figure>`;
+    if(block.startsWith("~ ")) return `<p class="sig">${esc(block.slice(2))}</p>`;
+    if(block.startsWith("P.S.")) return `<p class="ps">${esc(block)}</p>`;
+    const lines=block.split("\n");
+    if(!lines.every(l=>/^[LSA]> /.test(l))) return `<p>${esc(block)}</p>`;
+    let out="",cur=null,buf=[];
+    const flush=()=>{if(buf.length)out+=cur==="A"?`<div class="doc">${buf.map(esc).join("<br>")}</div>`:`<blockquote class="q ${cur==="L"?"l":"s"}">${buf.map(esc).join("<br>")}</blockquote>`;buf=[]};
+    lines.forEach(l=>{const who=l[0];if(who!==cur){flush();cur=who}buf.push(l.slice(3))});flush();return out;
+  }).join("");
+}
+
+/* ======================= Motiv & Schmuck ======================= */
+const HEART_SVG="<path d=\"M100 176 C34 128 8 94 8 60 C8 32 30 12 56 12 C76 12 92 24 100 40 C108 24 124 12 144 12 C170 12 192 32 192 60 C192 94 166 128 100 176Z\" fill=\"none\" stroke=\"{C}\" stroke-width=\"6.0\" stroke-linejoin=\"round\"/><path d=\"M83.4 44.9C83.4 44.5 83.5 43.2 83.2 42.6C82.8 42 81.9 41.4 81.2 41.3C80.5 41.1 79.6 41.3 78.9 41.6C78.3 41.9 77.6 42.6 77.3 43.3C76.9 44 76.8 44.9 76.9 45.7C77 46.4 77.4 47.2 77.9 47.8C78.3 48.4 79.1 48.9 79.8 49.2C80.5 49.5 81.4 49.6 82.1 49.6C82.9 49.5 83.7 49.2 84.4 48.8C85 48.4 85.6 47.8 86.1 47.1C86.5 46.4 86.8 45.6 86.9 44.9C87 44.1 86.9 43.2 86.7 42.5C86.5 41.7 86.1 41 85.7 40.4C85.3 39.7 84.7 39.1 84.2 38.4C83.7 37.8 83.2 37.2 82.7 36.6C82.2 36 81.6 35.4 81 34.9C80.5 34.3 79.9 33.8 79.3 33.2C78.7 32.7 78 32.2 77.4 31.7C76.8 31.2 76.1 30.8 75.5 30.3C74.8 29.9 74.1 29.5 73.4 29.1C72.7 28.7 72 28.3 71.3 28C70.6 27.6 69.8 27.3 69.1 27C68.3 26.7 67.6 26.4 66.8 26.2C66.1 25.9 65.3 25.7 64.5 25.5C63.7 25.3 63 25.2 62.2 25C61.4 24.9 60.6 24.8 59.8 24.7C59 24.6 58.2 24.6 57.4 24.5C56.6 24.5 55.8 24.5 55 24.5C54.2 24.5 53.4 24.6 52.6 24.7C51.8 24.7 51 24.8 50.2 25C49.4 25.1 48.7 25.2 47.9 25.4C47.1 25.6 46.3 25.8 45.6 26C44.8 26.2 44 26.5 43.3 26.8C42.5 27 41.8 27.3 41.1 27.7C40.3 28 39.6 28.3 38.9 28.7C38.2 29.1 37.5 29.5 36.8 29.9C36.1 30.3 35.5 30.8 34.8 31.2C34.2 31.7 33.5 32.2 32.9 32.7C32.3 33.2 31.7 33.8 31.1 34.3C30.6 34.9 30 35.4 29.5 36C28.9 36.6 28.4 37.2 27.9 37.9C27.4 38.5 26.9 39.1 26.5 39.8C26.1 40.5 25.6 41.1 25.2 41.8C24.8 42.5 24.5 43.2 24.1 44C23.8 44.7 23.4 45.4 23.1 46.1C22.8 46.9 22.5 47.6 22.3 48.4C22 49.2 21.8 49.9 21.6 50.7C21.4 51.5 21.3 52.3 21.1 53C21 53.8 20.9 54.6 20.8 55.4C20.7 56.2 20.6 57 20.6 57.8C20.5 58.6 20.5 59.4 20.5 60.2C20.5 61 20.5 61.8 20.6 62.6C20.6 63.4 20.7 64.2 20.7 65C20.8 65.8 20.9 66.6 21 67.4C21.1 68.2 21.3 69 21.4 69.8C21.5 70.5 21.7 71.3 21.9 72.1C22.1 72.9 22.3 73.7 22.5 74.4C22.7 75.2 22.9 76 23.2 76.7C23.4 77.5 23.7 78.3 23.9 79C24.2 79.8 24.5 80.5 24.8 81.2C25.1 82 25.4 82.7 25.7 83.5C26 84.2 26.4 84.9 26.7 85.6C27.1 86.4 27.4 87.1 27.8 87.8C28.1 88.5 28.5 89.2 28.9 89.9C29.3 90.6 29.7 91.3 30.1 92C30.5 92.7 30.9 93.4 31.3 94C31.8 94.7 32.2 95.4 32.6 96.1C33.1 96.7 33.5 97.4 34 98.1C34.4 98.7 34.9 99.4 35.3 100C35.8 100.7 36.3 101.3 36.7 102C37.2 102.6 37.7 103.3 38.2 103.9C38.7 104.5 39.2 105.1 39.7 105.8C40.2 106.4 40.7 107 41.2 107.6C41.7 108.3 42.2 108.9 42.7 109.5C43.2 110.1 43.8 110.7 44.3 111.3C44.8 111.9 45.3 112.5 45.9 113.1C46.4 113.7 46.9 114.3 47.5 114.9C48 115.5 48.6 116.1 49.1 116.6C49.7 117.2 50.2 117.8 50.8 118.4C51.3 119 51.9 119.5 52.4 120.1C53 120.7 53.6 121.2 54.1 121.8C54.7 122.4 55.3 122.9 55.8 123.5C56.4 124.1 57 124.6 57.6 125.2C58.1 125.7 58.7 126.3 59.3 126.8C59.9 127.4 60.5 127.9 61 128.5C61.6 129 62.2 129.6 62.8 130.1C63.4 130.6 64 131.2 64.6 131.7C65.2 132.2 65.8 132.8 66.4 133.3C67 133.8 67.6 134.4 68.2 134.9C68.8 135.4 69.4 136 70 136.5C70.6 137 71.2 137.5 71.8 138.1C72.4 138.6 73 139.1 73.6 139.6C74.2 140.1 74.8 140.6 75.5 141.2C76.1 141.7 76.7 142.2 77.3 142.7C77.9 143.2 78.5 143.7 79.1 144.2C79.8 144.7 80.4 145.2 81 145.7C81.6 146.2 82.3 146.7 82.9 147.2C83.5 147.7 84.1 148.2 84.7 148.7C85.4 149.2 86 149.7 86.6 150.2C87.3 150.7 87.9 151.2 88.5 151.7C89.1 152.2 89.8 152.7 90.4 153.2C91 153.7 91.7 154.2 92.3 154.7C92.9 155.1 93.6 155.6 94.2 156.1C94.9 156.6 95.5 157.1 96.1 157.6C96.8 158 97.4 158.5 98 159C98.7 159.5 99.3 160.4 100 160.5C100.6 160.5 101.2 159.5 101.9 159.1C102.5 158.6 103.2 158.1 103.8 157.6C104.4 157.1 105.1 156.7 105.7 156.2C106.3 155.7 107 155.2 107.6 154.7C108.3 154.2 108.9 153.7 109.5 153.2C110.2 152.8 110.8 152.3 111.4 151.8C112 151.3 112.7 150.8 113.3 150.3C113.9 149.8 114.6 149.3 115.2 148.8C115.8 148.3 116.4 147.8 117.1 147.3C117.7 146.8 118.3 146.3 118.9 145.8C119.5 145.3 120.2 144.8 120.8 144.3C121.4 143.8 122 143.3 122.6 142.7C123.3 142.2 123.9 141.7 124.5 141.2C125.1 140.7 125.7 140.2 126.3 139.7C126.9 139.1 127.5 138.6 128.1 138.1C128.8 137.6 129.4 137.1 130 136.5C130.6 136 131.2 135.5 131.8 135C132.4 134.4 133 133.9 133.6 133.4C134.2 132.8 134.8 132.3 135.4 131.8C135.9 131.2 136.5 130.7 137.1 130.2C137.7 129.6 138.3 129.1 138.9 128.5C139.5 128 140.1 127.4 140.6 126.9C141.2 126.3 141.8 125.8 142.4 125.2C143 124.7 143.5 124.1 144.1 123.6C144.7 123 145.2 122.4 145.8 121.9C146.4 121.3 146.9 120.7 147.5 120.2C148.1 119.6 148.6 119 149.2 118.4C149.7 117.9 150.3 117.3 150.8 116.7C151.4 116.1 151.9 115.5 152.5 114.9C153 114.4 153.5 113.8 154.1 113.2C154.6 112.6 155.1 112 155.7 111.4C156.2 110.8 156.7 110.2 157.2 109.5C157.7 108.9 158.3 108.3 158.8 107.7C159.3 107.1 159.8 106.5 160.3 105.8C160.8 105.2 161.3 104.6 161.8 104C162.2 103.3 162.7 102.7 163.2 102C163.7 101.4 164.2 100.8 164.6 100.1C165.1 99.5 165.5 98.8 166 98.1C166.4 97.5 166.9 96.8 167.3 96.1C167.8 95.5 168.2 94.8 168.6 94.1C169 93.4 169.5 92.8 169.9 92.1C170.3 91.4 170.7 90.7 171 90C171.4 89.3 171.8 88.6 172.2 87.9C172.6 87.2 172.9 86.4 173.3 85.7C173.6 85 173.9 84.3 174.3 83.5C174.6 82.8 174.9 82.1 175.2 81.3C175.5 80.6 175.8 79.8 176 79.1C176.3 78.3 176.6 77.6 176.8 76.8C177.1 76.1 177.3 75.3 177.5 74.5C177.7 73.7 177.9 73 178.1 72.2C178.3 71.4 178.4 70.6 178.6 69.8C178.7 69.1 178.9 68.3 179 67.5C179.1 66.7 179.2 65.9 179.2 65.1C179.3 64.3 179.4 63.5 179.4 62.7C179.5 61.9 179.5 61.1 179.5 60.3C179.5 59.5 179.5 58.7 179.4 57.9C179.4 57.1 179.3 56.3 179.2 55.5C179.1 54.7 179 53.9 178.9 53.1C178.7 52.3 178.6 51.6 178.4 50.8C178.2 50 178 49.2 177.7 48.5C177.5 47.7 177.2 47 176.9 46.2C176.6 45.5 176.3 44.7 175.9 44C175.6 43.3 175.2 42.6 174.8 41.9C174.4 41.2 174 40.5 173.5 39.9C173.1 39.2 172.6 38.6 172.1 37.9C171.7 37.3 171.1 36.7 170.6 36.1C170.1 35.5 169.5 34.9 168.9 34.4C168.3 33.8 167.8 33.3 167.1 32.8C166.5 32.3 165.9 31.8 165.2 31.3C164.6 30.8 163.9 30.4 163.3 29.9C162.6 29.5 161.9 29.1 161.2 28.7C160.5 28.4 159.8 28 159 27.7C158.3 27.4 157.6 27.1 156.8 26.8C156.1 26.5 155.3 26.3 154.5 26C153.8 25.8 153 25.6 152.2 25.4C151.4 25.2 150.6 25.1 149.9 25C149.1 24.8 148.3 24.7 147.5 24.7C146.7 24.6 145.9 24.6 145.1 24.5C144.3 24.5 143.5 24.5 142.7 24.5C141.9 24.6 141.1 24.6 140.3 24.7C139.5 24.8 138.7 24.9 137.9 25C137.1 25.2 136.3 25.3 135.6 25.5C134.8 25.7 134 25.9 133.3 26.2C132.5 26.4 131.7 26.7 131 27C130.2 27.3 129.5 27.6 128.8 27.9C128.1 28.3 127.4 28.6 126.7 29C126 29.4 125.3 29.9 124.6 30.3C124 30.7 123.3 31.2 122.7 31.7C122 32.2 121.4 32.7 120.8 33.2C120.2 33.7 119.6 34.2 119 34.8C118.4 35.4 117.9 35.9 117.4 36.5C116.8 37.1 116.3 37.7 115.8 38.4C115.3 39 114.8 39.6 114.4 40.3C113.9 41 113.5 41.7 113.3 42.4C113.1 43.2 113 44 113.1 44.8C113.2 45.6 113.5 46.4 113.9 47C114.3 47.7 114.9 48.3 115.6 48.7C116.2 49.2 117 49.5 117.8 49.6C118.6 49.6 119.4 49.5 120.2 49.3C120.9 49 121.6 48.5 122.1 47.9C122.6 47.3 123 46.5 123.1 45.7C123.2 45 123.1 44.1 122.8 43.4C122.4 42.7 121.8 42 121.2 41.6C120.5 41.3 119.6 41.1 118.8 41.3C118.1 41.4 117.3 41.9 116.9 42.5C116.5 43.1 116.6 44.4 116.5 44.8C116.5 45.2 116.5 44.9 116.6 44.9\" fill=\"none\" stroke=\"{C}\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M55.9 86.2C55.9 86.3 56.6 86.9 57 87.3C57.4 87.7 57.7 88.1 58.1 88.4C58.5 88.8 58.9 89.2 59.3 89.5C59.7 89.9 60.1 90.3 60.4 90.6C60.8 91 61.2 91.4 61.6 91.7C62 92.1 62.4 92.4 62.8 92.8C63.2 93.1 63.6 93.5 64 93.8C64.4 94.2 64.9 94.5 65.3 94.8C65.7 95.2 66.1 95.5 66.5 95.8C66.9 96.2 67.3 96.5 67.8 96.8C68.2 97.1 68.7 97.4 69.1 97.7C69.6 98 70 98.2 70.5 98.5C71 98.8 71.4 99 71.9 99.3C72.4 99.5 72.8 99.8 73.3 100C73.8 100.3 74.3 100.5 74.8 100.7C75.2 101 75.7 101.2 76.2 101.4C76.7 101.6 77.2 101.8 77.7 102.1C78.2 102.3 78.6 102.5 79.1 102.7C79.6 102.9 80.1 103.1 80.6 103.3C81.1 103.4 81.6 103.6 82.1 103.8C82.6 104 83.1 104.2 83.6 104.3C84.2 104.5 84.7 104.6 85.2 104.8C85.7 104.9 86.2 105.1 86.7 105.2C87.2 105.4 87.8 105.5 88.3 105.6C88.8 105.7 89.3 105.9 89.8 106C90.4 106.1 90.9 106.2 91.4 106.3C91.9 106.4 92.5 106.5 93 106.5C93.5 106.6 94 106.7 94.6 106.8C95.1 106.8 95.6 106.9 96.2 106.9C96.7 107 97.2 107 97.7 107.1C98.3 107.1 98.8 107.1 99.3 107.2C99.9 107.2 100.4 107.2 100.9 107.2C101.5 107.2 102 107.1 102.5 107.1C103.1 107.1 103.6 107 104.1 107C104.7 106.9 105.2 106.9 105.7 106.8C106.3 106.8 106.8 106.7 107.3 106.6C107.8 106.6 108.4 106.5 108.9 106.4C109.4 106.3 109.9 106.2 110.5 106.1C111 106 111.5 105.9 112 105.8C112.6 105.6 113.1 105.5 113.6 105.4C114.1 105.3 114.6 105.1 115.1 105C115.6 104.8 116.2 104.7 116.7 104.5C117.2 104.4 117.7 104.2 118.2 104C118.7 103.9 119.2 103.7 119.7 103.5C120.2 103.3 120.7 103.1 121.2 102.9C121.7 102.7 122.2 102.5 122.7 102.3C123.2 102.1 123.7 101.9 124.2 101.7C124.6 101.5 125.1 101.3 125.6 101C126.1 100.8 126.6 100.6 127 100.3C127.5 100.1 128 99.9 128.5 99.6C128.9 99.4 129.4 99.1 129.9 98.9C130.4 98.6 130.8 98.3 131.3 98.1C131.7 97.8 132.2 97.5 132.7 97.3C133.1 97 133.6 96.7 134 96.4C134.5 96.1 134.9 95.9 135.4 95.6C135.8 95.3 136.2 95 136.7 94.6C137.1 94.3 137.5 94 138 93.7C138.4 93.4 138.8 93.1 139.3 92.7C139.7 92.4 140.1 92.1 140.5 91.8C140.9 91.4 141.4 91.1 141.8 90.8C142.2 90.4 142.6 90.1 143 89.8C143.4 89.4 143.8 89.1 144.2 88.7C144.6 88.4 145 88 145.5 87.7C145.9 87.4 146.4 87.3 146.9 87C147.3 86.7 147.8 86.4 148.2 86.1C148.7 85.8 149.1 85.5 149.5 85.2C149.9 84.9 150.3 84.5 150.7 84.2C151.1 83.8 151.5 83.4 151.9 83C152.2 82.6 152.6 82.2 152.9 81.8C153.2 81.4 153.5 80.9 153.8 80.5C154.1 80.1 154.4 79.6 154.7 79.2C155 78.7 155.2 78.2 155.5 77.7C155.7 77.3 155.9 76.8 156.1 76.3C156.3 75.8 156.5 75.3 156.7 74.8C156.9 74.3 157.3 73.5 157.2 73.3C157.2 73.1 156.6 73.3 156.3 73.6C156.1 73.9 155.8 74.5 155.5 75C155.3 75.4 155 75.9 154.7 76.3C154.3 76.8 154 77.2 153.7 77.6C153.3 78 153 78.4 152.6 78.8C152.2 79.2 151.8 79.5 151.4 79.9C151 80.2 150.6 80.6 150.2 80.9C149.8 81.2 149.3 81.5 148.9 81.8C148.4 82 147.9 82.3 147.4 82.5C147 82.7 146.5 83 146 83.1C145.5 83.3 145 83.5 144.5 83.6C143.9 83.8 143.4 83.9 142.9 84.1C142.5 84.3 142.1 84.7 141.6 85C141.2 85.3 140.8 85.7 140.3 86C139.9 86.3 139.5 86.6 139 86.9C138.6 87.2 138.1 87.5 137.7 87.8C137.3 88.1 136.8 88.4 136.4 88.7C135.9 89 135.5 89.2 135 89.5C134.6 89.8 134.1 90.1 133.6 90.4C133.2 90.6 132.7 90.9 132.3 91.2C131.8 91.4 131.3 91.7 130.9 92C130.4 92.2 130 92.5 129.5 92.8C129 93 128.6 93.3 128.1 93.5C127.6 93.8 127.1 94 126.7 94.3C126.2 94.5 125.7 94.7 125.2 95C124.7 95.2 124.3 95.4 123.8 95.6C123.3 95.9 122.8 96.1 122.3 96.3C121.8 96.5 121.3 96.7 120.8 96.9C120.3 97.1 119.8 97.3 119.3 97.4C118.8 97.6 118.3 97.8 117.8 98C117.3 98.1 116.8 98.3 116.3 98.4C115.8 98.6 115.3 98.7 114.8 98.9C114.2 99 113.7 99.2 113.2 99.3C112.7 99.4 112.2 99.5 111.6 99.6C111.1 99.8 110.6 99.9 110.1 100C109.6 100 109 100.1 108.5 100.2C108 100.3 107.4 100.4 106.9 100.4C106.4 100.5 105.9 100.6 105.3 100.6C104.8 100.6 104.3 100.7 103.7 100.7C103.2 100.7 102.7 100.8 102.1 100.8C101.6 100.8 101.1 100.8 100.5 100.8C100 100.8 99.5 100.8 98.9 100.8C98.4 100.8 97.9 100.8 97.3 100.8C96.8 100.8 96.3 100.8 95.7 100.8C95.2 100.8 94.7 100.7 94.1 100.7C93.6 100.6 93.1 100.6 92.5 100.5C92 100.5 91.5 100.4 91 100.3C90.4 100.2 89.9 100.2 89.4 100.1C88.8 100 88.3 99.9 87.8 99.8C87.3 99.7 86.8 99.5 86.2 99.4C85.7 99.3 85.2 99.2 84.7 99C84.2 98.9 83.7 98.8 83.1 98.6C82.6 98.5 82.1 98.3 81.6 98.1C81.1 98 80.6 97.8 80.1 97.6C79.6 97.4 79.1 97.3 78.6 97.1C78.1 96.9 77.6 96.7 77.1 96.5C76.6 96.3 76.1 96.1 75.6 95.9C75.1 95.7 74.7 95.4 74.2 95.2C73.7 95 73.2 94.8 72.7 94.5C72.3 94.3 71.8 94 71.3 93.8C70.8 93.6 70.3 93.3 69.9 93.1C69.4 92.9 68.9 92.7 68.4 92.5C67.9 92.3 67.4 92 66.9 91.8C66.4 91.6 66 91.4 65.5 91.1C65 90.9 64.5 90.7 64.1 90.4C63.6 90.2 63.1 89.9 62.6 89.7C62.2 89.4 61.7 89.2 61.2 88.9C60.8 88.6 60.3 88.4 59.8 88.1C59.4 87.8 58.9 87.6 58.5 87.3C58 87 57.5 86.7 57.1 86.5C56.7 86.2 56.1 85.7 56.1 85.8Z\" fill=\"{C}\"/><path d=\"M69.3 97.6C68.9 97.3 68.7 98.6 68.3 99.1C68 99.6 67.7 100.1 67.3 100.6C66.9 101 66.6 101.5 66.2 102C65.8 102.4 65.4 102.9 64.9 103.3C64.5 103.7 64.1 104.1 63.6 104.5C63.1 104.9 62.7 105.2 62.2 105.6C61.7 105.9 61.2 106.3 60.7 106.6C60.1 106.9 59.1 107.2 59.1 107.4C59 107.6 59.7 107.7 60.2 107.6C60.7 107.5 61.3 107.1 61.9 106.9C62.4 106.7 63 106.4 63.5 106.1C64 105.8 64.5 105.5 65 105.2C65.5 104.8 66 104.5 66.5 104.1C66.9 103.7 67.4 103.3 67.8 102.9C68.3 102.5 68.7 102.1 69.1 101.7C69.6 101.3 70 100.8 70.4 100.4C70.8 100 71.8 99.3 71.5 99.1Z\" fill=\"{C}\"/><path d=\"M78.7 102C78.2 102.1 78.3 103.1 78 103.7C77.8 104.3 77.6 104.8 77.3 105.4C77.1 105.9 76.8 106.4 76.5 107C76.3 107.5 76 108 75.7 108.6C75.4 109.1 75.1 109.6 74.7 110.1C74.4 110.6 74.1 111.1 73.7 111.6C73.4 112.1 73 112.5 72.6 113C72.2 113.4 71.5 114 71.4 114.3C71.3 114.6 71.6 114.8 71.9 114.6C72.2 114.5 72.9 113.9 73.3 113.5C73.8 113.1 74.2 112.7 74.6 112.3C75 111.8 75.5 111.4 75.9 110.9C76.2 110.5 76.6 110 77 109.5C77.4 109.1 77.7 108.6 78.1 108.1C78.4 107.6 78.7 107.1 79.1 106.6C79.4 106.1 79.7 105.6 80 105.1C80.3 104.6 80.7 103.8 80.9 103.5C81.1 103.2 81.6 103.1 81.1 103.2Z\" fill=\"{C}\"/><path d=\"M88.2 104.9C87.7 105 88 106.1 87.9 106.7C87.8 107.3 87.7 107.9 87.5 108.4C87.4 109 87.3 109.6 87.2 110.2C87 110.8 86.9 111.4 86.8 112C86.6 112.5 86.5 113.1 86.3 113.7C86.1 114.3 86 114.9 85.8 115.4C85.6 116 85.4 116.6 85.2 117.1C85 117.7 84.6 118.4 84.6 118.8C84.5 119.2 84.8 119.6 85 119.4C85.2 119.2 85.6 118.4 85.9 117.8C86.2 117.3 86.4 116.8 86.7 116.2C87 115.7 87.2 115.2 87.5 114.6C87.7 114.1 87.9 113.5 88.2 113C88.4 112.4 88.6 111.8 88.8 111.3C89 110.7 89.2 110.1 89.4 109.6C89.6 109 89.8 108.4 90 107.9C90.2 107.3 90.5 106.6 90.6 106.2C90.7 105.8 91.2 105.4 90.8 105.5Z\" fill=\"{C}\"/><path d=\"M97.7 106.2C97.3 106.3 97.8 107.4 97.8 108C97.9 108.6 97.9 109.2 97.9 109.8C97.9 110.4 98 111 98 111.6C98 112.2 98 112.8 98.1 113.4C98.1 114 98.1 114.6 98.1 115.2C98.2 115.8 98.2 116.4 98.2 117C98.2 117.6 98.2 118.2 98.3 118.8C98.3 119.4 98.2 120.1 98.3 120.6C98.5 121 98.8 121.5 98.9 121.3C99.1 121.1 99.1 120.1 99.1 119.5C99.2 118.9 99.3 118.3 99.3 117.7C99.4 117.1 99.5 116.5 99.5 115.9C99.6 115.3 99.6 114.7 99.7 114.1C99.8 113.5 99.8 113 99.9 112.4C99.9 111.8 100 111.2 100 110.6C100.1 110 100.1 109.4 100.2 108.8C100.2 108.2 100.3 107.4 100.4 107C100.4 106.6 100.9 106.1 100.4 106.2Z\" fill=\"{C}\"/><path d=\"M107.4 105.8C107 106 107.7 106.9 107.9 107.5C108 108.1 108.2 108.7 108.3 109.2C108.5 109.8 108.7 110.4 108.9 111C109 111.5 109.2 112.1 109.4 112.7C109.6 113.3 109.8 113.8 110 114.4C110.2 114.9 110.4 115.5 110.6 116.1C110.9 116.6 111.1 117.2 111.3 117.7C111.6 118.3 111.8 119 112.1 119.4C112.4 119.7 113 120.2 113 120C113.1 119.9 112.7 118.9 112.5 118.3C112.3 117.7 112.2 117.2 112 116.6C111.9 116 111.7 115.4 111.6 114.8C111.5 114.3 111.4 113.7 111.2 113.1C111.1 112.5 111 111.9 110.9 111.3C110.8 110.7 110.7 110.1 110.6 109.5C110.5 108.9 110.4 108.3 110.3 107.8C110.3 107.2 110.2 106.4 110.1 106C110 105.6 110.4 105 110 105.3Z\" fill=\"{C}\"/><path d=\"M117 103.7C116.7 104.1 117.6 104.8 117.9 105.3C118.2 105.9 118.4 106.4 118.7 106.9C119 107.4 119.3 107.9 119.7 108.5C120 109 120.3 109.5 120.6 110C121 110.5 121.3 110.9 121.7 111.4C122.1 111.9 122.4 112.4 122.8 112.8C123.2 113.3 123.6 113.7 124 114.2C124.4 114.6 124.9 115.1 125.3 115.4C125.7 115.7 126.5 115.9 126.5 115.7C126.5 115.5 125.7 114.8 125.3 114.3C125 113.9 124.6 113.4 124.3 112.9C124 112.4 123.6 111.9 123.3 111.4C123 110.8 122.7 110.3 122.5 109.8C122.2 109.3 121.9 108.7 121.7 108.2C121.4 107.6 121.2 107.1 120.9 106.5C120.7 106 120.5 105.4 120.3 104.9C120.1 104.3 119.8 103.5 119.7 103.2C119.6 102.8 119.8 102.3 119.5 102.7Z\" fill=\"{C}\"/><path d=\"M126.7 100C126.4 100.2 127.4 101 127.8 101.4C128.2 101.9 128.6 102.3 129 102.8C129.4 103.2 129.8 103.6 130.3 104.1C130.7 104.5 131.1 104.9 131.6 105.3C132 105.7 132.5 106 133 106.4C133.5 106.8 134 107.1 134.5 107.4C135 107.7 135.5 108 136 108.3C136.6 108.6 137.2 109 137.7 109.1C138.1 109.2 138.8 109.1 138.7 108.9C138.6 108.7 137.6 108.3 137.1 107.9C136.6 107.6 136.1 107.3 135.7 106.9C135.2 106.5 134.7 106.1 134.3 105.7C133.9 105.3 133.5 104.9 133 104.4C132.6 104 132.3 103.5 131.9 103C131.5 102.6 131.2 102.1 130.8 101.6C130.5 101.1 130.1 100.6 129.8 100.1C129.5 99.6 129.3 98.3 128.9 98.5Z\" fill=\"{C}\"/><path d=\"M150 44.5Q151.7 51.3 158.5 53Q151.7 54.7 150 61.5Q148.3 54.7 141.5 53Q148.3 51.3 150 44.5Z\" fill=\"{C}\"/><path d=\"M168 59.8Q168.8 63.2 172.2 64Q168.8 64.8 168 68.2Q167.2 64.8 163.8 64Q167.2 63.2 168 59.8Z\" fill=\"{C}\"/><path d=\"M100 175q-3.6 9.2-11.6 12.6q7.8 2.3 11.6 8.4q3.8-6.1 11.6-8.4q-8-3.4-11.6-12.6z\" fill=\"{C}\"/>";
+const heartSVG=(c="#7a2230")=>`<svg viewBox="0 0 200 204" aria-hidden="true">${HEART_SVG.replaceAll("{C}",c)}</svg>`;
+const RULE=`<svg class="rule" viewBox="0 0 150 12" aria-hidden="true"><path d="M3 6Q40 4.7 67 6Q40 7.3 3 6ZM147 6Q110 4.7 83 6Q110 7.3 147 6Z" fill="currentColor"/><path d="M75 2.2L78.8 6 75 9.8 71.2 6Z" fill="currentColor"/></svg>`;
+const SPARK=`<svg class="spark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0Q9.3 6.7 16 8Q9.3 9.3 8 16Q6.7 9.3 0 8Q6.7 6.7 8 0Z" fill="currentColor"/></svg>`;
+const artSVG=a=>(typeof ART!=="undefined"&&ART[a])?ART[a]:(typeof ART!=="undefined"?ART.stern:"");
+const vigSVG=n=>artSVG(door(n).art);
+const BOOK_TITLE="Die Prinzessin und der Narr";
+
+/* ======================= Seitenmaße ======================= */
+// Hochformat: eine Seite (Rücken links). Querformat: Doppelseite. Flaches Querformat (Handy quer): Knöpfe an die Seiten.
+let L=null;
+// Einband in mehreren Formaten (gen/cover_variant.sh); Seitenverhältnis Breite/Höhe = 300/hu
+const COVERS=[[536,"img/cover-536.webp"],[484,"img/cover-484.webp"],[441,"img/cover-441.webp"],[410,"img/cover.webp"],[366,"img/cover-366.webp"],[300,"img/cover-300.webp"]].map(([hu,src])=>({r:300/hu,src,h:Math.round(1200*hu/300)}));
+function computeLayout(){
+  const vw=innerWidth,vh=innerHeight,spread=vw>=560&&vw>vh*1.08,side=spread&&vh<620,B=document.body.classList;
+  B.toggle("m-spread",spread);B.toggle("m-single",!spread);B.toggle("m-side",side);
+  const ar=document.getElementById("app").getBoundingClientRect();
+  const cp=spread?10:7,navH=side?0:54,sideW=side?2*52:0;
+  let pw=spread?(ar.width-sideW-2*cp)/2:ar.width-2*cp,ph=ar.height-navH-2*cp-(side?10:6);
+  const maxR=spread?(ph<470?1:.7317):.8,minR=spread?.6:.56;
+  pw=Math.min(pw,ph*maxR);ph=Math.min(ph,pw/minR);
+  if(ph>820){pw*=820/ph;ph=820}
+  // Seiten haben genau das Format eines der Einbände (gleich gerechnet, nur unterschiedlich hoch)
+  const cov=COVERS.reduce((b,c)=>Math.abs(Math.log(pw/ph/c.r))<Math.abs(Math.log(pw/ph/b.r))?c:b);
+  if(pw/ph>cov.r)pw=ph*cov.r;else ph=pw/cov.r;
+  pw=Math.floor(pw);ph=Math.floor(ph);
+  const mt=Math.round(clamp(20,ph*.07,52)),mb=Math.round(clamp(24,ph*.08,58));
+  const mo=Math.round(clamp(16,pw*.07,44)),mi=Math.round(clamp(16,pw*.062,40));
+  const tw=pw-mi-mo,th=ph-mt-mb;
+  const fs=+clamp(14.5,Math.min(tw/17.2,th/27.5),20.5).toFixed(2);
+  // geschlossenes Buch = eine Seite; nur im flachen Querformat etwas kleiner, damit der Hinweis darunter passt
+  let cw=pw,ch=ph;if(ch>ar.height-52){ch=Math.max(160,ar.height-52);cw=ch*cov.r}
+  document.body.classList.toggle("m-short",th<340);       // flache Seiten: Nikolaus-Formular kompakt, damit es auf eine Seite passt
+  L={spread,side,pw,ph,cp,mt,mb,mi,mo,tw,th,cg:2*mi,fs,hs:+clamp(.62,th/520,1).toFixed(3),cw:Math.round(cw),ch:Math.round(ch),cover:cov};
+  L.key=[spread,pw,ph].join("|");
+  const R=document.documentElement.style;
+  for(const k of ["pw","ph","cp","mt","mb","mi","mo","tw","th","cg","fs","cw","ch"])R.setProperty("--"+k,L[k]+"px");
+  R.setProperty("--np",spread?2:1);R.setProperty("--hs",L.hs);
+}
+
+/* ======================= Inhalte der Abschnitte ======================= */
+// Jeder Kapiteltext (und der Brief) ist ein einziger Textfluss in Spalten von Seitengröße; Seite c zeigt Spalte c.
+// Nummer, Bild, Titel und Lied stehen auf einem eigenen Deckblatt davor, das bis zum Datum versiegelt ist.
+const FLOW=new Map();
+let letterOpen=store.get("brief")==="1";
+const door=n=>DOORS[n]||{title:"…"};
+const secN=sec=>parseInt(sec.slice(2));
+const roman=n=>{let r="";for(const [v,c] of [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])while(n>=v){r+=c;n-=v}return r};
+// Siegel: ab dem Datum zu brechen; einmal gebrochen bleibt es offen (auf diesem Gerät). Das Buch endet am ersten ganzen Siegel.
+const isBroken=n=>store.get("siegel"+n)==="1";
+const readable=n=>isOpen(n)&&isBroken(n);
+function sections(){const s=[];for(let n=1;n<=24;n++){if(!readable(n))break;s.push("ch"+n)}if(letterOpen&&readable(24))s.push("letter");return s}
+function secTitle(sec){return sec==="letter"?"":door(secN(sec)).title}
+// selbst gemalte Bilder: im Kapitel bild:"img/bilder/…" angeben, sonst die Tuschezeichnung art:"…"
+const vigHTML=n=>{const d=door(n);return d.bild?`<img class="handbild" src="${esc(d.bild)}" alt="" decoding="async">`:vigSVG(n)};
+function makeFlow(sec){
+  const el=document.createElement("div");el.className="flowbox";el.dataset.sec=sec;
+  if(sec==="letter"){el.classList.add("letterbox");
+    el.innerHTML=`<div class="letter" id="ltr" tabindex="-1" aria-label="Brief">${LETTER.split(/\n\s*\n/).map(p=>p.startsWith("~ ")?`<p class="sig">${esc(p.slice(2))}</p>`:`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div><i class="endmark"></i>`;return el}
+  const n=secN(sec),d=door(n);
+  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
+  return el;
+}
+// Text eines Kapitels ändern (z. B. nach dem Absenden eines Formulars); danach neu vermessen
+const eachVariant=(n,fn)=>{const f=FLOW.get("ch"+n);if(f){fn(f.el);f.meas=null}};
+// Satz-Stufen: t1–t4 enger, l0–l3 lockerer, noorn ohne Schluss-Sternchen. Gewählt wird die erste Stufe (in dieser Reihenfolge),
+// bei der die letzte Seite mindestens zu 40 % voll ist; bei Doppelseiten soll ein Kapitel außerdem ungerade viele Seiten haben,
+// damit das nächste Deckblatt wieder rechts liegt.
+const LEVELS=["","t1","l0","t2","l1","t3","l2","t4","l3","noorn"],DENSITY=LEVELS.slice(1);
+function paginate(){
+  const secs=sections(),step=L.tw+L.cg;
+  for(const s of secs)if(!FLOW.has(s))FLOW.set(s,{el:makeFlow(s),cols:1});
+  const todo=secs.filter(s=>{const m=FLOW.get(s).meas;return!m||m.key!==L.key});
+  if(todo.length){
+    const host=div("measure");host.setAttribute("aria-hidden","true");host.lang="de";document.body.append(host);
+    const setLv=(s,lv)=>{const c=FLOW.get(s).el.classList;c.remove(...DENSITY);if(lv)c.add(lv)};
+    const measure=s=>{const el=FLOW.get(s).el,r=el.getBoundingClientRect(),m=el.querySelector(".endmark").getBoundingClientRect();
+      return{cols:Math.max(1,Math.floor((m.left-r.left+2)/step)+1),last:(m.top-r.top)/L.th}};
+    const opts={};
+    for(const s of todo){const f=FLOW.get(s);f.el.style.transform="";setLv(s,"");host.append(f.el);opts[s]={}}
+    for(const lv of LEVELS){todo.forEach(s=>setLv(s,lv));todo.forEach(s=>{opts[s][lv]=measure(s)})}
+    for(const s of todo){const o=opts[s],ok=lv=>o[lv].cols===1||o[lv].last>=.4,odd=lv=>o[lv].cols%2===1;
+      const score=lv=>-o[lv].cols+o[lv].last;
+      const bestBy=list=>list.reduce((a,b)=>score(b)>score(a)?b:a);
+      let lv;
+      if(L.spread&&s!=="letter")lv=LEVELS.find(x=>odd(x)&&ok(x))??(LEVELS.some(odd)?bestBy(LEVELS.filter(odd)):(LEVELS.find(ok)??bestBy(LEVELS)));
+      else lv=LEVELS.find(ok)??bestBy(LEVELS);
+      setLv(s,lv);const f=FLOW.get(s),r=f.el.getBoundingClientRect(),marks={};
+      f.el.querySelectorAll("[data-mark]").forEach(m=>marks[m.dataset.mark]=Math.floor((m.getBoundingClientRect().left-r.left+2)/step));
+      f.meas={key:L.key,lv,cols:o[lv].cols,marks}}
+    for(const s of todo)FLOW.get(s).el.remove();
+    host.remove();
+  }
+  for(const s of secs){const f=FLOW.get(s);const c=f.el.classList;c.remove(...DENSITY);if(f.meas.lv)c.add(f.meas.lv);f.cols=f.meas.cols;f.marks=f.meas.marks}
+}
+
+/* ======================= Das Buch als Seitenfolge ======================= */
+// Index 0 ist die erste rechte Seite, gerade Indizes sind rechte Seiten. Jedes Kapitel beginnt mit seinem Deckblatt,
+// bei Doppelseiten immer rechts (nur wenn es nicht anders geht, steht davor eine Seite mit einem Sternchen).
+//   Doppelseiten: 0 Titel · 1 Impressum · 2 Widmung · 3/4 Inhalt · 5 Motto · ab 6 die Kapitel
+//   Einzelseiten: 0 Titel · 1 Widmung und Motto · 2/3 Inhalt · ab 4 die Kapitel
+let pages=[],chStart={},letterStart=-1,complete=false,front=4;
+function buildBook(){
+  pages=[];chStart={};letterStart=-1;
+  const push=d=>pages.push(d);
+  push({k:"title"});push({k:"colophon"});push({k:"ded",epi:!L.spread});push({k:"toc",part:1});push({k:"toc",part:2});if(L.spread)push({k:"epi"});
+  front=pages.length;
+  for(let n=1;n<=24;n++){
+    if(L.spread&&pages.length%2)push({k:"blank"});
+    chStart[n]=pages.length;push({k:"cover",n});
+    if(!readable(n))break;
+    const f=FLOW.get("ch"+n);for(let c=0;c<f.cols;c++)push({k:"flow",sec:"ch"+n,col:c,n})}
+  complete=readable(24);
+  if(complete&&letterOpen&&FLOW.has("letter")){letterStart=pages.length;const f=FLOW.get("letter");for(let c=0;c<f.cols;c++)push({k:"flow",sec:"letter",col:c})}
+}
+const pageAt=i=>i<0?{k:"endpaper"}:i<pages.length?pages[i]:{k:"void"};
+const norm=i=>L.spread?2*Math.floor((i+1)/2):i;
+// erste Seite: im Hochformat das Vorsatzpapier (-1) als eigene Seite, in der Doppelseite liegt es links neben dem Titel
+const firstPos=()=>L.spread?0:-1;
+const maxPos=()=>norm(pages.length-1);
+const step=()=>L.spread?2:1;
+const tocAt=()=>pages.findIndex(d=>d.k==="toc");
+function folio(i){const d=pageAt(i);return(i<front||d.k==="void"||d.k==="endpaper"||d.k==="blank")?"":String(i-front+1)}
+
+/* ======================= Seiten zeichnen ======================= */
+const EPI=`<blockquote class="epi"><span>„Esmundix, warum singen wir eigentlich?“</span><span>„Weil es unseren Herzschlag gleichsetzt.“</span></blockquote>`;
+function staticHTML(d){
+  switch(d.k){
+    case"title":return titleHTML();
+    case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p></div>`;
+    case"ded":return `<div class="pc dedpage"><p class="ded">Aufgeschrieben, weil du mich nicht aufgehalten hast und es doch eine gute Idee war.</p>${SPARK}${d.epi?EPI:""}</div>`;
+    case"epi":return `<div class="pc epipage">${SPARK}${EPI}</div>`;
+    case"toc":return tocHTML(d.part);
+    case"cover":return coverHTML(d.n);
+    case"blank":return `<div class="pc blankpage">${SPARK}</div>`;
+  }
+  return "";
+}
+let freshCover=0;
+function coverHTML(n){
+  const d=door(n),top=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${roman(n)}</div>`;
+  if(readable(n))return `<div class="pc cover${freshCover===n?" fresh":""}" data-fk="c${n}">${top}<div class="vig">${vigHTML(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}</div>`;
+  const o=isOpen(n);
+  return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap">`
+    +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
+    +`<div class="opens">${o?"Siegel antippen, um es zu brechen":`öffnet am ${n}. Dezember`}</div></div>`;
+}
+function titleHTML(){return `<div class="pc titlepage"><div class="tp-main"><h1 class="tt">Die Prinzessin<br>und der Narr</h1>${RULE}<div class="sub">Ein Adventskalender</div></div><div class="imprint">Advent · MMXXVI</div></div>`}
+function tocHTML(part){const a=part===1?1:13;
+  return `<div class="pc tocpage" data-fk="${part}${preview?"o":""}"><div class="tochead"${part===1?"":` aria-hidden="true" style="visibility:hidden"`}>INHALT</div><div class="toc-part">${part===1?"Erster Teil":"Zweiter Teil"}</div><ul class="toc">${tocItems(a,a+11)}</ul><div class="orn">${RULE}</div>${part===2&&preview?`<div class="ownertools">Nur für dich: <button type="button" data-seals="1">alle Siegel brechen</button> · <button type="button" data-seals="0">alle verschließen</button></div>`:""}</div>`}
+function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const r=readable(n),reach=chStart[n]!=null,t=r?door(n).title:isOpen(n)?"bereit zum Öffnen":"Versiegelt",p=r?folio(chStart[n]):"";
+  h+=`<li class="${r?"":reach&&isOpen(n)?"ready":"locked"} ${(!preview&&today()===dDate(n))?"today":""}"><button type="button" data-go="${n}" ${reach?"":`aria-disabled="true"`} aria-label="${ORD[n]} Kapitel: ${esc(t)}${p?", Seite "+p:""}"><span class="no">${n}</span><span class="ti">${esc(t)}</span><span class="pgno">${p}</span></button></li>`}
+  return h}
+// ein Seitenblatt (ohne Text des Abschnitts; der kommt als Fenster dazu)
+function frame(i,side){
+  const d=pageAt(i);if(d.k==="void")return null;
+  const f=div("pg "+side);
+  if(d.k==="endpaper"){f.classList.add("inside");f.innerHTML=`<img src="img/endpaper-page.webp" alt="Marmoriertes Vorsatzpapier mit Exlibris: Lea." width="832" height="1136" decoding="async">`;return f}
+  let h="";
+  if(d.k==="flow"&&d.col>0&&d.sec!=="letter")h+=`<div class="rh" aria-hidden="true">${esc(L.spread&&side==="l"?BOOK_TITLE:secTitle(d.sec))}</div>`;
+  const fo=folio(i);if(fo)h+=`<span class="folio${(d.k==="flow"&&d.col===0)||d.k==="cover"?" c":""}" aria-hidden="true">${fo}</span>`;
+  f.innerHTML=h+staticHTML(d);
+  return f;
+}
+const stripIds=el=>{el.removeAttribute("id");el.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));return el};
+function win(sec,col,two,clone){
+  const w=div("tw"+(two?" two":"")),f=FLOW.get(sec),el=clone?stripIds(f.el.cloneNode(true)):f.el;
+  el.style.transform=`translateX(${-col*(L.tw+L.cg)}px)`;w.append(el);return w;
+}
+// statische Seiten so weit verkleinern, dass sie passen (z. B. Inhaltsverzeichnis im flachen Querformat)
+const fitCache=new Map();
+function fit(pc,measure){
+  const k=pc.className+(pc.dataset.fk||"");let s=fitCache.get(k);
+  if(s==null&&measure){s=1;pc.style.fontSize="";for(let i=0;i<12&&pc.scrollHeight>pc.clientHeight+1;i++){s*=.94;pc.style.fontSize=s+"em"}fitCache.set(k,s)}
+  else if(s&&s!==1)pc.style.fontSize=s+"em";
+}
+// eine Seite als stilles Abbild (für das Blatt, das gerade umgeschlagen wird)
+function snap(i,side){
+  const d=pageAt(i),f=frame(i,side);if(!f)return null;
+  if(d.k==="flow")f.append(win(d.sec,d.col,false,true));
+  f.querySelectorAll(".pc").forEach(pc=>fit(pc,false));return f;
+}
+let pos=0,isClosed=true;
+function render(at){
+  pos=at;const P=document.getElementById("pages");P.textContent="";
+  if(L.spread){
+    const dl=pageAt(at-1),dr=pageAt(at),fl=frame(at-1,"l"),fr=frame(at,"r");
+    if(fl){fl.style.left="0px";P.append(fl)}
+    if(fr){fr.style.left=L.pw+"px";P.append(fr)}
+    if(dl.k==="flow"&&dr.k==="flow"&&dl.sec===dr.sec&&dr.col===dl.col+1)P.append(win(dl.sec,dl.col,true));
+    else{if(dl.k==="flow")fl.append(win(dl.sec,dl.col));if(dr.k==="flow")fr.append(win(dr.sec,dr.col))}
+  }else{const d=pageAt(at),f=frame(at,"r");f.style.left="0px";P.append(f);if(d.k==="flow")f.append(win(d.sec,d.col))}
+  P.querySelectorAll(".pc").forEach(pc=>fit(pc,true));
+  updateChrome();
+}
+function updateChrome(){
+  const mx=maxPos(),t=tocAt(),atToc=norm(t)===pos||(!L.spread&&pos===t+1);
+  for(const id of ["bNext","sNext"]){const b=document.getElementById(id);if(b)b.disabled=pos>=mx}
+  for(const id of ["bToc","sToc"]){const b=document.getElementById(id);if(b)b.disabled=atToc}
+  const prog=mx?pos/mx:0,bk=document.getElementById("book");
+  if(bk){bk.style.setProperty("--el",(L.spread&&pos>0?1+Math.round(prog*5):0)+"px")   /* am Anfang liegt links nur der Deckel, kein Seitenschnitt */;bk.style.setProperty("--er",(1+Math.round((1-prog)*(L.spread?5:4)))+"px")}
+}
+
+/* ======================= Blättern ======================= */
+// Ein Blatt dreht sich um den Buchrücken. Darunter liegt schon die Zielseite; Vorder- und Rückseite des Blatts sind Abbilder.
+let T=null;
+const easeIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,easeOut=k=>1-Math.pow(1-k,3);
+function tween(a,b,dur,ease,stepF,done){const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/dur);stepF(a+(b-a)*ease(k));k<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)}
+function beginTurn(to){
+  if(T||to===pos||to<firstPos()||to>maxPos())return null;
+  const from=pos,dir=to>from?1:-1,sp=L.spread,P=document.getElementById("pages");
+  const oldL=sp?snap(from-1,"l"):null,oldR=snap(from,"r");
+  render(to);
+  const lay=div("turnlayer");lay.inert=true;lay.setAttribute("aria-hidden","true");
+  const rx=(sp?L.pw:0)+"px",castR=div("cast r"),castL=sp?div("cast l"):null;castR.style.left=rx;
+  let under=null;
+  if(dir>0){if(sp&&oldL){under=oldL;under.style.left="0px"}}
+  else if(oldR){under=oldR;under.style.left=rx}
+  const blank=()=>div("pg l");
+  const face=(dir>0?oldR:snap(to,"r"))||div("pg r"),back=sp?((dir>0?snap(to-1,"l"):oldL)||blank()):blank();
+  const leaf=div("leaf"),sf=div("shade"),sb=div("shade");leaf.style.left=rx;
+  face.classList.add("front");back.classList.add("back");face.style.left=back.style.left="0px";
+  if(!sp&&back.classList.contains("l"))back.classList.add("paper");
+  face.append(sf);back.append(sb);leaf.append(face,back);
+  lay.append(...[under,castL,castR,leaf].filter(Boolean));P.append(lay);
+  const persp=Math.round((sp?4:4.5)*L.pw);
+  T={from,to,dir,p:0,queued:null,
+    set(p){this.p=p;const a=dir>0?180*p:180*(1-p),s=Math.sin(a*Math.PI/180);
+      leaf.style.transform=`perspective(${persp}px) rotateY(${-a}deg)`;
+      sf.style.opacity=a<90?(a/90)*.85:0;sb.style.opacity=a>90?((180-a)/90)*.85:0;
+      castR.style.opacity=s*.6;if(castL)castL.style.opacity=s*.6},
+    run(target,dur,ease){tween(this.p,target,dur,ease,p=>this.set(p),()=>this.end(target>=1))},
+    end(ok){lay.remove();if(!ok)render(from);const q=this.queued;T=null;
+      if(pendingLayout){pendingLayout=false;relayout(true)}
+      else if(q!=null&&q!==pos)flipTo(q);
+      if(ok&&focusAfter){focusAfter=false;const h=document.querySelector("#pages .cover h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}};
+  T.set(0);
+  return T;
+}
+let focusAfter=false;
+function flipTo(to){
+  if(isClosed)return;
+  to=norm(clamp(firstPos(),to,maxPos()));
+  if(T){if(to!==T.to)T.queued=to;return}
+  if(to===pos)return;
+  if(reduce()){render(to);return}
+  const t=beginTurn(to);if(t)t.run(1,Math.abs(to-pos)>step()?700:620,easeIO);
+}
+const target=()=>T?(T.queued??T.to):pos;
+function next(){if(isClosed){if(velvetPull&&document.getElementById("velvet")){velvetPull(-1);return}openBook();return}const b=target();if(b+step()<=maxPos())flipTo(b+step());else if(!T)nudgeSeal()}
+// am Ende des Buchs liegt ein Siegel: es wackelt, statt dass umgeblättert wird
+function nudgeSeal(){const b=document.querySelector("#pages .seal");if(!b)return;b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope")}
+function breakSeal(n,btn){
+  if(!isOpen(n)){nudgeSeal();return}
+  if(T||isBroken(n))return;
+  store.set("siegel"+n,"1");
+  const pc=btn.closest(".pc");pc.classList.add("breaking");
+  setTimeout(()=>{freshCover=n;paginate();buildBook();render(norm(chStart[n]));setTimeout(()=>{freshCover=0},1500)},reduce()?0:820);
+}
+function setAllSeals(open){for(let n=1;n<=24;n++)open?store.set("siegel"+n,"1"):store.del("siegel"+n);if(!isClosed){paginate();buildBook();render(norm(clamp(0,tocAt(),maxPos())))}}
+function prev(fromTap){if(isClosed)return;const b=target();if(b-step()>=firstPos())flipTo(b-step());else if(!T&&!fromTap)renderClosed()}
+const goChapter=n=>{if(chStart[n]!=null){focusAfter=true;flipTo(chStart[n])}};
+const goToc=()=>flipTo(tocAt());
+
+// Ziehen mit dem Finger (oder der Maus): das Blatt folgt; loslassen nach gut einem Drittel oder mit Schwung schlägt es um
+let drag=null,swallowUntil=0;
+function onDown(e){
+  if(isClosed||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;
+  if(e.target.closest("input,textarea,select,label,a"))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),active:false,last:[]};
+}
+function onMove(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.active){
+    if(Math.abs(dx)<12){if(Math.abs(dy)>40)drag=null;return}
+    if(Math.abs(dx)<Math.abs(dy)*1.15||T){drag=null;return}
+    const dir=dx<0?1:-1,to=pos+dir*step();
+    if(to<firstPos()){drag=null;if(dir<0)renderClosed();return}
+    if(to>maxPos()){drag=null;nudgeSeal();return}
+    if(!beginTurn(to)){drag=null;return}
+    drag.active=true;drag.dir=dir;
+    try{document.getElementById("book").setPointerCapture(e.pointerId)}catch(_){}
+  }
+  const span=L.spread?L.pw*1.25:L.pw*.9;
+  drag.last.push([performance.now(),e.clientX]);if(drag.last.length>6)drag.last.shift();
+  T.set(clamp(0,-(e.clientX-drag.x)*drag.dir/span,1));
+}
+function onUp(e){
+  if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+  if(d.active){swallowUntil=performance.now()+450;if(!T)return;
+    const a=d.last[0],b=d.last[d.last.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0,fling=-v*d.dir,p=T.p;
+    if(e.type!=="pointercancel"&&(p>.33||fling>.35))T.run(1,120+430*(1-p),easeOut);else T.run(0,120+380*p,easeOut);
+    return}
+  if(e.type!=="pointerup"||performance.now()-d.t>500||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12)return;
+  if(e.target.closest("button,a,input,label,select,textarea,form,.song,.att,.finale"))return;
+  const r=document.getElementById("pages").getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  if(x>(L.spread?.75:.64))next();else if(x<(L.spread?.25:.3))prev(true);
+}
+addEventListener("pointermove",onMove,{passive:true});
+addEventListener("pointerup",onUp);addEventListener("pointercancel",onUp);
+addEventListener("keydown",e=>{if(isClosed||document.querySelector(".docview")||e.target.closest("input,textarea,select"))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();next()}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}});
+
+/* ======================= Öffnen, Schließen, Größe ======================= */
+const app=document.getElementById("app");
+const fontsReady=Promise.race([
+  Promise.all(['400 20px "Cormorant Garamond"','italic 400 20px "Cormorant Garamond"','500 20px "Cormorant Garamond"','italic 500 20px "Cormorant Garamond"','400 20px "IM Fell English SC"','500 20px "Caveat"','700 20px "Caveat"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready),
+  new Promise(r=>setTimeout(r,3000))]);
+let bookReady=null;
+const ensureBook=()=>bookReady||(bookReady=fontsReady.then(()=>{fitCache.clear();paginate();buildBook()}));
+function renderClosed(){
+  isClosed=true;T=null;drag=null;
+  const fitc=L.cw===L.pw&&L.ch===L.ph;
+  app.innerHTML=`<div class="closedwrap"><div class="stage closed${fitc?" fit":""}" id="stage">
+    <div class="backboard" aria-hidden="true"></div><div class="block" aria-hidden="true"></div>
+    <div class="under" aria-hidden="true"><div class="pg r">${titleHTML()}</div></div>
+    <img class="ribbon" src="img/ribbon-gold.webp" alt="" width="360" height="236">
+    <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Die Prinzessin und der Narr, für Lea"><span class="face front"><img src="${L.cover.src}" alt="" width="1200" height="${L.cover.h}" fetchpriority="high"></span><span class="face back"><img src="img/endpaper-star.webp" alt="" width="900" height="1230" decoding="async"></span></button>
+    <div class="hint" id="hint">antippen zum Öffnen</div></div></div>`;
+  document.getElementById("cover").onclick=openBook;
+  if(!clothGone)velvet();
+}
+/* ---------- Samttuch über dem ganzen Tisch ----------
+   Beim Laden liegt ein Samttuch über allem; darunter zeichnet sich das Buch ab. Man zieht es zur Seite (oder tippt),
+   die Tuchkante wandert über den Bildschirm und gibt das Buch frei. Der Stoff (schlichter Bordeaux-Samt) bewegt sich mit,
+   die Wölbung über dem Buch bleibt stehen – so rutscht der Stoff über das Buch hinweg. */
+const VELVET="rot";                        // oder "gruen"
+let clothGone=false,velvetPull=null;
+const sm=t=>t*t*(3-2*t);
+function drapeMaps(W,H,b){
+  // Höhenfeld (in CSS-Pixeln, gerechnet in reduzierter Auflösung k): Das Tuch liegt flach auf dem Buch, knickt an der
+  // Buchkante und fällt in einem Bogen zum Tisch ab (Steilheit entlang der Kante wechselnd). Von den Ecken laufen gebogene
+  // Zugfalten mit rundem Querschnitt nach außen, an Seiten mit Platz hängt je eine Falte. Auf dem Tisch liegt der Stoff in
+  // weichen Wellen (geglättetes Rauschen). Daraus zwei Ebenen: Schatten (multiply) und Samtschimmer an Flanken (screen).
+  const k=Math.min(.6,Math.sqrt(300000/(W*H))),w=Math.ceil(W*k),h=Math.ceil(H*k),N=w*h;
+  const bw=b.x1-b.x0,bh=b.y1-b.y0,mn=Math.min(bw,bh),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,far=Math.hypot(W,H);
+  const Hb=Math.max(9,mn*.04);
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const wav=n=>{const p=[];for(let i=0;i<n;i++)p.push([rnd()*6.283,1+i*1.9+rnd()]);return t=>{let s=0;for(const [ph,f] of p)s+=Math.sin(t*f*6.283+ph)/f;return s}};
+  const smax=(a,c,kk)=>{const q=Math.max(0,Math.min(1,.5+.5*(a-c)/kk));return c+(a-c)*q+kk*q*(1-q)};
+  const sp=(x,r)=>x/r>30?x:r*Math.log(1+Math.exp(x/r));
+  // Box-Blur (3 Durchgänge ≈ Gauß) auf dem Feld
+  const blur=(a,r)=>{r=Math.max(1,Math.round(r));const t=new Float32Array(N);
+    for(let it=0;it<3;it++){for(let j=0;j<h;j++){let s=0;const o=j*w;for(let i=-r;i<=r;i++)s+=a[o+Math.min(w-1,Math.max(0,i))];
+        for(let i=0;i<w;i++){t[o+i]=s/(2*r+1);s+=a[o+Math.min(w-1,i+r+1)]-a[o+Math.max(0,i-r)]}}
+      for(let i=0;i<w;i++){let s=0;for(let j=-r;j<=r;j++)s+=t[Math.min(h-1,Math.max(0,j))*w+i];
+        for(let j=0;j<h;j++){a[j*w+i]=s/(2*r+1);s+=t[Math.min(h-1,j+r+1)*w+i]-t[Math.max(0,j-r)*w+i]}}}return a};
+  // Tischwellen: weiches Rauschen in zwei Größen, die feinere als geschwungene Grate
+  const nz=(r)=>{const a=new Float32Array(N);for(let i=0;i<N;i++)a[i]=rnd()-.5;blur(a,r);let m=0;for(let i=0;i<N;i++)m+=a[i]*a[i];m=Math.sqrt(m/N)||1;for(let i=0;i<N;i++)a[i]/=m;return a};
+  const n1=nz(mn*.24*k),n2=nz(mn*.11*k);
+  // Zugfalten an den Ecken (gebogen, runder Querschnitt), hängende Falten an langen Seiten mit Platz
+  const folds=[];
+  for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const ox=sx<0?b.x0:b.x1,oy=sy<0?b.y0:b.y1;
+    const n=1+(rnd()<.5);for(let q=0;q<n;q++){const a=Math.atan2(sy,sx)+(n===1?(rnd()-.5)*.4:(q?.32:-.32)+(rnd()-.5)*.2);
+      folds.push({ox,oy,dx:Math.cos(a),dy:Math.sin(a),h0:Hb*(q?.75:.95),L:far*(.22+.14*rnd()),s0:Hb*.55,sg:.075+.03*rnd(),cu:(rnd()-.5)*.5})}}
+  for(const [side,room,len] of [["l",b.x0,bh],["r",W-b.x1,bh],["t",b.y0,bw],["b",H-b.y1,bw]]){if(room<Hb*5)continue;
+    const n=1;for(let q=0;q<n;q++){const t=.3+.4*rnd();
+      const ox=side==="l"?b.x0:side==="r"?b.x1:b.x0+t*bw,oy=side==="t"?b.y0:side==="b"?b.y1:b.y0+t*bh;
+      const a=({l:Math.PI,r:0,t:-Math.PI/2,b:Math.PI/2})[side]+(rnd()-.5)*.5;
+      folds.push({ox,oy,dx:Math.cos(a),dy:Math.sin(a),h0:Hb*(.5+.2*rnd()),L:Math.min(room*1.3,far*.3),s0:Hb*.4,sg:.09,cu:(rnd()-.5)*.6})}}
+  const nE=wav(3);
+  const hf=new Float32Array(N);
+  for(let j=0;j<h;j++){const y=j/k;for(let i=0;i<w;i++){const x=i/k,o=j*w+i;
+    const ox=Math.max(b.x0-x,x-b.x1),oy=Math.max(b.y0-y,y-b.y1);
+    const sd=(ox>0||oy>0)?Math.hypot(Math.max(ox,0),Math.max(oy,0)):Math.max(ox,oy);
+    const along=Math.abs(x-cx)/bw>Math.abs(y-cy)/bh?y/bh:x/bw;
+    const m=.62+.2*nE(along*.8);                                   // Steilheit des Abfalls, entlang der Kante wechselnd
+    let v=smax(Hb-m*sp(sd,3.4),0,Hb*.9);
+    for(const f of folds){const px=x-f.ox,py=y-f.oy,u=px*f.dx+py*f.dy;if(u<-Hb*2||u>f.L)continue;
+      const vv=-px*f.dy+py*f.dx-f.cu*u*u/f.L,uu=Math.max(u,0),sg=f.s0+uu*f.sg;
+      const fv=f.h0*Math.pow(1-uu/f.L,1.6)*Math.exp(-vv*vv/(2*sg*sg));
+      if(fv>.02)v=smax(fv,v,Hb*.25)}
+    const out=Math.min(1,Math.max(0,sd/(Hb*2.5)));
+    v+=Hb*(.6*n1[o]*out+.22*(1-n2[o]*n2[o])*out+.03*n1[o]);
+    hf[o]=v}}
+  blur(hf,1.2);
+  const sh=document.createElement("canvas"),sn=document.createElement("canvas");sh.width=sn.width=w;sh.height=sn.height=h;
+  const A=sh.getContext("2d").createImageData(w,h),C=sn.getContext("2d").createImageData(w,h);
+  const Lx=-.42,Ly=-.58,Lz=.70,tint=VELVET==="gruen"?[.62,1,.78]:[.88,.42,.6];
+  const hv=(i,j)=>hf[Math.min(h-1,Math.max(0,j))*w+Math.min(w-1,Math.max(0,i))];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i,x=i/k,y=j/k;
+    const gx=(hv(i+1,j)-hv(i-1,j))*k/2,gy=(hv(i,j+1)-hv(i,j-1))*k/2;
+    let nx=-gx,ny=-gy,nzz=1;const inv=1/Math.hypot(nx,ny,nzz);nx*=inv;ny*=inv;nzz*=inv;
+    const ndl=nx*Lx+ny*Ly+nzz*Lz;
+    const lap=(hv(i+2,j)+hv(i-2,j)+hv(i,j+2)+hv(i,j-2)-4*hv(i,j))*k*k/4;
+    const ao=1-Math.min(.3,Math.max(0,lap)*1.6);
+    const vx=x/W-.46,vy=y/H-.34,vig=1.04-.38*sm(Math.min(1,Math.hypot(vx*1.1,vy*.9)/.85));
+    const shade=Math.min(1,Math.max(0,(1+1.05*(ndl-Lz))*ao*vig));
+    const rim=Math.min(1,(1-nzz)*2.8);
+    const sheen=Math.pow(rim,.8)*(.3+.7*Math.max(0,Math.min(1,(ndl-.25)/.55)))*vig;
+    const g=shade*255;A.data[o*4]=A.data[o*4+1]=A.data[o*4+2]=g;A.data[o*4+3]=255;
+    const q=sheen*125;C.data[o*4]=q*tint[0];C.data[o*4+1]=q*tint[1];C.data[o*4+2]=q*tint[2];C.data[o*4+3]=255}
+  sh.getContext("2d").putImageData(A,0,0);sn.getContext("2d").putImageData(C,0,0);
+  return{sh,sn};
+}
+function velvet(){
+  document.getElementById("velvet")?.remove();
+  const v=document.createElement("div");v.className="velvet v-"+VELVET;v.id="velvet";v.tabIndex=0;v.setAttribute("role","button");v.setAttribute("aria-label","Das Samttuch zur Seite ziehen");
+  v.innerHTML=`<div class="vclip"><div class="vmove"></div></div><div class="vedge" aria-hidden="true"></div><div class="vhint" aria-hidden="true">‹ Tuch zur Seite ziehen ›</div>`;
+  document.body.append(v);
+  const clip=v.querySelector(".vclip"),mv=v.querySelector(".vmove"),edge=v.querySelector(".vedge");
+  // Buchlage und Wölbung erst nach dem Layout berechnen (das Tuch deckt schon alles ab)
+  requestAnimationFrame(()=>{const cv=document.getElementById("cover");if(!cv)return;const r=cv.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+    const b={x0:r.left,y0:r.top,x1:r.right+8,y1:r.bottom+9};
+    const {sh,sn}=drapeMaps(W,H,b);sh.className="vshade";sn.className="vsheen";clip.append(sh,sn)});
+  let dx=0,dir=0,st=null,anim=null,gone=false;
+  const set=x=>{dx=x;const W=innerWidth;mv.style.transform=`translateX(${x}px)`;v.classList.toggle("moving",Math.abs(x)>4);
+    if(x<=0){clip.style.clipPath=`inset(0 ${-x}px 0 0)`;edge.style.transform=`translateX(${W+x}px)`;edge.className="vedge r"}
+    else{clip.style.clipPath=`inset(0 0 0 ${x}px)`;edge.style.transform=`translateX(${x}px)`;edge.className="vedge l"}
+    edge.style.opacity=Math.abs(x)>2?1:0};
+  const tween=(to,dur,done)=>{cancelAnimationFrame(anim);const a=dx,t0=performance.now();
+    const f=t=>{const q=Math.min(1,(t-t0)/dur),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;set(a+(to-a)*e);if(q<1)anim=requestAnimationFrame(f);else done&&done()};anim=requestAnimationFrame(f)};
+  const finish=d=>{if(gone)return;gone=true;v.classList.add("going");tween(d*(innerWidth+80),reduce()?1:Math.max(380,900*(1-Math.abs(dx)/innerWidth)),()=>{v.remove();clothGone=true})};
+  velvetPull=d=>finish(d);
+  v.addEventListener("pointerdown",e=>{if(gone)return;cancelAnimationFrame(anim);st={id:e.pointerId,x:e.clientX-dx,t:performance.now(),moved:0,last:[]};try{v.setPointerCapture(e.pointerId)}catch(_){}});
+  v.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const x=e.clientX-st.x;st.moved=Math.max(st.moved,Math.abs(x));st.last.push([performance.now(),e.clientX]);if(st.last.length>6)st.last.shift();set(x)});
+  const up=e=>{if(!st||e.pointerId!==st.id)return;const d=st;st=null;
+    if(d.moved<10&&performance.now()-d.t<500){finish(-1);return}
+    const a=d.last[0],z=d.last[d.last.length-1],vel=a&&z&&z[0]>a[0]?(z[1]-a[1])/(z[0]-a[0]):0;
+    if(Math.abs(dx)>innerWidth*.22||Math.abs(vel)>.45)finish(Math.sign(dx||vel)||-1);else tween(0,320)};
+  v.addEventListener("pointerup",up);v.addEventListener("pointercancel",up);
+  v.addEventListener("keydown",e=>{if(["Enter"," ","ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();finish(e.key==="ArrowRight"?1:-1)}});
+  set(0);
+}
+function openBook(){
+  const vl=document.getElementById("velvet");if(vl){vl.remove();clothGone=true}
+  const st=document.getElementById("stage"),cv=document.getElementById("cover");
+  if(!st||st.classList.contains("opening"))return;
+  ensureBook();
+  if(reduce()){enterBook(firstPos(),false);return}
+  st.classList.remove("closed");st.classList.add("opening");cv.classList.add("open");
+  setTimeout(()=>enterBook(firstPos(),true),L.spread?1150:880);
+}
+const TOCICON=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>`;
+async function enterBook(at,fade){
+  await ensureBook();
+  isClosed=false;
+  // beim Aufklappen bleibt das geschlossene Buch kurz liegen und blendet aus, während die erste Seite einblendet
+  const old=fade&&app.querySelector(".closedwrap");
+  if(old){old.classList.add("leaving");old.removeAttribute("id");setTimeout(()=>old.remove(),520)}
+  else app.textContent="";
+  app.insertAdjacentHTML("beforeend",`<div class="desk"><div class="side"><button type="button" class="tocb" id="sToc" aria-label="Inhalt">${TOCICON}</button><button type="button" id="sPrev" aria-label="zurückblättern">‹</button></div>
+    <div class="bookcase${fade&&!old?" fadein":""}" id="book"><i class="edge l" aria-hidden="true"></i><div class="pages" id="pages" role="region" aria-label="Buchseiten" aria-roledescription="Buch"></div><i class="edge r" aria-hidden="true"></i></div>
+    <div class="side"><button type="button" id="sNext" aria-label="weiterblättern">›</button></div></div>
+    <nav class="navrow" aria-label="Blättern"><button type="button" id="bPrev">‹ zurück</button><button type="button" id="bToc">Inhalt</button><button type="button" id="bNext">weiter ›</button></nav>`);
+  for(const [id,fn] of [["bPrev",()=>prev()],["sPrev",()=>prev()],["bNext",next],["sNext",next],["bToc",goToc],["sToc",goToc]])document.getElementById(id).onclick=fn;
+  document.getElementById("book").addEventListener("pointerdown",onDown);
+  render(norm(at));
+}
+// Position über eine Neuberechnung retten: Kapitel + relative Stelle darin
+function anchorOf(i){
+  const l=pageAt(i-1),j=L.spread&&l.k==="flow"?i-1:i,d=pageAt(j);
+  if(d.k==="flow")return{n:d.n,sec:d.sec==="letter"?"letter":null,frac:d.col/Math.max(1,FLOW.get(d.sec).cols)};
+  if(d.k==="cover")return{n:d.n,frac:0};
+  return{k:d.k,part:d.part,n:d.n};
+}
+function posOf(a){
+  if(a.sec==="letter"&&letterStart>=0){const f=FLOW.get("letter");return letterStart+Math.min(f.cols-1,Math.round(a.frac*f.cols))}
+  if(a.frac!=null&&chStart[a.n]!=null){if(!a.frac)return chStart[a.n];
+    const idx=[];pages.forEach((d,k)=>{if(d.k==="flow"&&d.n===a.n)idx.push(k)});return idx.length?idx[Math.min(idx.length-1,Math.round(a.frac*idx.length))]:chStart[a.n]}
+  const k=pages.findIndex(d=>d.k===a.k&&d.part===a.part&&d.n===a.n);return k<0?0:k;
+}
+let pendingLayout=false;
+function relayout(force){
+  if(T||drag){pendingLayout=true;return}
+  const a=document.activeElement;
+  if(!force&&a&&a.closest&&a.closest("#pages")&&a.matches("input,textarea"))return; // Tastatur offen: nicht umbrechen
+  const anchor=!isClosed&&L?anchorOf(pos):null,oldKey=L&&L.key;
+  computeLayout();
+  if(isClosed){if(oldKey!==L.key){bookReady=null;const st=document.getElementById("stage");if(!st||!st.classList.contains("opening"))renderClosed()}return}
+  if(!force&&oldKey===L.key)return;
+  fitCache.clear();paginate();buildBook();bookReady=Promise.resolve();
+  render(norm(clamp(firstPos(),anchor?posOf(anchor):pos,maxPos())));
+}
+let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>relayout(false),140)});
+document.fonts.addEventListener?.("loadingdone",()=>{if(!isClosed){clearTimeout(rzT);rzT=setTimeout(()=>relayout(true),60)}else bookReady=null});
+
+/* ======================= Klicks im Buch ======================= */
+app.addEventListener("click",e=>{
+  if(performance.now()<swallowUntil){e.preventDefault();e.stopPropagation();return}
+  const t=e.target;
+  const ib=t.closest("[data-info]");if(ib){showInfo(ib.dataset.info);return}
+  const au=t.closest("[data-audio]");if(au){toggleAudio(au.dataset.audio);return}
+  const g=t.closest("[data-go]");if(g){if(g.getAttribute("aria-disabled")!=="true")goChapter(+g.dataset.go);return}
+  const d=t.closest("[data-doc]");if(d){openDoc(d.dataset.doc,d);return}
+  const sl=t.closest("[data-seal]");if(sl){breakSeal(+sl.dataset.seal,sl);return}
+  const al=t.closest("[data-seals]");if(al){setAllSeals(al.dataset.seals==="1");return}
+  if(t.closest("#fEnv")){if(letterStart>=0){focusAfter=false;flipTo(letterStart)}return}
+},true);
+app.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="niko")nikoSubmit(e.target);else if(e.target.id==="cf")codeSubmit(e.target)});
+app.addEventListener("keydown",e=>{const el=e.target;if(el.matches&&el.matches(".code input")&&e.key===" "){e.preventDefault();const n=el.nextElementSibling;if(n)n.focus()}});
+function openDoc(name,opener){
+  const v=document.createElement("div");v.className="docview";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Eilantrag");
+  v.innerHTML=`<div class="dbar"><button type="button" id="docClose">← zurück zum Buch</button><a href="docs/${name}.pdf" target="_blank" rel="noopener">als PDF ↗</a></div><img src="docs/${name}-1.png" alt="Eilantrag, Seite 1"><img src="docs/${name}-2.png" alt="Eilantrag, Seite 2">`;
+  document.body.appendChild(v);
+  const close=()=>{v.remove();opener&&opener.focus({preventScroll:true})};
+  v.querySelector("#docClose").onclick=close;v.querySelector("#docClose").focus();
+  v.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+}
+
+/* ======================= Lieder ======================= */
+// Die Abspieler leben außerhalb der Seiten, damit ein Lied beim Umblättern weiterläuft.
+const SRC={},SONGT={},AUD={};
+const isPlaying=k=>AUD[k]&&!AUD[k].paused;
+const barW=k=>{const a=AUD[k];return a&&a.duration?(a.currentTime/a.duration*100).toFixed(1)+"%":"0"};
+// Zeichen des Widders (♈) als Linienzeichnung, damit Android kein buntes Emoji daraus macht
+const ARIES=`<svg class="aries" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10.5M12 10.5C12 5.6 9.6 3 6.8 3 4.6 3 3 4.6 3 6.6 3 8.4 4.3 9.8 6 9.8M12 10.5C12 5.6 14.4 3 17.2 3 19.4 3 21 4.6 21 6.6 21 8.4 19.7 9.8 18 9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+// aufklappbare Beschreibung (z. B. Sternzeichen) als Blatt über dem Buch
+function showInfo(key){const d=INFO[key];if(!d)return;document.getElementById("infodlg")?.remove();
+  const g=document.createElement("dialog");g.id="infodlg";g.lang="de";g.className="infodlg paper";
+  g.innerHTML=`<div class="ib" tabindex="-1" autofocus><div class="it">${esc(d.t)}</div><div class="is">${esc(d.sub)}</div>${d.text.split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div><form method="dialog"><button class="ic">schließen</button></form>`;
+  g.addEventListener("click",e=>{if(e.target===g)g.close()});g.addEventListener("close",()=>g.remove());document.body.append(g);g.showModal();g.scrollTop=0}
+function songHTML(sg,n){const k="s"+n;
+  if(sg.src){SRC[k]=sg.src;SONGT[k]=sg.t;const on=isPlaying(k);return `<div class="song"><button type="button" class="play" data-audio="${k}" aria-label="${on?"Pause: ":""}${esc(sg.t)}${on?"":" abspielen"}">${on?"❚❚":"▶"}</button><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div><div class="bar"><i data-bar="${k}" style="width:${barW(k)}"></i></div></div></div>`}
+  if(sg.info)return `<div class="song"><span class="note" aria-hidden="true">${sg.icon==="widder"?ARIES:"♪"}</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><button type="button" class="infob" data-info="${esc(sg.info)}">${esc(sg.cta||"lesen")} ›</button></div>`;
+  if(sg.href)return `<div class="song"><span class="note" aria-hidden="true">${sg.icon==="widder"?ARIES:"♪"}</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div><a href="${esc(sg.href)}" target="_blank" rel="noopener">${esc(sg.cta||"anhören")} ↗</a></div>`;
+  return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
+}
+// Liederbuch in Teilen: teil 1 = Lieder der Fianna, teil 2 = übrige; die Nummer i bleibt der Schlüssel des Abspielers
+function playlistHTML(part){return `<ol class="songbook">${PLAYLIST.map((p,i)=>{if(part!==true&&p.teil!==part)return"";const k="pl"+i,src=p.src||(p.f?`audio/lb/${p.f}.mp3`:"");if(src){SRC[k]=src;SONGT[k]=p.t}
+  return `<li>${src?`<button type="button" class="play sm" data-audio="${k}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${src?`<div class="bar"><i data-bar="${k}"></i></div>`:""}</div></li>`}).join("")}</ol>`}
+const allQ=s=>document.querySelectorAll(s);
+function setBtns(k,t){allQ(`[data-audio="${k}"]`).forEach(b=>{b.textContent=t;b.setAttribute("aria-label",(t==="❚❚"?"Pause: ":"")+SONGT[k]+(t==="❚❚"?"":" abspielen"))})}
+async function toggleAudio(k){
+  let au=AUD[k];
+  if(au&&!au.paused){au.pause();return}
+  if(!au){au=AUD[k]=new Audio();au.preload="none";
+    au.onplay=()=>{setBtns(k,"❚❚");nowPlaying(k)};au.onpause=au.onended=()=>{setBtns(k,"▶");nowPlaying(null,k)};
+    au.ontimeupdate=()=>{if(au.duration){const w=(au.currentTime/au.duration*100)+"%";allQ(`[data-bar="${k}"]`).forEach(b=>b.style.width=w)}};
+    au.onerror=()=>failAudio(k);
+    setBtns(k,"…");
+    try{const r=await fetch(SRC[k]);if(!r.ok)throw 0;au.src=URL.createObjectURL(await r.blob())}catch(e){au.src=SRC[k]}}
+  Object.entries(AUD).forEach(([kk,o])=>{if(kk!==k)o.pause()});
+  au.play().catch(()=>failAudio(k));
+}
+function failAudio(k){allQ(`[data-audio="${k}"]`).forEach(b=>{b.textContent="!";b.setAttribute("aria-label","Konnte nicht abgespielt werden");const s=b.parentElement.querySelector(".s2");if(s)s.textContent="Konnte gerade nicht abgespielt werden. Bitte später noch einmal versuchen."});nowPlaying(null,k)}
+let playing=null;
+function nowPlaying(k,stopped){
+  if(k==null&&stopped!==playing)return;playing=k;
+  const np=document.getElementById("nowplay"),st=document.getElementById("status");
+  if(!k){np.hidden=true;np.textContent="";st.hidden=false;return}
+  np.innerHTML=`<button type="button" aria-label="${esc(SONGT[k])} anhalten">❚❚</button><span>♪ ${esc(SONGT[k])}</span>`;
+  np.querySelector("button").onclick=()=>AUD[k]&&AUD[k].pause();np.hidden=false;st.hidden=true;
+}
+
+// nach einer Änderung im Text die Seite zeigen, auf der das Formular bzw. der Umschlag jetzt steht
+function showMark(n,m){const i=pages.findIndex(d=>d.k==="flow"&&d.n===n);if(isClosed||T||i<0)return;const f=FLOW.get(pages[i].sec);if(f.marks&&f.marks[m]!=null)render(norm(i+f.marks[m]))}
+
+/* ======================= Nikolaus ======================= */
+function nikoHTML(){if(store.get("niko")==="1")return `<div class="niko"><div class="msg">Der Nikolaus weiß Bescheid.</div></div>`;
+  return `<form class="niko" id="niko" data-mark="niko" novalidate><div class="note">Der Nikolaus hat gehört, dass in diesem Winter jemand für zwei trägt. Er hat etwas Kleines anfertigen lassen und weiß nur nicht, wohin er es schicken soll.</div>
+  <label for="nN">Name<input id="nN" autocomplete="name"></label><label for="nS">Straße oder Packstation<input id="nS" autocomplete="street-address"></label><label for="nO">PLZ und Ort<input id="nO" autocomplete="postal-code"></label>
+  <button class="send" type="submit">Dem Nikolaus verraten</button><div class="err" id="nE" role="alert"></div></form>`}
+async function nikoSubmit(f){
+  const v=i=>f.querySelector("#"+i).value.trim(),er=f.querySelector("#nE");
+  if(!v("nN")||!v("nS")||!v("nO")){er.textContent="Bitte alle drei Felder ausfüllen.";return}
+  er.textContent="Wird überbracht …";
+  try{const db=await claude.use("db");if(!db)throw{code:"not_granted"};
+    await db.collection("nikolaus").add({name:v("nN"),strasse:v("nS"),ort:v("nO"),zeit:new Date().toISOString()});
+    store.set("niko","1");eachVariant(6,el=>{const x=el.querySelector("form.niko");if(x)x.outerHTML=`<div class="niko" data-mark="niko"><div class="msg">Der Nikolaus weiß Bescheid.</div></div>`});relayout(true);showMark(6,"niko");
+  }catch(x){er.textContent="Die Botschaft kam nicht an. Bitte versuch es gleich noch einmal."}
+}
+
+/* ======================= Finale ======================= */
+const ENV=`<span class="env paper"><svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="flapG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".38"/><stop offset="1" stop-color="#8a6234" stop-opacity=".16"/></linearGradient></defs>
+  <path d="M1 199L150 94L299 199" fill="none" stroke="#8a6a3c" stroke-opacity=".38" stroke-width="1.2"/>
+  <path d="M1 3L150 116L299 3" fill="none" stroke="#3a2612" stroke-opacity=".16" stroke-width="5"/>
+  <path d="M0 0H300L150 113Z" fill="url(#flapG)"/><path d="M0 0L150 113L300 0" fill="none" stroke="#7e5c32" stroke-opacity=".5" stroke-width="1"/></svg><img src="img/seal.webp" alt="" width="360" height="360"></span>`;
+const envHTML=()=>`<div class="fh">Das Siegel ist gebrochen.</div><button type="button" class="obj" id="fEnv" aria-label="Den Brief öffnen">${ENV}</button><div class="fh">antippen oder weiterblättern</div>`;
+function finaleHTML(){return `<div class="finale" id="fin" data-mark="fin">${letterOpen?envHTML():`<div class="hrt">${heartSVG()}</div><p class="riddle">${esc(RIDDLE)}</p>
+  <form class="code" id="cf"><div class="words"><input id="c1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Erstes Wort"><input id="c2" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zweites Wort"><input id="c3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Drittes Wort"></div><button class="go" type="submit">Öffnen</button></form>`}</div>`}
+function codeSubmit(f){
+  const ins=[...f.querySelectorAll("input")];
+  if(ins.map(i=>i.value).join("").toLowerCase().replace(/[^a-z]/g,"")!=="loveisblind"){ins.forEach(i=>{i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake")});return}
+  document.activeElement&&document.activeElement.blur();
+  letterOpen=true;store.set("brief","1");
+  eachVariant(24,el=>{const x=el.querySelector(".finale");if(x)x.innerHTML=envHTML()});
+  relayout(true);showMark(24,"fin");
+  const env=document.getElementById("fEnv");if(env)env.focus({preventScroll:true});
+}
+
+/* ======================= Start ======================= */
+function status(){const t=today(),st=document.getElementById("status");
+  if(preview)st.textContent="Vorschau: alle Kapitel offen";
+  else if(t<dDate(1)){const d=Math.round((Date.parse(dDate(1))-Date.parse(t))/864e5);st.textContent=d===1?"Morgen öffnet das erste Kapitel":`Noch ${d} Nächte bis zum ersten Kapitel`}
+  else if(t>dDate(24))st.textContent="Alle Kapitel sind offen";
+  else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)]} Kapitel`}
+function rerender(){status();bookReady=null;if(isClosed)return;ensureBook().then(()=>render(norm(clamp(firstPos(),pos,maxPos()))))}
+status();computeLayout();renderClosed();ensureBook();
+["img/endpaper-star.webp","img/endpaper-page.webp","img/seal-star.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
+(async()=>{try{const u=await claude.use("user");if(u&&await u.isOwner()){preview=true;
+  document.getElementById("owner").hidden=false;
+  const b=document.getElementById("ownerToggle");b.onclick=()=>{preview=!preview;b.textContent=preview?"Als Lea ansehen":"Alle Kapitel zeigen";rerender()};
+  rerender()}}catch(e){}})();
+</script>
+
