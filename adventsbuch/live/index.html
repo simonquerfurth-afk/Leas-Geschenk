@@ -2303,14 +2303,14 @@ function nikoHTML(){if(store.get("niko")==="1")return `<div class="niko"><div cl
 async function nikoSubmit(f){
   const v=i=>f.querySelector("#"+i).value.trim(),er=f.querySelector("#nE");
   if(!v("nN")||!v("nS")||!v("nO")){er.textContent="Bitte alle drei Felder ausfüllen.";return}
-  er.textContent="Wird überbracht …";
   const done=()=>{store.set("niko","1");eachVariant(6,el=>{const x=el.querySelector("form.niko");if(x)x.outerHTML=`<div class="niko" data-mark="niko"><div class="msg">Der Nikolaus weiß Bescheid.</div></div>`});relayout(true);showMark(6,"niko")};
-  // Wer nicht mitschreiben darf (Lea liest über einen Link), schickt die Adresse per WhatsApp
-  try{const db=await claude.use("db");if(db){await db.collection("nikolaus").add({name:v("nN"),strasse:v("nS"),ort:v("nO"),zeit:new Date().toISOString()});done();return}}catch(x){}
-  const t=`Lieber Nikolaus, hier ist meine Adresse:\n${v("nN")}\n${v("nS")}\n${v("nO")}`;
-  const a=document.createElement("a");a.className="send";a.href="https://wa.me/?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener";a.textContent="Per WhatsApp an den Nikolaus";
-  a.addEventListener("click",()=>setTimeout(done,600));
-  er.textContent="Der Nikolaus nimmt Adressen nur per WhatsApp entgegen: ";er.append(a);
+  // Die Adresse geht per E-Mail an den Nikolaus (wer das Buch über einen Link liest, kann in der Seite nichts speichern)
+  const body=`Lieber Nikolaus,\n\nhier ist meine Adresse:\n\n${v("nN")}\n${v("nS")}\n${v("nO")}\n`;
+  const a=document.createElement("a");a.className="send";
+  a.href="mailto:simon.querfurth@gmail.com?subject="+encodeURIComponent("Für den Nikolaus")+"&body="+encodeURIComponent(body);
+  a.target="_blank";a.rel="noopener";a.textContent="Brief an den Nikolaus öffnen";
+  a.addEventListener("click",()=>setTimeout(done,800));
+  er.textContent="Der Nikolaus nimmt Adressen nur per Brief entgegen. ";er.append(a);
 }
 
 /* ======================= Finale ======================= */
