@@ -1658,10 +1658,12 @@ const ART=(()=>{
 })();
 
 /* ======================= Zeit ======================= */
-const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+// Uhrzeit vom Server statt vom Handy: wer die Uhr am Gerät vorstellt, öffnet damit kein Kapitel früher
+let clockOff=0,clockReady=false;
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()+clockOff));
 const dDate=n=>`${YEAR}-12-${String(n).padStart(2,"0")}`;
 let preview=false;
-const isOpen=n=>preview||today()>=dDate(n);
+const isOpen=n=>preview||(clockReady&&today()>=dDate(n));
 
 /* ======================= Hilfen ======================= */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1816,7 +1818,7 @@ function staticHTML(d){
   switch(d.k){
     case"title":return titleHTML();
     case"colophon":return `<div class="pc colophon"><p class="ct">${BOOK_TITLE}</p><p>Erste und einzige Auflage<br>Advent MMXXVI</p></div>`;
-    case"ded":return `<div class="pc dedpage"><p class="ded">Weil du es dir gewünscht hast.<br>Weil es die letzte und beste Gelegenheit dafür war und ich die Idee gut fand.<br>Weil mir klar war: Wenn, dann muss ich es jetzt machen.<br>Weil du mich nicht aufgehalten hast.<br>Und weil ich hoffe, dir damit eine Freude zu bereiten.</p>${SPARK}${d.epi?EPI:""}</div>`;
+    case"ded":return `<div class="pc dedpage"><p class="ded">Weil du es dir gewünscht hast.<br>Weil es die perfekte Gelegenheit dafür war und ich die Idee gut fand, als ich sie endlich begriffen hatte.<br>Weil mir klar war: Wenn, dann muss ich es jetzt machen.<br>Weil du mich nicht aufgehalten hast.<br>Und weil ich hoffe, dir damit eine Freude zu bereiten.</p>${SPARK}${d.epi?EPI:""}</div>`;
     case"epi":return `<div class="pc epipage">${SPARK}${EPI}</div>`;
     case"toc":return tocHTML(d.part);
     case"cover":return coverHTML(d.n);
@@ -2258,9 +2260,13 @@ const ENV=`<span class="env paper"><svg viewBox="0 0 300 200" preserveAspectRati
 const envHTML=()=>`<div class="fh">Das Siegel ist gebrochen.</div><button type="button" class="obj" id="fEnv" aria-label="Den Brief öffnen">${ENV}</button><div class="fh">antippen oder weiterblättern</div>`;
 function finaleHTML(){return `<div class="finale" id="fin" data-mark="fin">${letterOpen?envHTML():`<div class="hrt">${eyeSVG()}</div><p class="riddle">${esc(RIDDLE)}</p>
   <form class="code" id="cf"><div class="words"><input id="c1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Erstes Wort"><input id="c2" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zweites Wort"><input id="c3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Drittes Wort"></div><button class="go" type="submit">Öffnen</button></form>`}</div>`}
-function codeSubmit(f){
+// Lösungswort nur als Prüfsumme hinterlegt, damit es nicht im Quelltext zu lesen ist
+const CODE_SHA="2dbe9a4550fa9ce71a3bbc566df78612896fa7613e028087338d0ce34a9e4847";
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+async function codeSubmit(f){
   const ins=[...f.querySelectorAll("input")];
-  if(ins.map(i=>i.value).join("").toLowerCase().replace(/[^a-z]/g,"")!=="loveisblind"){ins.forEach(i=>{i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake")});return}
+  let ok=false;try{ok=await sha(ins.map(i=>i.value).join("").toLowerCase().replace(/[^a-z]/g,""))===CODE_SHA}catch(e){}
+  if(!ok){ins.forEach(i=>{i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake")});return}
   document.activeElement&&document.activeElement.blur();
   letterOpen=true;store.set("brief","1");
   eachVariant(24,el=>{const x=el.querySelector(".finale");if(x)x.innerHTML=envHTML()});
@@ -2273,9 +2279,10 @@ function status(){const t=today(),st=document.getElementById("status");
   if(preview)st.textContent="Vorschau: alle Kapitel offen";
   else if(t<dDate(1)){const d=Math.round((Date.parse(dDate(1))-Date.parse(t))/864e5);st.textContent=d===1?"Morgen öffnet das erste Kapitel":`Noch ${d} Nächte bis zum ersten Kapitel`}
   else if(t>dDate(24))st.textContent="Alle Kapitel sind offen";
-  else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)]} Kapitel`}
+  else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)].toLowerCase().replace(/s$/,"")} Kapitel`}
 function rerender(){status();bookReady=null;if(isClosed)return;ensureBook().then(()=>render(norm(clamp(firstPos(),pos,maxPos()))))}
 status();computeLayout();renderClosed();ensureBook();
+(async()=>{try{const r=await fetch("img/felt.webp",{method:"HEAD",cache:"no-store"});const d=Date.parse(r.headers.get("date")||"");if(d)clockOff=d-Date.now()}catch(e){}clockReady=true;rerender()})();
 ["img/endpaper-star.webp","img/endpaper-page.webp","img/seal-star.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
 (async()=>{try{const u=await claude.use("user");if(u&&await u.isOwner()){preview=true;
   document.getElementById("owner").hidden=false;
