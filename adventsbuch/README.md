@@ -12,4 +12,4 @@ Benötigt zum Neubauen: Python 3 mit numpy, scipy, Pillow; Node mit Playwright; 
 (IM Fell English SC, Cormorant Garamond, Caveat) aus den npm-Paketen `@fontsource/*` für die lokale Vorschau.
 
 ## live/
-Stand der veröffentlichten Seite (Version 51): `live/index.html` plus die geänderten Bilder (Bordeaux-Samt, Exlibris nur „Lea“, Einband „Die Prinzessin und der Narr“ in sechs Formaten aus `gen/cover_art2.py` + `gen/make_cover.py`). Alle übrigen Dateien liegen im Artifact.
+Stand der veröffentlichten Seite (Version 52): `live/index.html` plus die geänderten Bilder (Bordeaux-Samt, Exlibris nur „Lea“, Einband „Die Prinzessin und der Narr“ in sechs Formaten aus `gen/cover_art2.py` + `gen/make_cover.py`). Alle übrigen Dateien liegen im Artifact.
