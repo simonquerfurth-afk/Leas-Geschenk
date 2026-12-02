@@ -1737,7 +1737,7 @@ let preview=false;
 //    Lieder, die nicht von Simon gesungen sind, kommen nicht ins Buch
 //  - das Bild ist da (Drive: Projekte/Adventskalender/Bilder/<n>.png -> img/bilder/<n>.webp)
 //  - Simon hat den Text überarbeitet und bestätigt
-const FERTIG=new Set([1]);
+const FERTIG=new Set([1,2]);
 const isDue=n=>clockReady&&today()>=dDate(n);
 const isOpen=n=>preview||(isDue(n)&&FERTIG.has(n));
 
@@ -1776,7 +1776,7 @@ const BOOK_TITLE="Die Prinzessin und der Narr";
 // Hochformat: eine Seite (Rücken links). Querformat: Doppelseite. Flaches Querformat (Handy quer): Knöpfe an die Seiten.
 let L=null;
 // Einband in mehreren Formaten (gen/cover_variant.sh); Seitenverhältnis Breite/Höhe = 300/hu
-const COVERS=[[536,"img/cover-536.webp"],[484,"img/cover-484.webp"],[441,"img/cover-441.webp"],[410,"img/cover.webp"],[366,"img/cover-366.webp"],[300,"img/cover-300.webp"]].map(([hu,src])=>({r:300/hu,src,h:Math.round(1200*hu/300)}));
+const COVERS=[[536,"img/cover-536.webp?v=3"],[484,"img/cover-484.webp?v=3"],[441,"img/cover-441.webp?v=3"],[410,"img/cover.webp?v=3"],[366,"img/cover-366.webp?v=3"],[300,"img/cover-300.webp?v=3"]].map(([hu,src])=>({r:300/hu,src,h:Math.round(1200*hu/300)}));
 function computeLayout(){
   const vw=innerWidth,vh=innerHeight,spread=vw>=560&&vw>vh*1.08,side=spread&&vh<620,B=document.body.classList;
   B.toggle("m-spread",spread);B.toggle("m-single",!spread);B.toggle("m-side",side);
@@ -2082,7 +2082,7 @@ function renderClosed(){
     <div class="backboard" aria-hidden="true"></div><div class="block" aria-hidden="true"></div>
     <div class="under" aria-hidden="true"><div class="pg r">${titleHTML()}</div></div>
     <img class="ribbon" src="img/ribbon-gold.webp" alt="" width="360" height="236">
-    <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Die Prinzessin und der Narr, für Lea"><span class="face front"><img src="${L.cover.src}" alt="" width="1200" height="${L.cover.h}" fetchpriority="high"></span><span class="face back"><img src="img/endpaper-star.webp" alt="" width="900" height="1230" decoding="async"></span></button>
+    <button type="button" class="cover3d" id="cover" aria-label="Das Buch öffnen: Die Prinzessin und der Narr, ein Herbst-Märchen"><span class="face front"><img src="${L.cover.src}" alt="" width="1200" height="${L.cover.h}" fetchpriority="high"></span><span class="face back"><img src="img/endpaper-star.webp" alt="" width="900" height="1230" decoding="async"></span></button>
     <div class="hint" id="hint">antippen zum Öffnen</div></div></div>`;
   document.getElementById("cover").onclick=openBook;
   if(!clothGone)velvet();
