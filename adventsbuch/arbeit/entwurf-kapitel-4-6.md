@@ -5,7 +5,7 @@ Das Telefonat selbst steht nicht im Chat; Inhalt nach Simons Schilderung.
 
 ---
 
-## Kapitel 4 · Frage für einen Freund
+## Kapitel 4 · (Titel offen)
 Montag, 5., und Dienstag, 6. Oktober · kein Lied
 
 Im wirklichen Leben hieß der Gallier Simon und leitete einen Laden in Freiburg. Die Prinzessin hieß Lea und lebte mit ihrer Familie in der Pfalz. Am Montag hatte der Alltag die beiden wieder, und keiner kam darin so richtig zurecht.
@@ -75,9 +75,11 @@ Am nächsten Morgen grüßte er sie vom Fahrrad aus, das Handy um den Hals gehä
 
 Dann war es so weit. Er sagte seinem Team, dass er ein wichtiges Telefonat führen müsse und nicht gestört werden wolle, und rief sie vom Büro aus an. Beide waren nervös, und sie hatte sich vorher zurechtgelegt, was sie sagen wollte. Er lief die ganze Zeit im Büro auf und ab. Draußen sprang sein Kollege Maxi an die Tür, als jemand hineinwollte, und hielt ihn auf.
 
-Er versuchte zu erklären, was diese Begegnung für ihn war: ein Scheinwerfer, der plötzlich auf die Stellen in seinem Leben fiel, an denen gerade große Sehnsucht herrschte. Ihm war klar, dass sie dabei auch eine Projektionsfläche war. Und dann sagte er etwas, das ihm schwerfiel. Vernünftig wäre es wahrscheinlich, den Kontakt zu beenden. Er wisse nur, dass er das eigentlich nicht wolle. Deshalb legte er die Entscheidung in ihre Hände, weil er sie selbst nicht treffen konnte.
+Er versuchte, seine Sicht zu erklären, was das alles wirklich für ihn war: ein Scheinwerfer, der plötzlich auf die Stellen in seinem Leben fiel, an denen gerade große Sehnsucht herrschte. Ihm war klar, dass sie dabei auch eine Projektionsfläche war. Und dann sagte er etwas, das ihm schwerfiel. Vernünftig wäre es wahrscheinlich, den Kontakt zu beenden. Er wisse nur, dass er das eigentlich nicht wolle. Deshalb legte er die Entscheidung in ihre Hände, weil er sie selbst nicht treffen konnte.
 
-Sie wollte den Kontakt nicht beenden. Für einen Moment hatte sie sogar Angst gehabt, dass er es tun würde. Er sagte, er wisse nicht, was irgendwann einmal sein werde. Aber im Moment sehe er keinen Grund, das hier zu beenden.
+Am anderen Ende wurde es still. Absolut still. Er konnte ihr Schweigen durch den Hörer hören, und das war krass.
+
+Dann sagte sie, dass sie den Kontakt nicht beenden wolle. Für einen Moment, glaubte er, hatte sie sogar Angst gehabt, dass er es tun würde. Er sagte, er wisse nicht, was irgendwann einmal sein werde. Aber im Moment sehe er keinen Grund, das hier zu beenden.
 
 L> Ich bin irgendwie froh, wie das Gespräch war, so offen und ehrlich. Dass wir da so im selben Boot sitzen …
 
