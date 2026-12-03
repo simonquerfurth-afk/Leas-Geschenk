@@ -554,7 +554,7 @@ S> Sowas kannst du mir doch nicht sagen … Ich hätte mich nicht gewehrt. … D
 
 Die leichte Unterhaltungskost hielt also nicht mal einen ganzen Tag.`},
 
-5:{art:"feuer",bild:"img/bilder/5.webp",title:"Am Feuer. Neben dir.",date:"Dienstag, 6., bis Freitag, 9. Oktober",song:{t:"Vielleicht, vielleicht!",by:"gesungen von Simon, 9. Oktober",src:"audio/lied-0910.mp3"},text:
+5:{art:"feuer",bild:"img/bilder/5.webp",title:"Am Feuer. Neben dir.",date:"Dienstag, 6., bis Freitag, 9. Oktober",song:{t:"Vielleicht, vielleicht!",by:"gesungen von Simon, 9. Oktober",src:"audio/vielleicht-2.mp3"},text:
 `Am Dienstag zerhackte sie einen Kürbis, der das nicht verdient hatte. „Aber es ist therapeutisch“, schrieb sie, und dann:
 
 L> Ihr habt mir die Freude an Musik gezeigt, da hat echt mein Herz getanzt.
@@ -572,10 +572,6 @@ S> Und ja, ich liebe massieren.
 In einer ihrer langen Sprachnachrichten an diesem Abend hielt sie kurz inne. Sie müsse sich gerade zurückhalten, sagte sie, mit dem, was sie sagen würde, wenn sie beide jetzt in einer ganz offenen Kennenlernen-Situation wären. Das waren sie nicht, und beide wussten es. Normalerweise hätte man sich jetzt getroffen und geschaut, ob es passt. Bei ihnen ging das nicht. Also lernten sie sich eben anders kennen, in Nachrichten und Sprachnachrichten, Stück für Stück.
 
 L> Ich finde es einfach gerade schön, einfach offen dich kennenzulernen.
-
-Und als er erzählte, dass er drei Jahre im Verein Tischkicker gespielt hatte, schrieb sie:
-
-L> Aber ich werde nie Tischkicker gegen dich spielen, nur mit dir 😂
 
 Kurz nach Mitternacht kam noch eine Nachricht:
 
@@ -1805,7 +1801,7 @@ let preview=false;
 //    Lieder, die nicht von Simon gesungen sind, kommen nicht ins Buch
 //  - das Bild ist da (Drive: Projekte/Adventskalender/Bilder/<n>.png -> img/bilder/<n>.webp)
 //  - Simon hat den Text überarbeitet und bestätigt
-const FERTIG=new Set([1,2,3]);
+const FERTIG=new Set([1,2,3,4,5]);
 const isDue=n=>clockReady&&today()>=dDate(n);
 const isOpen=n=>preview||(isDue(n)&&FERTIG.has(n));
 
