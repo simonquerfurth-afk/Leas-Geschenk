@@ -12,12 +12,12 @@ Benötigt zum Neubauen: Python 3 mit numpy, scipy, Pillow; Node mit Playwright; 
 (IM Fell English SC, Cormorant Garamond, Caveat) aus den npm-Paketen `@fontsource/*` für die lokale Vorschau.
 
 ## live/
-Stand der veröffentlichten Seite (Version 79): `live/index.html` plus die geänderten Bilder (Bordeaux-Samt, Exlibris nur „Lea“, Einband „Die Prinzessin und der Narr“ in sechs Formaten aus `gen/cover_art3.py` (Tarot-Fächer) + `gen/make_cover.py`). Alle übrigen Dateien liegen im Artifact.
+Stand der veröffentlichten Seite (Version 80): `live/index.html` plus die geänderten Bilder (Bordeaux-Samt, Exlibris nur „Lea“, Einband „Die Prinzessin und der Narr“ in sechs Formaten aus `gen/cover_art3.py` (Tarot-Fächer) + `gen/make_cover.py`). Alle übrigen Dateien liegen im Artifact.
 
 Freigabe: Ein Kapitel öffnet sich nur, wenn sein Tag erreicht ist **und** seine Nummer in `FERTIG` steht
 (`live/index.html`, `const FERTIG=new Set([...])`). Freigegeben: 1, 2, 3.
 Eingetragen wird ein Kapitel erst, wenn alle Lieder dahinter in der neuen Aufnahme vorliegen (Drive: Musik/AdvKalLB/Weltlich bzw. Fianna;
 nur Lieder, die Simon selbst singt), das Bild da ist (Drive: Projekte/Adventskalender/Bilder/<n>.png → `live/img/bilder/<n>.webp`,
 zugeschnitten, 1400 px breit, in Tintenfarbe #2e2118) und Simon den Text bestätigt hat.
-Bilder vorhanden: 1–5 (aufbereitet mit `gen/make_bild.py <png> <webp> <vorschau.png>`). Kapitel 2 ist am 2. Dezember freigegeben worden (neue Aufnahme „She was the Prize“: audio/she-was-the-prize-2.mp3, liegt nur im Artifact).
+Bilder vorhanden: 1, 2, 3, 5 (Lagerfeuer), 6 (Widder); Kapitel 4 braucht noch ein Bild und zeigt bis dahin die Kürbis-Vignette. Seit Version 80 sind die Kapitel 4–6 neu aufgeteilt (4 Kennenlernen, 5 Telefonat/Am Feuer, 6 Widderfrau mit der Flirterei nach der Hochzeit), die alten Kapitel 6–9 sind 7–10, und das Zentralregister steht vollständig in Kapitel 20. Bilder (aufbereitet mit `gen/make_bild.py <png> <webp> <vorschau.png>`). Kapitel 2 ist am 2. Dezember freigegeben worden (neue Aufnahme „She was the Prize“: audio/she-was-the-prize-2.mp3, liegt nur im Artifact).
 `live/audio/wicked-game.mp3` (Liederbuch, zweiter Teil) liegt zusätzlich hier, weil es sonst nirgends gesichert ist.
