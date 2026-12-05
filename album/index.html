@@ -23,26 +23,28 @@ h1{font:400 clamp(40px,6vw,58px)/1.02 var(--ft);letter-spacing:-.01em;margin:0}
 .who{all:unset;cursor:pointer;font-size:.9em;color:var(--soft);border-bottom:1px solid var(--line);padding:2px 0}
 .who:hover{color:var(--gold-hi)}
 .who:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
-.fig{position:relative;margin:20px 0 0;aspect-ratio:640/520;max-width:600px}
+.fig{position:relative;margin:20px 0 0;aspect-ratio:1/1;max-width:500px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
-#disc{transform:translateX(60px);transition:transform 1.2s cubic-bezier(.3,.1,.2,1)}
-.spin #disc{transform:translateX(118px)}
-.spin #discTurn{animation:turn 6s linear infinite;transform-box:fill-box;transform-origin:center}
-@keyframes turn{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin #discTurn{animation:none}#disc{transition:none}}
-.player{margin-top:20px;background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.np{display:flex;align-items:center;gap:12px}
-.np .what{flex:1}
-.np .t{font:500 1.12em/1.15 var(--fb)}
-.np .s{font-size:.8em;color:#6a5541;line-height:1.3}
-.ctl{display:flex;gap:6px;flex:none}
-.ctl button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:transparent;display:grid;place-items:center}
-.ctl button:hover{background:rgba(108,34,48,.1)}
-.ctl .main{background:var(--wax);color:#f6e6cf}
-.ctl .main:hover{background:#82293a}
+.player{margin-top:22px;max-width:500px;background:linear-gradient(180deg,#3a1720,#24100f);border:1px solid rgba(210,171,85,.55);outline:1px solid rgba(210,171,85,.25);outline-offset:-7px;border-radius:4px;padding:18px 20px 16px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.np{display:flex;align-items:center;gap:14px}
+.np .no{flex:none;width:40px;height:40px;margin:4px 6px 4px 8px;display:grid;place-items:center;font:400 1.05em var(--ft);color:var(--gold-hi);border:1px solid rgba(210,171,85,.6);transform:rotate(45deg)}
+.np .no span{transform:rotate(-45deg)}
+.np .what{flex:1;padding-left:4px}
+.np .t{font:400 1.25em/1.15 var(--ft);color:var(--paper)}
+.np .s{font-size:.82em;color:var(--soft);line-height:1.3;font-style:italic}
+.ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:14px}
+.ctl button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:transparent;color:var(--gold-hi);display:grid;place-items:center}
+.ctl button:hover{background:rgba(210,171,85,.12)}
+.ctl .main{width:62px;height:62px;background:linear-gradient(180deg,#f0d488,#b88d3b);color:#2a1410;box-shadow:0 2px 0 rgba(255,255,255,.25) inset,0 6px 16px rgba(0,0,0,.4)}
+.ctl .main:hover{background:linear-gradient(180deg,#f6dc96,#c49a45)}
 .ctl svg{width:18px;height:18px;fill:currentColor}
-.seek{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.75em;color:#6a5541;font-variant-numeric:tabular-nums}
-.seek input{flex:1;accent-color:var(--wax);height:22px;margin:0}
+.ctl .main svg{width:24px;height:24px}
+.seek{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:.75em;color:var(--soft);font-variant-numeric:tabular-nums}
+.seek input{--p:0%;flex:1;-webkit-appearance:none;appearance:none;height:24px;margin:0;background:transparent;cursor:pointer}
+.seek input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold-hi) var(--p),rgba(210,171,85,.25) var(--p))}
+.seek input::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold-hi) var(--p),rgba(210,171,85,.25) var(--p))}
+.seek input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;background:var(--gold-hi);border:0;transform:rotate(45deg)}
+.seek input::-moz-range-thumb{width:12px;height:12px;background:var(--gold-hi);border:0;border-radius:0;transform:rotate(45deg)}
 .side{margin:0 0 30px}
 .side h2{font:400 1.55em/1.1 var(--ft);margin:0;color:var(--gold-hi);display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap}
 .side h2 small{font:400 .55em var(--fb);color:var(--soft);font-style:italic}
@@ -62,7 +64,6 @@ li{counter-increment:n}
 .tr.cur{background:rgba(210,171,85,.12)}
 .tr.cur .t{color:var(--gold-hi)}
 .tr.cur::before{content:"♪";color:var(--gold-hi)}
-.foot{font-family:Caveat,cursive;font-size:1.3em;color:var(--soft);margin:8px 0 0;line-height:1.25}
 /* Steckbrief */
 .sb{grid-column:1/-1;background:#efe2c2;color:var(--ink);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:clamp(20px,4vw,44px);position:relative;border:1px solid #c9b07a;outline:1px solid var(--wax);outline-offset:-10px}
 .sb h2{font:400 clamp(30px,4.4vw,44px)/1.05 var(--ft);margin:0;color:var(--wax)}
@@ -84,7 +85,7 @@ dd{margin:0;line-height:1.35}
     <h1>Love is Blind</h1>
     <div class="by"><span class="artist">Harlekin</span><button type="button" class="who" id="who" aria-expanded="false" aria-controls="sb">Wer ist Harlekin?</button></div>
     <div class="fig" id="fig" aria-hidden="true">
-      <svg viewBox="0 0 640 520">
+      <svg viewBox="0 0 520 520">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d488"/><stop offset=".55" stop-color="#c79c45"/><stop offset="1" stop-color="#9a7430"/></linearGradient>
           <radialGradient id="vinyl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d1a18"/><stop offset=".97" stop-color="#0b0a09"/><stop offset="1" stop-color="#2a2420"/></radialGradient>
@@ -94,18 +95,6 @@ dd{margin:0;line-height:1.35}
           <pattern id="l" width="256" height="256" patternUnits="userSpaceOnUse"><image href="img/leather.webp" width="256" height="256"/></pattern>
           <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity=".5"/></filter>
         </defs>
-        <g id="disc">
-          <g id="discTurn">
-            <circle cx="240" cy="260" r="236" fill="url(#vinyl)"/>
-            <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".05"></g>
-            <circle cx="240" cy="260" r="80" fill="url(#ml)"/>
-            <circle cx="240" cy="260" r="80" fill="none" stroke="#d2ab55" stroke-width="1.5"/>
-            <circle cx="240" cy="260" r="30" fill="#efe2c2"/>
-            <text x="240" y="264" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="11" fill="#6c2230">Love is Blind</text>
-            <circle cx="240" cy="260" r="4" fill="#16100c"/>
-          </g>
-          <circle cx="240" cy="260" r="236" fill="url(#sheen)"/>
-        </g>
         <g id="sleeve">
           <rect width="520" height="520" fill="url(#m)"/>
           <path d="M520 110V520H0V400Z" fill="#5c1a26"/>
@@ -119,20 +108,19 @@ dd{margin:0;line-height:1.35}
           <text x="260" y="274" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="24" fill="#2e2118">Love is Blind</text>
           <path d="M214 286H306" stroke="#6c2230" stroke-width=".8"/>
           <text x="260" y="324" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="34" fill="#6c2230">Harlekin</text>
-          <text x="500" y="44" text-anchor="end" font-family="IM Fell English SC, Georgia, serif" font-size="15" fill="#f2e5c7" style="paint-order:stroke" stroke="#241611" stroke-width="3">Anderswelt</text>
-          <text x="20" y="492" font-family="IM Fell English SC, Georgia, serif" font-size="15" fill="#e8c873">Dieswelt</text>
+          <text transform="translate(47.2 404.6) rotate(-29.15)" font-family="IM Fell English SC, Georgia, serif" font-size="17" letter-spacing="2" fill="#e8c873">Dieswelt</text>
+          <text transform="translate(480.7 114.7) rotate(150.85)" font-family="IM Fell English SC, Georgia, serif" font-size="17" letter-spacing="2" fill="#f0d488" stroke="#1e130d" stroke-width="3.2" style="paint-order:stroke">Anderswelt</text>
           <rect width="520" height="520" fill="none" stroke="#000" stroke-opacity=".4"/>
         </g>
       </svg>
     </div>
     <div class="player" id="player">
-      <div class="np">
-        <div class="what"><div class="t" id="npT">Bereit</div><div class="s" id="npS">Tippe auf ein Lied oder auf Abspielen</div></div>
-        <div class="ctl">
-          <button type="button" id="prev" aria-label="Vorheriges Lied"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-          <button type="button" id="pp" class="main" aria-label="Abspielen"><svg viewBox="0 0 24 24" id="ppI"><path d="M7 4v16l13-8z"/></svg></button>
-          <button type="button" id="next" aria-label="Nächstes Lied"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-        </div>
+      <div class="np"><div class="no" aria-hidden="true"><span id="npN">♪</span></div>
+        <div class="what"><div class="t" id="npT">Love is Blind</div><div class="s" id="npS">Tippe auf Abspielen oder auf ein Lied</div></div></div>
+      <div class="ctl">
+        <button type="button" id="prev" aria-label="Vorheriges Lied"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button type="button" id="pp" class="main" aria-label="Abspielen"><svg viewBox="0 0 24 24" id="ppI"><path d="M8 4v16l12-8z"/></svg></button>
+        <button type="button" id="next" aria-label="Nächstes Lied"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
       </div>
       <div class="seek"><span id="cur">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Position im Lied"><span id="dur">0:00</span></div>
     </div>
@@ -204,23 +192,22 @@ const PLAY=ALL.filter(t=>t.src);
 const $=id=>document.getElementById(id);
 const au=$("au");let cur=-1,seeking=false;
 $("eye").innerHTML=EYE;
-{let g="";for(let r=88;r<232;r+=5)g+=`<circle cx="240" cy="260" r="${r}"/>`;$("grooves").innerHTML=g}
 
 $("sides").innerHTML=SIDES.map(s=>{const done=s.tracks.filter(t=>t.src).length;
  return `<section class="side"><h2>${esc(s.name)} · ${esc(s.title)}<small>${done} von ${s.tracks.length} aufgenommen</small></h2><p class="intro">${esc(s.intro)}</p><ol>${s.tracks.map(t=>{const i=ALL.indexOf(t);
-  return `<li><button type="button" class="tr ${t.src?"ready":"wait"}" data-i="${i}" ${t.src?"":'aria-disabled="true"'}><span><span class="t">${esc(t.t)}</span>${t.by?`<span class="a">${esc(t.by)}</span>`:""}</span><span class="st">${t.src?"anhören":"folgt bald"}</span></button></li>`}).join("")}</ol></section>`}).join("")
- +`<p class="foot">Keine Meisterstücke. Aber jedes davon für dich.</p>`;
+  return `<li><button type="button" class="tr ${t.src?"ready":"wait"}" data-i="${i}" ${t.src?"":'aria-disabled="true"'}><span><span class="t">${esc(t.t)}</span>${t.by?`<span class="a">${esc(t.by)}</span>`:""}</span><span class="st">${t.src?"anhören":"folgt bald"}</span></button></li>`}).join("")}</ol></section>`}).join("");
 
 function showSB(on){$("sb").hidden=!on;$("who").setAttribute("aria-expanded",on);if(on){$("sb").scrollIntoView({behavior:"smooth",block:"start"});$("sbX").focus({preventScroll:true})}else $("who").focus({preventScroll:true})}
 $("who").onclick=()=>showSB($("sb").hidden);
 $("sbX").onclick=()=>showSB(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sb").hidden)showSB(false)});
 
+const bar=()=>$("pos").style.setProperty("--p",$("pos").value/10+"%");
 const fmt=s=>!isFinite(s)?"0:00":Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 function mark(){document.querySelectorAll(".tr").forEach(b=>b.classList.toggle("cur",cur>=0&&+b.dataset.i===ALL.indexOf(PLAY[cur])))}
-function setPP(on){$("ppI").innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$("pp").setAttribute("aria-label",on?"Pause":"Abspielen");$("fig").classList.toggle("spin",on)}
+function setPP(on){$("ppI").innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M8 4v16l12-8z"/>';$("pp").setAttribute("aria-label",on?"Pause":"Abspielen")}
 function load(k){if(!PLAY.length)return;cur=(k+PLAY.length)%PLAY.length;const t=PLAY[cur];au.src=t.src;
- $("npT").textContent=t.t;$("npS").textContent=t.side.name+" · "+t.side.title+(t.by?" · "+t.by:"");mark();
+ $("npT").textContent=t.t;$("npS").textContent=t.side.title+(t.by?" · "+t.by:"");$("npN").textContent=(t.side===SIDES[0]?"A":"B")+(t.side.tracks.indexOf(t)+1);mark();
  if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:"Harlekin",album:"Love is Blind"})}catch(e){}}}
 function play(k){if(k!==undefined)load(k);else if(cur<0)load(0);au.play().catch(()=>setPP(false))}
 $("pp").onclick=()=>{if(au.paused||cur<0)play();else au.pause()};
@@ -232,8 +219,8 @@ au.addEventListener("play",()=>setPP(true));
 au.addEventListener("pause",()=>setPP(false));
 au.addEventListener("ended",()=>{if(cur<PLAY.length-1)play(cur+1);else setPP(false)});
 au.addEventListener("loadedmetadata",()=>{$("dur").textContent=fmt(au.duration)});
-au.addEventListener("timeupdate",()=>{$("cur").textContent=fmt(au.currentTime);if(au.duration&&!seeking)$("pos").value=Math.round(au.currentTime/au.duration*1000)});
-$("pos").addEventListener("input",()=>{seeking=true;if(au.duration)$("cur").textContent=fmt(au.duration*$("pos").value/1000)});
+au.addEventListener("timeupdate",()=>{$("cur").textContent=fmt(au.currentTime);if(au.duration&&!seeking){$("pos").value=Math.round(au.currentTime/au.duration*1000);bar()}});
+$("pos").addEventListener("input",()=>{seeking=true;bar();if(au.duration)$("cur").textContent=fmt(au.duration*$("pos").value/1000)});
 $("pos").addEventListener("change",()=>{if(au.duration)au.currentTime=au.duration*$("pos").value/1000;seeking=false});
 if("mediaSession" in navigator){try{navigator.mediaSession.setActionHandler("nexttrack",()=>play(cur+1));navigator.mediaSession.setActionHandler("previoustrack",()=>play(cur-1))}catch(e){}}
 }
