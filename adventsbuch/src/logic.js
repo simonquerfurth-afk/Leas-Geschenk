@@ -278,7 +278,7 @@ const roman=n=>{let r="";for(const [v,c] of [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],
 // Siegel: ab dem Datum zu brechen; einmal gebrochen bleibt es offen (auf diesem Gerät). Das Buch endet am ersten ganzen Siegel.
 const isBroken=n=>store.get("siegel"+n)==="1";
 const readable=n=>isOpen(n)&&isBroken(n);
-function sections(){const s=[];for(let n=1;n<=24;n++){if(!readable(n))break;s.push("ch"+n)}if(letterOpen&&readable(24))s.push("letter");return s}
+function sections(){const s=[];for(let n=1;n<=24;n++){if(!readable(n))break;s.push("ch"+n)}return s}
 function secTitle(sec){return sec==="letter"?"":door(secN(sec)).title}
 // selbst gemalte Bilder: im Kapitel bild:"img/bilder/…" angeben, sonst die Tuschezeichnung art:"…"
 const vigHTML=n=>{const d=door(n);return d.bild?`<img class="handbild" src="${esc(d.bild)}" alt="" decoding="async">`:vigSVG(n)};
@@ -287,7 +287,7 @@ function makeFlow(sec){
   if(sec==="letter"){el.classList.add("letterbox");
     el.innerHTML=`<div class="letter" id="ltr" tabindex="-1" aria-label="Brief">${LETTER.split(/\n\s*\n/).map(p=>p.startsWith("~ ")?`<p class="sig">${esc(p.slice(2))}</p>`:`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div><i class="endmark"></i>`;return el}
   const n=secN(sec),d=door(n);
-  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.album?albumHTML():""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
+  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
   return el;
 }
 // Text eines Kapitels ändern (z. B. nach dem Absenden eines Formulars); danach neu vermessen
@@ -748,7 +748,6 @@ function songHTML(sg,n){const k="s"+n;
 }
 // Liederbuch in Teilen: teil 1 = Lieder der Fianna, teil 2 = übrige; die Nummer i bleibt der Schlüssel des Abspielers
 const ALBUM_URL="https://claude.ai/artifact/26UQW5hit6iBMJRaaiSZgm";
-function albumHTML(){return `<a class="albumlink" href="${ALBUM_URL}" target="_blank" rel="noopener"><span class="al1">Love is Blind</span><span class="al2">Alle Lieder aus diesem Buch als Album, zum Hören ohne Buch</span></a>`}
 function playlistHTML(part){return `<ol class="songbook">${PLAYLIST.map((p,i)=>{if(part!==true&&p.teil!==part)return"";const k="pl"+i,src=p.src||(p.f?`audio/lb/${p.f}.mp3`:"");if(src){SRC[k]=src;SONGT[k]=p.t}
   return `<li>${src?`<button type="button" class="play sm" data-audio="${k}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${src?`<div class="bar"><i data-bar="${k}"></i></div>`:""}</div></li>`}).join("")}</ol>`}
 const allQ=s=>document.querySelectorAll(s);
@@ -801,7 +800,12 @@ const ENV=`<span class="env paper"><svg viewBox="0 0 300 200" preserveAspectRati
   <path d="M1 199L150 94L299 199" fill="none" stroke="#8a6a3c" stroke-opacity=".38" stroke-width="1.2"/>
   <path d="M1 3L150 116L299 3" fill="none" stroke="#3a2612" stroke-opacity=".16" stroke-width="5"/>
   <path d="M0 0H300L150 113Z" fill="url(#flapG)"/><path d="M0 0L150 113L300 0" fill="none" stroke="#7e5c32" stroke-opacity=".5" stroke-width="1"/></svg><img src="img/seal.webp" alt="" width="360" height="360"></span>`;
-const envHTML=()=>`<div class="fh">Das Siegel ist gebrochen.</div><button type="button" class="obj" id="fEnv" aria-label="Den Brief öffnen">${ENV}</button><div class="fh">antippen oder weiterblättern</div>`;
+const REC=`<span class="rec"><svg viewBox="0 0 300 200" aria-hidden="true"><defs><linearGradient id="recG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d488"/><stop offset="1" stop-color="#9a7430"/></linearGradient></defs>
+  <g class="rec-disc"><circle cx="150" cy="100" r="92" fill="#120f0d"/><circle cx="150" cy="100" r="92" fill="none" stroke="#3a322c" stroke-width="1"/>${[70,60,50,40].map(r=>`<circle cx="150" cy="100" r="${r}" fill="none" stroke="#fff" stroke-opacity=".06"/>`).join("")}<circle cx="150" cy="100" r="28" fill="#7a2230"/><circle cx="150" cy="100" r="3" fill="#120f0d"/></g>
+  <rect x="28" y="4" width="192" height="192" rx="3" fill="#5c1a26"/><rect x="38" y="14" width="172" height="172" fill="none" stroke="url(#recG)" stroke-width="1.4"/>
+  <g transform="translate(124 86) scale(1.9)">${EYE_SVG.replaceAll("{C}","#e0bd6a")}</g>
+  <text x="124" y="166" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="17" fill="#e0bd6a">Love is Blind</text></svg></span>`;
+const envHTML=()=>`<div class="fh">Das Siegel ist gebrochen.</div><a class="obj" id="fAlb" href="${ALBUM_URL}" target="_blank" rel="noopener" aria-label="Das Album Love is Blind öffnen">${REC}</a><div class="fh">Antippen und anhören.</div>`;
 function finaleHTML(){return `<div class="finale" id="fin" data-mark="fin">${letterOpen?envHTML():`<div class="hrt">${eyeSVG()}</div><p class="riddle">${esc(RIDDLE)}</p>
   <form class="code" id="cf"><div class="words"><input id="c1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Erstes Wort"><input id="c2" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zweites Wort"><input id="c3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Drittes Wort"></div><button class="go" type="submit">Öffnen</button></form>`}</div>`}
 // Lösungswort nur als Prüfsumme hinterlegt, damit es nicht im Quelltext zu lesen ist
@@ -815,7 +819,7 @@ async function codeSubmit(f){
   letterOpen=true;store.set("brief","1");
   eachVariant(24,el=>{const x=el.querySelector(".finale");if(x)x.innerHTML=envHTML()});
   relayout(true);showMark(24,"fin");
-  const env=document.getElementById("fEnv");if(env)env.focus({preventScroll:true});
+  const alb=document.getElementById("fAlb");if(alb)alb.focus({preventScroll:true});
 }
 
 /* ======================= Start ======================= */

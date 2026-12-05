@@ -1146,7 +1146,7 @@ S> Ab übermorgen ist die Anmeldung für den Auszug aus dem Winterlager für Gä
 
 Es war leiser geworden. Aber es war nicht still.`},
 
-24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,album:true,finale:true,text:
+24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
 `Liebe Lea,
 
 ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Dreiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
@@ -1173,7 +1173,7 @@ Du hast es bestimmt längst geahnt. Ich war nie unbeteiligt. Ich habe nur eine W
 
 Wie diese Geschichte weitergeht, weiß ich nicht. Das ist das Ehrlichste, was ein Erzähler sagen kann, und vielleicht auch das Schönste. Eine Geschichte, deren Ende man kennt, kann man nur noch lesen. Eine, deren Ende offen ist, lebt man.
 
-Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dieses Kapitels liegt noch ein Brief an dich, ganz ohne Erzähler. Er ist versiegelt.
+Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dieses Kapitels liegt noch etwas für dich, ganz ohne Erzähler. Es ist versiegelt.
 
 Danke, dass ich unsere Geschichte erzählen durfte.
 
@@ -1184,8 +1184,10 @@ const PLAYLIST=[
  {d:"traditionell, bretonisch",t:"Tri Martolod",n:"Aufnahme folgt",teil:1},
  {d:"zum ersten Mal für sie gespielt, auf der Brettwalda",t:"She was the Prize",src:"audio/she-was-the-prize-2.mp3",teil:1},
  {d:"traditionell, irisch",t:"Star of the County Down",n:"Aufnahme folgt",teil:1},
+ {d:"Seán McCarthy",t:"Step It Out Mary",n:"Aufnahme folgt",teil:1},
  {d:"„Und für dich zum Üben“",t:"Kan an Kann",n:"Aufnahme folgt",teil:1},
  {d:"Peter Bellamy, nach Kipling",t:"Oak and Ash and Thorn",n:"Aufnahme folgt",teil:1},
+ {d:"Jimmy MacCarthy",t:"Ride On",n:"Aufnahme folgt",teil:1},
  {d:"Bobby Sands",t:"Back Home in Derry",n:"Aufnahme folgt",teil:1},
  {d:"Gaelic Storm",t:"Heart of the Ocean",n:"Aufnahme folgt",teil:1},
  {d:"Pete St. John",t:"The Fields of Athenry",n:"Aufnahme folgt",teil:1},
@@ -1215,20 +1217,4 @@ In der Liebe will sie Echtheit, Leidenschaft und jemanden, der mit ihrem Tempo m
 const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
 const YEAR=2026;
 const RIDDLE="Wir haben uns gesehen, bevor wir uns kannten. Kennengelernt haben wir uns erst, als wir einander nicht mehr sehen konnten.";
-const LETTER=`Liebe Lea,
-
-wir haben uns gesehen, bevor wir uns kannten. Drei Tage Brettwalda, eine Prinzessin, ein Gallier, ein Lied, das ich dir vorgespielt habe. Kennengelernt habe ich dich erst danach, als ich dich nicht mehr sehen konnte: in Sprachnachrichten vom Fahrrad, in Nachrichten um zwei Uhr nachts, in deinen Fragen und in deinem Lachen. Love is blind, sagt man. Bei uns war es fast umgekehrt. Erst als ich dich nicht mehr sehen konnte, habe ich dich richtig gesehen.
-
-Im Oktober habe ich dir geschrieben: Entweder bin ich ein Narr oder verliebt in dich. Oder ein Narr, der verliebt in dich ist. Heute weiß ich es genauer. Ich habe mich in dich verliebt. In dein Lächeln, das ich so sehr an dir liebe. In deine Ehrlichkeit, die bei dir nie eine Ausnahme ist. In deine Fragen, die mich manchmal umhauen. In die Art, wie du mit deinen Kindern bist und wie du von deinem kleinen Wunder sprichst.
-
-Du hast mir in meinem Leben gefehlt. Das habe ich dir in der Nacht geschrieben, in der du mir von der hauchzarten Linie erzählt hast, und es stimmt bis heute. Unglaublich, was mir entgangen wäre, wenn ich nicht auf dieser Con gewesen wäre.
-
-Du hast mal gesagt, eigentlich müsste man ein Buch anfangen und alles aufschreiben. Ich habe es angefangen. Mit Füller, ein Satz für jeden Tag, so gut ich es geschafft habe. Es ist nicht fertig. Aber vielleicht ist genau das das Schönste daran: Es ist noch Platz.
-
-Ich weiß nicht, was das Leben mit uns vorhat und wann wir uns wiedersehen. Ich will dir nichts versprechen, was ich nicht halten kann. Aber eines kann ich dir sagen: Ich warte auf dich. Egal, wann es passiert. Wenn es dauert, dann dauert es. Lieber einen Moment mit dir als eine Ewigkeit ohne dich.
-
-Und bis dahin trage ich dich in Gedanken hin, wo immer du hinwillst. Und wenn es nur ein paar Stunden sind.
-
-Frohe Weihnachten, meine Liebe.
-
-~ Dein Simon`;
+const LETTER="";

@@ -195,9 +195,10 @@ body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:tran
 .flow .ps{font-style:italic;font-size:.92em;color:var(--ink-soft);margin-top:1.2em}
 .flow.brief > p:first-child{font-family:var(--f-hand);font-size:1.4em;text-align:left}
 .flow.brief > p:first-child::first-letter{float:none;font:inherit;padding:0;color:inherit}
-.albumlink{display:block;margin:1.4em auto 0;max-width:22em;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--gold);border-radius:4px;padding:.6em .8em;background:rgba(201,162,74,.12);break-inside:avoid}
-.albumlink .al1{display:block;font-family:var(--f-title);font-size:1.15em;color:var(--wax)}
-.albumlink .al2{display:block;font-size:.85em;color:var(--ink-soft);line-height:1.3}
+.rec{display:block;width:min(260px,calc(var(--tw) * .85),calc(var(--th) * .5));aspect-ratio:3/2}
+.rec svg{width:100%;height:100%;display:block;overflow:visible}
+.rec-disc{transform:translateX(18px);transition:transform 1s cubic-bezier(.3,.1,.2,1)}
+.obj:hover .rec-disc,.obj:focus-visible .rec-disc{transform:translateX(58px)}
 .fin-orn{display:flex;justify-content:center;color:#a8823c;margin-top:.4em;break-inside:avoid}
 
 /* Kapitelanfang: immer auf einer rechten Seite, mit kleinem Bild */
@@ -1550,7 +1551,7 @@ S> Ab übermorgen ist die Anmeldung für den Auszug aus dem Winterlager für Gä
 
 Es war leiser geworden. Aber es war nicht still.`},
 
-24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,album:true,finale:true,text:
+24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
 `Liebe Lea,
 
 ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Dreiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
@@ -1577,7 +1578,7 @@ Du hast es bestimmt längst geahnt. Ich war nie unbeteiligt. Ich habe nur eine W
 
 Wie diese Geschichte weitergeht, weiß ich nicht. Das ist das Ehrlichste, was ein Erzähler sagen kann, und vielleicht auch das Schönste. Eine Geschichte, deren Ende man kennt, kann man nur noch lesen. Eine, deren Ende offen ist, lebt man.
 
-Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dieses Kapitels liegt noch ein Brief an dich, ganz ohne Erzähler. Er ist versiegelt.
+Heute ist Heiligabend. Deshalb lege ich jetzt die Laterne weg. Ganz am Ende dieses Kapitels liegt noch etwas für dich, ganz ohne Erzähler. Es ist versiegelt.
 
 Danke, dass ich unsere Geschichte erzählen durfte.
 
@@ -1588,8 +1589,10 @@ const PLAYLIST=[
  {d:"traditionell, bretonisch",t:"Tri Martolod",n:"Aufnahme folgt",teil:1},
  {d:"zum ersten Mal für sie gespielt, auf der Brettwalda",t:"She was the Prize",src:"audio/she-was-the-prize-2.mp3",teil:1},
  {d:"traditionell, irisch",t:"Star of the County Down",n:"Aufnahme folgt",teil:1},
+ {d:"Seán McCarthy",t:"Step It Out Mary",n:"Aufnahme folgt",teil:1},
  {d:"„Und für dich zum Üben“",t:"Kan an Kann",n:"Aufnahme folgt",teil:1},
  {d:"Peter Bellamy, nach Kipling",t:"Oak and Ash and Thorn",n:"Aufnahme folgt",teil:1},
+ {d:"Jimmy MacCarthy",t:"Ride On",n:"Aufnahme folgt",teil:1},
  {d:"Bobby Sands",t:"Back Home in Derry",n:"Aufnahme folgt",teil:1},
  {d:"Gaelic Storm",t:"Heart of the Ocean",n:"Aufnahme folgt",teil:1},
  {d:"Pete St. John",t:"The Fields of Athenry",n:"Aufnahme folgt",teil:1},
@@ -1619,23 +1622,7 @@ In der Liebe will sie Echtheit, Leidenschaft und jemanden, der mit ihrem Tempo m
 const ORD=["","Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes","Neuntes","Zehntes","Elftes","Zwölftes","Dreizehntes","Vierzehntes","Fünfzehntes","Sechzehntes","Siebzehntes","Achtzehntes","Neunzehntes","Zwanzigstes","Einundzwanzigstes","Zweiundzwanzigstes","Dreiundzwanzigstes","Vierundzwanzigstes"];
 const YEAR=2026;
 const RIDDLE="Wir haben uns gesehen, bevor wir uns kannten. Kennengelernt haben wir uns erst, als wir einander nicht mehr sehen konnten.";
-const LETTER=`Liebe Lea,
-
-wir haben uns gesehen, bevor wir uns kannten. Drei Tage Brettwalda, eine Prinzessin, ein Gallier, ein Lied, das ich dir vorgespielt habe. Kennengelernt habe ich dich erst danach, als ich dich nicht mehr sehen konnte: in Sprachnachrichten vom Fahrrad, in Nachrichten um zwei Uhr nachts, in deinen Fragen und in deinem Lachen. Love is blind, sagt man. Bei uns war es fast umgekehrt. Erst als ich dich nicht mehr sehen konnte, habe ich dich richtig gesehen.
-
-Im Oktober habe ich dir geschrieben: Entweder bin ich ein Narr oder verliebt in dich. Oder ein Narr, der verliebt in dich ist. Heute weiß ich es genauer. Ich habe mich in dich verliebt. In dein Lächeln, das ich so sehr an dir liebe. In deine Ehrlichkeit, die bei dir nie eine Ausnahme ist. In deine Fragen, die mich manchmal umhauen. In die Art, wie du mit deinen Kindern bist und wie du von deinem kleinen Wunder sprichst.
-
-Du hast mir in meinem Leben gefehlt. Das habe ich dir in der Nacht geschrieben, in der du mir von der hauchzarten Linie erzählt hast, und es stimmt bis heute. Unglaublich, was mir entgangen wäre, wenn ich nicht auf dieser Con gewesen wäre.
-
-Du hast mal gesagt, eigentlich müsste man ein Buch anfangen und alles aufschreiben. Ich habe es angefangen. Mit Füller, ein Satz für jeden Tag, so gut ich es geschafft habe. Es ist nicht fertig. Aber vielleicht ist genau das das Schönste daran: Es ist noch Platz.
-
-Ich weiß nicht, was das Leben mit uns vorhat und wann wir uns wiedersehen. Ich will dir nichts versprechen, was ich nicht halten kann. Aber eines kann ich dir sagen: Ich warte auf dich. Egal, wann es passiert. Wenn es dauert, dann dauert es. Lieber einen Moment mit dir als eine Ewigkeit ohne dich.
-
-Und bis dahin trage ich dich in Gedanken hin, wo immer du hinwillst. Und wenn es nur ein paar Stunden sind.
-
-Frohe Weihnachten, meine Liebe.
-
-~ Dein Simon`;
+const LETTER="";
 
 /* ======================= Kapitel-Vignetten =======================
    Kleine Tuschezeichnungen für die Kapitelanfänge; im Kapitel per art:"name" ausgewählt (Strich in Tintenfarbe, Akzente in Siegelrot und Gold). */
@@ -1917,7 +1904,7 @@ const roman=n=>{let r="";for(const [v,c] of [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],
 // Siegel: ab dem Datum zu brechen; einmal gebrochen bleibt es offen (auf diesem Gerät). Das Buch endet am ersten ganzen Siegel.
 const isBroken=n=>store.get("siegel"+n)==="1";
 const readable=n=>isOpen(n)&&isBroken(n);
-function sections(){const s=[];for(let n=1;n<=24;n++){if(!readable(n))break;s.push("ch"+n)}if(letterOpen&&readable(24))s.push("letter");return s}
+function sections(){const s=[];for(let n=1;n<=24;n++){if(!readable(n))break;s.push("ch"+n)}return s}
 function secTitle(sec){return sec==="letter"?"":door(secN(sec)).title}
 // selbst gemalte Bilder: im Kapitel bild:"img/bilder/…" angeben, sonst die Tuschezeichnung art:"…"
 const vigHTML=n=>{const d=door(n);return d.bild?`<img class="handbild" src="${esc(d.bild)}" alt="" decoding="async">`:vigSVG(n)};
@@ -1926,7 +1913,7 @@ function makeFlow(sec){
   if(sec==="letter"){el.classList.add("letterbox");
     el.innerHTML=`<div class="letter" id="ltr" tabindex="-1" aria-label="Brief">${LETTER.split(/\n\s*\n/).map(p=>p.startsWith("~ ")?`<p class="sig">${esc(p.slice(2))}</p>`:`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div><i class="endmark"></i>`;return el}
   const n=secN(sec),d=door(n);
-  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.album?albumHTML():""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
+  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
   return el;
 }
 // Text eines Kapitels ändern (z. B. nach dem Absenden eines Formulars); danach neu vermessen
@@ -2387,7 +2374,6 @@ function songHTML(sg,n){const k="s"+n;
 }
 // Liederbuch in Teilen: teil 1 = Lieder der Fianna, teil 2 = übrige; die Nummer i bleibt der Schlüssel des Abspielers
 const ALBUM_URL="https://claude.ai/artifact/26UQW5hit6iBMJRaaiSZgm";
-function albumHTML(){return `<a class="albumlink" href="${ALBUM_URL}" target="_blank" rel="noopener"><span class="al1">Love is Blind</span><span class="al2">Alle Lieder aus diesem Buch als Album, zum Hören ohne Buch</span></a>`}
 function playlistHTML(part){return `<ol class="songbook">${PLAYLIST.map((p,i)=>{if(part!==true&&p.teil!==part)return"";const k="pl"+i,src=p.src||(p.f?`audio/lb/${p.f}.mp3`:"");if(src){SRC[k]=src;SONGT[k]=p.t}
   return `<li>${src?`<button type="button" class="play sm" data-audio="${k}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${src?`<div class="bar"><i data-bar="${k}"></i></div>`:""}</div></li>`}).join("")}</ol>`}
 const allQ=s=>document.querySelectorAll(s);
@@ -2440,7 +2426,12 @@ const ENV=`<span class="env paper"><svg viewBox="0 0 300 200" preserveAspectRati
   <path d="M1 199L150 94L299 199" fill="none" stroke="#8a6a3c" stroke-opacity=".38" stroke-width="1.2"/>
   <path d="M1 3L150 116L299 3" fill="none" stroke="#3a2612" stroke-opacity=".16" stroke-width="5"/>
   <path d="M0 0H300L150 113Z" fill="url(#flapG)"/><path d="M0 0L150 113L300 0" fill="none" stroke="#7e5c32" stroke-opacity=".5" stroke-width="1"/></svg><img src="img/seal.webp" alt="" width="360" height="360"></span>`;
-const envHTML=()=>`<div class="fh">Das Siegel ist gebrochen.</div><button type="button" class="obj" id="fEnv" aria-label="Den Brief öffnen">${ENV}</button><div class="fh">antippen oder weiterblättern</div>`;
+const REC=`<span class="rec"><svg viewBox="0 0 300 200" aria-hidden="true"><defs><linearGradient id="recG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d488"/><stop offset="1" stop-color="#9a7430"/></linearGradient></defs>
+  <g class="rec-disc"><circle cx="150" cy="100" r="92" fill="#120f0d"/><circle cx="150" cy="100" r="92" fill="none" stroke="#3a322c" stroke-width="1"/>${[70,60,50,40].map(r=>`<circle cx="150" cy="100" r="${r}" fill="none" stroke="#fff" stroke-opacity=".06"/>`).join("")}<circle cx="150" cy="100" r="28" fill="#7a2230"/><circle cx="150" cy="100" r="3" fill="#120f0d"/></g>
+  <rect x="28" y="4" width="192" height="192" rx="3" fill="#5c1a26"/><rect x="38" y="14" width="172" height="172" fill="none" stroke="url(#recG)" stroke-width="1.4"/>
+  <g transform="translate(124 86) scale(1.9)">${EYE_SVG.replaceAll("{C}","#e0bd6a")}</g>
+  <text x="124" y="166" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="17" fill="#e0bd6a">Love is Blind</text></svg></span>`;
+const envHTML=()=>`<div class="fh">Das Siegel ist gebrochen.</div><a class="obj" id="fAlb" href="${ALBUM_URL}" target="_blank" rel="noopener" aria-label="Das Album Love is Blind öffnen">${REC}</a><div class="fh">Antippen und anhören.</div>`;
 function finaleHTML(){return `<div class="finale" id="fin" data-mark="fin">${letterOpen?envHTML():`<div class="hrt">${eyeSVG()}</div><p class="riddle">${esc(RIDDLE)}</p>
   <form class="code" id="cf"><div class="words"><input id="c1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Erstes Wort"><input id="c2" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zweites Wort"><input id="c3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Drittes Wort"></div><button class="go" type="submit">Öffnen</button></form>`}</div>`}
 // Lösungswort nur als Prüfsumme hinterlegt, damit es nicht im Quelltext zu lesen ist
@@ -2454,7 +2445,7 @@ async function codeSubmit(f){
   letterOpen=true;store.set("brief","1");
   eachVariant(24,el=>{const x=el.querySelector(".finale");if(x)x.innerHTML=envHTML()});
   relayout(true);showMark(24,"fin");
-  const env=document.getElementById("fEnv");if(env)env.focus({preventScroll:true});
+  const alb=document.getElementById("fAlb");if(alb)alb.focus({preventScroll:true});
 }
 
 /* ======================= Start ======================= */

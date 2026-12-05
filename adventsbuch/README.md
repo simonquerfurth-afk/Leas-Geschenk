@@ -3,7 +3,7 @@
 Veröffentlicht als Artifact: https://claude.ai/artifact/FoCfXB6ruvuvxvtuGezocp
 (Audio-Dateien und der Eilantrag liegen nur im Artifact, nicht hier.)
 
-Stand: abgeglichen mit der veröffentlichten Version vom 5. Dezember 2026 (Artifact-Version 106).
+Stand: abgeglichen mit der veröffentlichten Version vom 5. Dezember 2026 (Artifact-Version 107).
 `src/` + `gen/heart.json` ergeben über die Formel in `build.py` genau `out/index.html`.
 Die Bilder in `out/img/` (Einband-Varianten, selbst gemalte Kapitelbilder in `img/bilder/`, Samttuch, Siegel)
 sind aus dem Artifact übernommen; ihre Generatoren in `gen/` entsprechen teils noch dem älteren Stand.

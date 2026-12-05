@@ -195,9 +195,10 @@ body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:tran
 .flow .ps{font-style:italic;font-size:.92em;color:var(--ink-soft);margin-top:1.2em}
 .flow.brief > p:first-child{font-family:var(--f-hand);font-size:1.4em;text-align:left}
 .flow.brief > p:first-child::first-letter{float:none;font:inherit;padding:0;color:inherit}
-.albumlink{display:block;margin:1.4em auto 0;max-width:22em;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--gold);border-radius:4px;padding:.6em .8em;background:rgba(201,162,74,.12);break-inside:avoid}
-.albumlink .al1{display:block;font-family:var(--f-title);font-size:1.15em;color:var(--wax)}
-.albumlink .al2{display:block;font-size:.85em;color:var(--ink-soft);line-height:1.3}
+.rec{display:block;width:min(260px,calc(var(--tw) * .85),calc(var(--th) * .5));aspect-ratio:3/2}
+.rec svg{width:100%;height:100%;display:block;overflow:visible}
+.rec-disc{transform:translateX(18px);transition:transform 1s cubic-bezier(.3,.1,.2,1)}
+.obj:hover .rec-disc,.obj:focus-visible .rec-disc{transform:translateX(58px)}
 .fin-orn{display:flex;justify-content:center;color:#a8823c;margin-top:.4em;break-inside:avoid}
 
 /* Kapitelanfang: immer auf einer rechten Seite, mit kleinem Bild */
