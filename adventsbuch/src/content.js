@@ -1199,6 +1199,7 @@ const PLAYLIST=[
  {d:"Danger Dan",t:"Die meisten meiner Freunde",n:"Aufnahme folgt",teil:2},
  {d:"",t:"Alles zu seiner Zeit",n:"Aufnahme folgt",teil:2},
  {d:"Philipp Dittberner & Marv",t:"Wolke 4",n:"Aufnahme folgt",teil:2},
+ {d:"Clowns & Helden",t:"Ich liebe dich",n:"Aufnahme folgt",teil:2},
  {d:"Chris Isaak",t:"Wicked Game",src:"audio/wicked-game.mp3",teil:2},
  {d:"Goo Goo Dolls",t:"Iris",n:"Aufnahme folgt",teil:2},
 ];
