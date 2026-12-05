@@ -1,41 +1,45 @@
 <title>Love is Blind</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=Pinyon+Script&family=Caveat:wght@500;700&display=swap">
 <style>
 /* VOICE occasion, hushed: a gift
-   IDEA a hand-made LP in the book's materials: petrol cloth, paper label, gold tooling, wax red
-   PICTURE the record sleeve with gold-tooled heart, the disc sliding out and turning while it plays
-   COLOUR deep petrol ground, paper cream, gold, wax red
-   TYPE IM Fell English SC titles, Cormorant Garamond text, Caveat for handwritten notes
-   LAYOUT laptop: sleeve left, two sides of the tracklist right; phone: title, sleeve, player, sides */
-:root{color-scheme:dark;--bg:#0d1716;--bg2:#13221f;--paper:#f2e5c7;--paper2:#e4d3ad;--ink:#2e2118;--soft:#b7a684;--gold:#c9a24a;--gold-hi:#e8c873;--wax:#7a2230;--line:rgba(201,162,74,.28);--ft:"IM Fell English SC",Georgia,serif;--fb:"Cormorant Garamond",Georgia,serif;--fh:"Caveat","Bradley Hand",cursive}
+   IDEA a bound LP in the book's materials, split diagonally like a harlequin's costume: marbled Anderswelt above, bordeaux leather Dieswelt below
+   PICTURE the sleeve with its diamond Exlibris label; the record slides out and turns while it plays
+   COLOUR dark brown table, marble, bordeaux, gold, parchment
+   TYPE IM Fell English SC titles, Cormorant Garamond text, Pinyon Script for the artist name
+   LAYOUT laptop: sleeve and player left (sticky), both sides of the tracklist right; phone: title, sleeve, player, sides */
+:root{color-scheme:dark;--bg:#16100c;--paper:#f2e5c7;--ink:#2e2118;--soft:#bba784;--gold:#d2ab55;--gold-hi:#e8c873;--wax:#6c2230;--line:rgba(210,171,85,.26);--ft:"IM Fell English SC",Georgia,serif;--fb:"Cormorant Garamond",Georgia,serif;--fs:"Pinyon Script","Snell Roundhand",cursive}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
-body{margin:0;color:var(--paper);font:19px/1.5 var(--fb);overflow-x:clip;background:radial-gradient(120% 80% at 20% 0%,#1b3330 0%,var(--bg) 60%) fixed}
+body{margin:0;color:var(--paper);font:19px/1.5 var(--fb);overflow-x:clip;background:radial-gradient(110% 70% at 20% 0%,#2c1d16 0%,var(--bg) 62%) fixed}
 button{font:inherit;color:inherit}
 button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding-block:clamp(24px,5vw,64px) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
 @media(min-width:880px){.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:start}.left{position:sticky;top:32px}}
-h1{font:400 clamp(40px,6vw,58px)/1.02 var(--ft);letter-spacing:-.01em;margin:0;color:var(--paper)}
-.sub{font-family:var(--fh);font-size:1.45em;color:var(--gold-hi);margin:.1em 0 0;line-height:1.15}
-.fig{position:relative;margin:22px 0 0;aspect-ratio:640/520;max-width:600px}
+h1{font:400 clamp(40px,6vw,58px)/1.02 var(--ft);letter-spacing:-.01em;margin:0}
+.by{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:.1em 0 0}
+.artist{font:400 2em/1.1 var(--fs);color:var(--gold-hi)}
+.who{all:unset;cursor:pointer;font-size:.9em;color:var(--soft);border-bottom:1px solid var(--line);padding:2px 0}
+.who:hover{color:var(--gold-hi)}
+.who:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.fig{position:relative;margin:20px 0 0;aspect-ratio:640/520;max-width:600px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 #disc{transform:translateX(60px);transition:transform 1.2s cubic-bezier(.3,.1,.2,1)}
-.spin #disc{transform:translateX(130px)}
+.spin #disc{transform:translateX(118px)}
 .spin #discTurn{animation:turn 6s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin #discTurn{animation:none}#disc{transition:none}}
-.player{margin-top:22px;background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 16px 12px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 30px rgba(0,0,0,.35)}
+.player{margin-top:20px;background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .np{display:flex;align-items:center;gap:12px}
 .np .what{flex:1}
 .np .t{font:500 1.12em/1.15 var(--fb)}
 .np .s{font-size:.8em;color:#6a5541;line-height:1.3}
 .ctl{display:flex;gap:6px;flex:none}
 .ctl button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:transparent;display:grid;place-items:center}
-.ctl button:hover{background:rgba(122,34,48,.1)}
+.ctl button:hover{background:rgba(108,34,48,.1)}
 .ctl .main{background:var(--wax);color:#f6e6cf}
-.ctl .main:hover{background:#8f2a3a}
+.ctl .main:hover{background:#82293a}
 .ctl svg{width:18px;height:18px;fill:currentColor}
 .seek{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.75em;color:#6a5541;font-variant-numeric:tabular-nums}
 .seek input{flex:1;accent-color:var(--wax);height:22px;margin:0}
@@ -50,53 +54,74 @@ li{counter-increment:n}
 .tr:hover{background:rgba(242,229,199,.05)}
 .tr:focus-visible{outline:2px solid var(--gold-hi);outline-offset:1px}
 .tr .t{font-size:1.08em;line-height:1.2;display:block}
-.tr .by{font-size:.78em;color:var(--soft);display:block;line-height:1.3}
-.tr .st{font-family:var(--fh);font-size:1.05em;color:var(--soft);white-space:nowrap}
+.tr .a{font-size:.78em;color:var(--soft);display:block;line-height:1.3}
+.tr .st{font-family:Caveat,cursive;font-size:1.05em;color:var(--soft);white-space:nowrap}
 .tr.ready .st{color:var(--gold-hi)}
 .tr.wait{cursor:default}
 .tr.wait .t{color:#cfc1a0}
-.tr.cur{background:rgba(201,162,74,.12)}
+.tr.cur{background:rgba(210,171,85,.12)}
 .tr.cur .t{color:var(--gold-hi)}
 .tr.cur::before{content:"♪";color:var(--gold-hi)}
-.foot{font-family:var(--fh);font-size:1.3em;color:var(--soft);margin:8px 0 0;line-height:1.25}
+.foot{font-family:Caveat,cursive;font-size:1.3em;color:var(--soft);margin:8px 0 0;line-height:1.25}
+/* Steckbrief */
+.sb{grid-column:1/-1;background:#efe2c2;color:var(--ink);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:clamp(20px,4vw,44px);position:relative;border:1px solid #c9b07a;outline:1px solid var(--wax);outline-offset:-10px}
+.sb h2{font:400 clamp(30px,4.4vw,44px)/1.05 var(--ft);margin:0;color:var(--wax)}
+.sb .lede{font:400 1.7em/1.2 var(--fs);color:#7a5418;margin:.1em 0 .6em}
+.sbg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 40px}
+@media(min-width:880px){.sbg{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;align-content:start;border-top:1px solid #c9b07a;padding-top:12px}
+dt{font-style:italic;color:#7a5418}
+dd{margin:0;line-height:1.35}
+.story p{margin:0 0 .8em;line-height:1.55}
+.story p:not(.end):first-letter{font-family:var(--ft);font-size:1.5em;color:var(--wax)}
+.story .end{font-family:var(--fs);font-size:1.6em;color:var(--wax);line-height:1.2;margin-top:.4em}
+.close{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--wax);font-size:1.4em;cursor:pointer}
+.close:hover{background:rgba(108,34,48,.1)}
 </style>
 
 <div class="wrap">
   <div class="left">
     <h1>Love is Blind</h1>
-    <p class="sub">gesungen von Simon, mit Lagerfeuergitarre</p>
+    <div class="by"><span class="artist">Harlekin</span><button type="button" class="who" id="who" aria-expanded="false" aria-controls="sb">Wer ist Harlekin?</button></div>
     <div class="fig" id="fig" aria-hidden="true">
-      <svg viewBox="0 0 640 520" id="art">
+      <svg viewBox="0 0 640 520">
         <defs>
-          <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c5a57"/><stop offset="1" stop-color="#173634"/></linearGradient>
+          <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d488"/><stop offset=".55" stop-color="#c79c45"/><stop offset="1" stop-color="#9a7430"/></linearGradient>
           <radialGradient id="vinyl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d1a18"/><stop offset=".97" stop-color="#0b0a09"/><stop offset="1" stop-color="#2a2420"/></radialGradient>
-          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <linearGradient id="goldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c873"/><stop offset="1" stop-color="#a9822f"/></linearGradient>
-          <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6M3 0v6" stroke="#000" stroke-opacity=".08" stroke-width="1"/></pattern>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <pattern id="m" width="900" height="900" patternUnits="userSpaceOnUse"><image href="img/marble.webp" width="900" height="900"/></pattern>
+          <pattern id="ml" width="160" height="160" patternUnits="userSpaceOnUse" x="160" y="180"><image href="img/marble.webp" width="160" height="160" preserveAspectRatio="xMidYMid slice"/></pattern>
+          <pattern id="l" width="256" height="256" patternUnits="userSpaceOnUse"><image href="img/leather.webp" width="256" height="256"/></pattern>
+          <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity=".5"/></filter>
         </defs>
         <g id="disc">
           <g id="discTurn">
-            <circle cx="260" cy="260" r="236" fill="url(#vinyl)"/>
+            <circle cx="240" cy="260" r="236" fill="url(#vinyl)"/>
             <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".05"></g>
-            <circle cx="260" cy="260" r="80" fill="var(--wax)"/>
-            <circle cx="260" cy="260" r="80" fill="none" stroke="#e8c873" stroke-opacity=".6" stroke-width="1.5"/>
-            <text x="260" y="246" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="17" fill="#f2e5c7">Love is Blind</text>
-            <text x="260" y="284" text-anchor="middle" font-family="Caveat, cursive" font-size="19" fill="#e8c873">Anderswelt · Dieswelt</text>
-            <circle cx="260" cy="260" r="6" fill="#0d1716"/>
+            <circle cx="240" cy="260" r="80" fill="url(#ml)"/>
+            <circle cx="240" cy="260" r="80" fill="none" stroke="#d2ab55" stroke-width="1.5"/>
+            <circle cx="240" cy="260" r="30" fill="#efe2c2"/>
+            <text x="240" y="264" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="11" fill="#6c2230">Love is Blind</text>
+            <circle cx="240" cy="260" r="4" fill="#16100c"/>
           </g>
-          <circle cx="260" cy="260" r="236" fill="url(#sheen)"/>
+          <circle cx="240" cy="260" r="236" fill="url(#sheen)"/>
         </g>
         <g id="sleeve">
-          <rect x="0" y="0" width="520" height="520" rx="6" fill="url(#cloth)"/>
-          <rect x="0" y="0" width="520" height="520" rx="6" fill="url(#weave)"/>
-          <rect x="26" y="26" width="468" height="468" rx="3" fill="none" stroke="url(#goldg)" stroke-width="2"/>
-          <rect x="36" y="36" width="448" height="448" rx="2" fill="none" stroke="url(#goldg)" stroke-width=".8"/>
-          <g id="vine" fill="none" stroke="url(#goldg)" stroke-width="2" stroke-linecap="round"></g>
-          <path id="heart" d="M260 352 C206 312 168 278 168 236 C168 206 190 186 216 186 C236 186 252 198 260 214 C268 198 284 186 304 186 C330 186 352 206 352 236 C352 278 314 312 260 352Z" fill="none" stroke="url(#goldg)" stroke-width="4"/>
-          <path d="M260 334 C216 300 186 272 186 238 C186 216 202 202 220 202 C238 202 252 214 260 232 C268 214 282 202 300 202 C318 202 334 216 334 238 C334 272 304 300 260 334Z" fill="#7a2230" opacity=".85"/>
-          <text x="260" y="420" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="30" fill="url(#goldg)">Love is Blind</text>
-          <text x="260" y="104" text-anchor="middle" font-family="Caveat, cursive" font-size="26" fill="#e8c873" fill-opacity=".9">für die Prinzessin, vom Narren</text>
-          <rect x="0" y="0" width="520" height="520" rx="6" fill="none" stroke="#000" stroke-opacity=".35"/>
+          <rect width="520" height="520" fill="url(#m)"/>
+          <path d="M520 110V520H0V400Z" fill="#5c1a26"/>
+          <path d="M520 110V520H0V400Z" fill="url(#l)" style="mix-blend-mode:multiply" opacity=".5"/>
+          <path d="M0 400L520 110" stroke="url(#g)" stroke-width="3"/>
+          <path d="M0 412L520 122" stroke="url(#g)" stroke-width=".8"/>
+          <g filter="url(#sh)"><path d="M260 112L392 260L260 408L128 260Z" fill="#efe2c2"/></g>
+          <path d="M260 128L378 260L260 392L142 260Z" fill="none" stroke="#6c2230" stroke-width="1.6"/>
+          <path d="M260 136L371 260L260 384L149 260Z" fill="none" stroke="#6c2230" stroke-width=".6"/>
+          <g id="eye" transform="translate(260 196) scale(1.25)"></g>
+          <text x="260" y="274" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="24" fill="#2e2118">Love is Blind</text>
+          <path d="M214 286H306" stroke="#6c2230" stroke-width=".8"/>
+          <text x="260" y="324" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="34" fill="#6c2230">Harlekin</text>
+          <text x="500" y="44" text-anchor="end" font-family="IM Fell English SC, Georgia, serif" font-size="15" fill="#f2e5c7" style="paint-order:stroke" stroke="#241611" stroke-width="3">Anderswelt</text>
+          <text x="20" y="492" font-family="IM Fell English SC, Georgia, serif" font-size="15" fill="#e8c873">Dieswelt</text>
+          <rect width="520" height="520" fill="none" stroke="#000" stroke-opacity=".4"/>
         </g>
       </svg>
     </div>
@@ -114,6 +139,31 @@ li{counter-increment:n}
   </div>
 
   <div class="right" id="sides"></div>
+
+  <section class="sb" id="sb" hidden aria-labelledby="sbH">
+    <button type="button" class="close" id="sbX" aria-label="Steckbrief schließen">×</button>
+    <h2 id="sbH">Harlekin</h2>
+    <p class="lede">ein Steckbrief</p>
+    <div class="sbg">
+      <dl>
+        <dt>Name</dt><dd>Harlekin, italienisch Arlecchino, französisch Arlequin</dd>
+        <dt>Früher</dt><dd>Hellequin oder Herlequin, Anführer der Wilden Jagd</dd>
+        <dt>Herkunft</dt><dd>die Anderswelt</dd>
+        <dt>Kennzeichen</dt><dd>Flickenkleid mit Rauten, schwarze Halbmaske, hölzerne Pritsche</dd>
+        <dt>Kann</dt><dd>springen, tanzen, singen und sich aus jeder Lage herausreden</dd>
+        <dt>Schwäche</dt><dd>eine, die eigentlich unerreichbar ist</dd>
+        <dt>Heute</dt><dd>eine Lagerfeuergitarre</dd>
+      </dl>
+      <div class="story">
+        <p>Lange bevor er ein Narr war, ritt er durch die Nacht. In den Sagen des Mittelalters hieß er Hellequin oder Herlequin und führte die Wilde Jagd an, einen Zug aus Geistern und Toten, der in stürmischen Nächten über den Himmel zog. Im 12. Jahrhundert schrieb der normannische Mönch Ordericus Vitalis auf, wie ein Priester namens Walchelin diesem Zug im Winter 1091 begegnet sein soll.</p>
+        <p>Woher der Name kommt, weiß niemand genau. Eine schöne Spur führt zu König Herla, einem König der alten Briten. Walter Map erzählt um 1180 von ihm: Herla folgte einem Zwergenkönig in dessen Reich, um dort Hochzeit zu feiern. Er blieb, wie ihm schien, drei Tage. Als er zurückkam, waren über zweihundert Jahre vergangen. Wer von seinen Männern vom Pferd stieg, zerfiel zu Staub. Seitdem reitet Herla ohne Rast durch die Welt. So erzählen die Kelten von der Anderswelt: Dort vergeht die Zeit anders.</p>
+        <p>Um 1584 stand in Paris ein italienischer Schauspieler auf der Bühne, Tristano Martinelli. Er spielte einen der Diener der Commedia dell'arte und gab ihm den Namen des Geisterkönigs: Arlecchino. Aus dem Anführer der Toten wurde ein Springer im Flickenkleid, flink, frech und nie um eine Antwort verlegen. Die Rauten auf seinem Kostüm waren anfangs übrigens wirklich Flicken: ein armer Diener, der sich aus Resten etwas Buntes nähte.</p>
+        <p>Und dann verliebte er sich. Seine Colombina ist klüger als alle um sie herum, und eigentlich ist sie für ihn unerreichbar. In der englischen Harlekinade ist sie die Tochter des reichen Pantalone, der sie lieber mit einem anderen verheiraten will. Harlekin gewinnt sie trotzdem, mit Witz, mit Tanz und mit einer hölzernen Pritsche, die zaubern kann. Vom Klatschen dieser Pritsche hat übrigens der Slapstick seinen Namen.</p>
+        <p>Ein Wesen aus der Anderswelt kommt in diese Welt, verliebt sich in eine, die eigentlich zu weit weg ist, und versucht sein Glück mit Liedern und Narretei. Kommt dir bekannt vor?</p>
+        <p class="end">Eine Prinzessin, ein Narr und zwei Welten.</p>
+      </div>
+    </div>
+  </section>
 </div>
 <audio id="au" preload="metadata"></audio>
 
@@ -147,33 +197,31 @@ const SIDES=[
   {t:"Iris",by:"Goo Goo Dolls"}
  ]}
 ];
+const EYE='<g fill="none" stroke="#6c2230" stroke-linecap="round"><path d="M-15 -2Q0 11 15 -2" stroke-width="1.7"/><path d="M-9.6 1.8L-12.1 6.4M-4.8 3.8L-6.2 8.8M0 4.5L0 9.7M4.8 3.8L6.2 8.8M9.6 1.8L12.1 6.4" stroke-width="1"/><path d="M0 -25.6Q0.7 -22.7 3.6 -22Q0.7 -21.3 0 -18.4Q-0.7 -21.3 -3.6 -22Q-0.7 -22.7 0 -25.6Z" fill="#6c2230" stroke="none"/><path d="M0 19.4L1.8 22L0 24.6L-1.8 22Z" fill="#6c2230" stroke="none"/></g>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ALL=[];SIDES.forEach(s=>s.tracks.forEach(t=>{t.side=s;ALL.push(t)}));
 const PLAY=ALL.filter(t=>t.src);
 const $=id=>document.getElementById(id);
-const au=$("au");let cur=-1;
+const au=$("au");let cur=-1,seeking=false;
+$("eye").innerHTML=EYE;
+{let g="";for(let r=88;r<232;r+=5)g+=`<circle cx="240" cy="260" r="${r}"/>`;$("grooves").innerHTML=g}
 
 $("sides").innerHTML=SIDES.map(s=>{const done=s.tracks.filter(t=>t.src).length;
  return `<section class="side"><h2>${esc(s.name)} · ${esc(s.title)}<small>${done} von ${s.tracks.length} aufgenommen</small></h2><p class="intro">${esc(s.intro)}</p><ol>${s.tracks.map(t=>{const i=ALL.indexOf(t);
-  return `<li><button type="button" class="tr ${t.src?"ready":"wait"}" data-i="${i}" ${t.src?"":'aria-disabled="true"'}><span><span class="t">${esc(t.t)}</span>${t.by?`<span class="by">${esc(t.by)}</span>`:""}</span><span class="st">${t.src?"anhören":"folgt bald"}</span></button></li>`}).join("")}</ol></section>`}).join("")
+  return `<li><button type="button" class="tr ${t.src?"ready":"wait"}" data-i="${i}" ${t.src?"":'aria-disabled="true"'}><span><span class="t">${esc(t.t)}</span>${t.by?`<span class="a">${esc(t.by)}</span>`:""}</span><span class="st">${t.src?"anhören":"folgt bald"}</span></button></li>`}).join("")}</ol></section>`}).join("")
  +`<p class="foot">Keine Meisterstücke. Aber jedes davon für dich.</p>`;
 
-/* Rillen und Ranken */
-{let g="";for(let r=92;r<232;r+=5)g+=`<circle cx="260" cy="260" r="${r}"/>`;$("grooves").innerHTML=g;
- let v="",s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
- for(let k=0;k<4;k++){const x=k%2?470:50,y=k<2?50:470,dx=k%2?-1:1,dy=k<2?1:-1;
-  v+=`<path d="M${x} ${y+dy*40} q${dx*10} ${-dy*30} ${dx*40} ${-dy*40}"/>`;
-  for(let j=0;j<3;j++){const a=14+j*12+R()*4;v+=`<path d="M${x+dx*a} ${y+dy*(30-j*9)} q${dx*8} ${dy*6} ${dx*4} ${dy*14}" stroke-width="1.4"/>`}}
- v+=`<path d="M150 360 q40 40 110 36 q70 4 110 -36" /><path d="M200 378 q-6 14 4 22 M320 378 q6 14 -4 22" stroke-width="1.4"/>`;
- $("vine").innerHTML=v}
+function showSB(on){$("sb").hidden=!on;$("who").setAttribute("aria-expanded",on);if(on){$("sb").scrollIntoView({behavior:"smooth",block:"start"});$("sbX").focus({preventScroll:true})}else $("who").focus({preventScroll:true})}
+$("who").onclick=()=>showSB($("sb").hidden);
+$("sbX").onclick=()=>showSB(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sb").hidden)showSB(false)});
 
 const fmt=s=>!isFinite(s)?"0:00":Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 function mark(){document.querySelectorAll(".tr").forEach(b=>b.classList.toggle("cur",cur>=0&&+b.dataset.i===ALL.indexOf(PLAY[cur])))}
-function setPP(on){$("ppI").innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$("pp").setAttribute("aria-label",on?"Pause":"Abspielen");
- $("fig").classList.toggle("spin",on)}
+function setPP(on){$("ppI").innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$("pp").setAttribute("aria-label",on?"Pause":"Abspielen");$("fig").classList.toggle("spin",on)}
 function load(k){if(!PLAY.length)return;cur=(k+PLAY.length)%PLAY.length;const t=PLAY[cur];au.src=t.src;
  $("npT").textContent=t.t;$("npS").textContent=t.side.name+" · "+t.side.title+(t.by?" · "+t.by:"");mark();
- if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:"Simon",album:"Love is Blind"})}catch(e){}}}
+ if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:"Harlekin",album:"Love is Blind"})}catch(e){}}}
 function play(k){if(k!==undefined)load(k);else if(cur<0)load(0);au.play().catch(()=>setPP(false))}
 $("pp").onclick=()=>{if(au.paused||cur<0)play();else au.pause()};
 $("prev").onclick=()=>{if(au.currentTime>4)au.currentTime=0;else play(cur-1)};
@@ -182,10 +230,9 @@ $("sides").addEventListener("click",e=>{const b=e.target.closest(".tr.ready");if
  if(k===cur&&!au.paused)au.pause();else if(k===cur)play();else play(k)});
 au.addEventListener("play",()=>setPP(true));
 au.addEventListener("pause",()=>setPP(false));
-au.addEventListener("ended",()=>{if(cur<PLAY.length-1)play(cur+1);else{setPP(false)}});
+au.addEventListener("ended",()=>{if(cur<PLAY.length-1)play(cur+1);else setPP(false)});
 au.addEventListener("loadedmetadata",()=>{$("dur").textContent=fmt(au.duration)});
 au.addEventListener("timeupdate",()=>{$("cur").textContent=fmt(au.currentTime);if(au.duration&&!seeking)$("pos").value=Math.round(au.currentTime/au.duration*1000)});
-let seeking=false;
 $("pos").addEventListener("input",()=>{seeking=true;if(au.duration)$("cur").textContent=fmt(au.duration*$("pos").value/1000)});
 $("pos").addEventListener("change",()=>{if(au.duration)au.currentTime=au.duration*$("pos").value/1000;seeking=false});
 if("mediaSession" in navigator){try{navigator.mediaSession.setActionHandler("nexttrack",()=>play(cur+1));navigator.mediaSession.setActionHandler("previoustrack",()=>play(cur-1))}catch(e){}}
