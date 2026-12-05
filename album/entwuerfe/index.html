@@ -1,7 +1,7 @@
 <title>Hüllen für Love is Blind</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@1&family=IM+Fell+English+SC&family=Pinyon+Script&family=Caveat:wght@500;700&display=swap">
 <style>
 /* VOICE occasion, hushed: choosing a gift
    IDEA three bound record sleeves laid out on a dark table, made of the book's own materials
@@ -32,10 +32,10 @@ h1{font:400 clamp(34px,5vw,50px)/1.05 "IM Fell English SC",Georgia,serif;margin:
 .hint{font-family:Caveat,cursive;font-size:1.3em;color:var(--soft);margin-top:30px}
 </style>
 <div class="wrap">
-  <h1>Drei Hüllen für Love is Blind</h1>
-  <p class="lead">Alle aus den Materialien des Buchs: das Marmorpapier der Exlibris-Seite, Leder, Bordeaux und Gold. Tippe eine Hülle an, dann kommt die Platte heraus und dreht sich.</p>
+  <h1>Love is Blind, mit Harlekins Steckbrief</h1>
+  <p class="lead">Drei Varianten der Exlibris-Hülle, jede mit Harlekins Steckbrief in goldener Tinte. Tippe eine Hülle an, dann kommt die Platte heraus und dreht sich.</p>
   <div class="grid" id="grid"></div>
-  <p class="hint">Sag mir, welche es werden soll. Mischen geht auch, zum Beispiel das Auge auf Halbleder.</p>
+  <p class="hint">Sag mir, welche es werden soll. Den Text des Steckbriefs können wir noch ändern.</p>
 </div>
 <script>
 {
@@ -56,34 +56,48 @@ const disc=k=>`<g class="disc"><g class="turn"><circle cx="240" cy="260" r="236"
  <circle cx="240" cy="260" r="26" fill="#f2e5c7"/><text x="240" y="264" text-anchor="middle" ${FT} font-size="10" fill="#6c2230">Love is Blind</text><circle cx="240" cy="260" r="4" fill="#16100c"/></g></g>`;
 const frame=(k,i,c)=>`<rect x="${i}" y="${i}" width="${520-2*i}" height="${520-2*i}" fill="none" stroke="${c}" stroke-width="2"/><rect x="${i+9}" y="${i+9}" width="${520-2*i-18}" height="${520-2*i-18}" fill="none" stroke="${c}" stroke-width=".8"/>`;
 const corner=(c)=>[[46,46,0],[474,46,90],[474,474,180],[46,474,270]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><path d="M0 34Q0 0 34 0"/><path d="M8 26Q8 8 26 8" stroke-width="1"/><circle cx="14" cy="14" r="2.4" fill="${c}" stroke="none"/></g>`).join("");
+const SB=[["Name","Harlekin"],["Früher","Hellequin, Anführer der Wilden Jagd"],["Herkunft","die Anderswelt"],["Kennzeichen","Rauten, Halbmaske, Lagerfeuergitarre"],["Schwäche","eine Prinzessin"],["Waffen","Witz und Lieder"]];
+const FS='font-family="Pinyon Script, cursive"',FI='font-family="IM Fell English, Georgia, serif" font-style="italic"';
+const sb=(x,y,w,c,fs=15)=>{let o=`<text x="${x}" y="${y}" ${FS} font-size="${fs*2}" fill="${c}">Steckbrief</text>`,yy=y+fs*1.6;
+ for(const [k,v] of SB){o+=`<text x="${x}" y="${yy}" ${FI} font-size="${fs*.82}" fill="${c}" opacity=".8">${k}</text>`;yy+=fs*1.15;
+  const words=v.split(" ");let line="";const max=Math.floor(w/(fs*.46));
+  for(const wd of words){if((line+" "+wd).trim().length>max){o+=`<text x="${x+8}" y="${yy}" ${FI} font-size="${fs}" fill="${c}">${line.trim()}</text>`;yy+=fs*1.2;line=wd}else line+=" "+wd}
+  o+=`<text x="${x+8}" y="${yy}" ${FI} font-size="${fs}" fill="${c}">${line.trim()}</text>`;yy+=fs*1.55}
+ return o};
+const label=(cx,cy,w,h,k)=>`<g filter="url(#sh${k})"><rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" fill="#efe2c2"/></g>
+  <rect x="${cx-w/2+8}" y="${cy-h/2+8}" width="${w-16}" height="${h-16}" fill="none" stroke="#6c2230" stroke-width="1.5"/><rect x="${cx-w/2+13}" y="${cy-h/2+13}" width="${w-26}" height="${h-26}" fill="none" stroke="#6c2230" stroke-width=".6"/>
+  ${eye(cx,cy-h*.25,1.25,"#6c2230")}
+  <text x="${cx}" y="${cy+h*.08}" text-anchor="middle" ${FT} font-size="${w*.12}" fill="#2e2118">Love is Blind</text>
+  <path d="M${cx-w*.28} ${cy+h*.15}H${cx+w*.28}" stroke="#6c2230" stroke-width=".8"/>
+  <text x="${cx}" y="${cy+h*.33}" text-anchor="middle" ${FS} font-size="${w*.17}" fill="#6c2230">Harlekin</text>`;
+const diamonds=(c,x0,y0,x1,y1,s=26)=>{let o="";for(let y=y0;y<y1;y+=s)for(let x=x0+((y-y0)/s%2?s/2:0);x<x1;x+=s)o+=`<path d="M${x} ${y-s*.5}L${x+s*.5} ${y}L${x} ${y+s*.5}L${x-s*.5} ${y}Z"/>`;return `<g fill="none" stroke="${c}" stroke-width=".7" opacity=".55">${o}</g>`};
 const V=[
- {n:"Exlibris",d:"Die ganze Hülle aus dem Marmorpapier der Innenseite. In der Mitte ein Papierschild wie das Exlibris, mit dem geschlossenen Auge aus dem Rätsel.",
+ {n:"Geteilt",d:"Links das Marmorpapier mit dem Exlibris-Schild, rechts Pergament, auf das der Steckbrief in Gold mit der Feder geschrieben ist. Ganz fein liegt das Rautenmuster des Harlekins darunter.",
   s:k=>`<rect width="520" height="520" fill="url(#m${k})"/>
-  <g filter="url(#sh${k})"><rect x="150" y="128" width="220" height="264" fill="#efe2c2"/></g>
-  <rect x="160" y="138" width="200" height="244" fill="none" stroke="#6c2230" stroke-width="1.6"/><rect x="166" y="144" width="188" height="232" fill="none" stroke="#6c2230" stroke-width=".7"/>
-  ${eye(260,212,1.5,"#6c2230")}
-  <text x="260" y="290" text-anchor="middle" ${FT} font-size="27" fill="#2e2118">Love is Blind</text>
-  <path d="M200 304H320" stroke="#6c2230" stroke-width=".8"/>
-  <text x="260" y="336" text-anchor="middle" ${FH} font-size="22" fill="#6c2230">Anderswelt · Dieswelt</text>`},
- {n:"Halbleder",d:"Gebunden wie ein altes Buch: Lederrücken und Lederecken mit Goldprägung, dazwischen Marmorpapier. Der Titel sitzt auf einem Lederschild.",
-  s:k=>`<rect width="520" height="520" fill="url(#m${k})"/>
-  <rect width="118" height="520" fill="url(#l${k})"/><rect width="118" height="520" fill="#3b2416" opacity=".25"/>
-  <path d="M118 0V520" stroke="#140c07" stroke-width="3"/><path d="M110 0V520M100 0V520" stroke="url(#g${k})" stroke-width="1.2"/>
-  ${[70,160,360,450].map(y=>`<path d="M14 ${y}H96M14 ${y+8}H96" stroke="url(#g${k})" stroke-width="1.6"/>`).join("")}
-  <text transform="translate(66 260) rotate(-90)" text-anchor="middle" ${FT} font-size="26" fill="url(#g${k})">Love is Blind</text>
-  <path d="M520 0V96L424 0Z" fill="url(#l${k})"/><path d="M520 520V424L424 520Z" fill="url(#l${k})"/>
-  <path d="M432 0L520 88M432 520L520 432" stroke="url(#g${k})" stroke-width="1.2"/>
-  <g filter="url(#sh${k})"><rect x="190" y="196" width="244" height="128" rx="4" fill="url(#l${k})"/></g>
-  <rect x="190" y="196" width="244" height="128" rx="4" fill="#5a1d27" opacity=".55"/>
-  <rect x="198" y="204" width="228" height="112" rx="2" fill="none" stroke="url(#g${k})" stroke-width="1.3"/>
-  <text x="312" y="262" text-anchor="middle" ${FT} font-size="31" fill="url(#g${k})">Love is Blind</text>
-  <text x="312" y="295" text-anchor="middle" ${FH} font-size="20" fill="#e8c873">Anderswelt · Dieswelt</text>`},
- {n:"Bordeaux & Gold",d:"Bordeauxrotes Leder mit Goldprägung: Doppelrahmen, Eckranken und groß das geschlossene Auge. Die Platte trägt ein Etikett aus Marmorpapier.",
+  <rect x="260" width="260" height="520" fill="#ead9b4"/><rect x="260" width="260" height="520" fill="url(#l${k})" opacity=".12"/>
+  ${diamonds("#b08a42",273,13,520,520)}
+  <path d="M260 0V520" stroke="#6c2230" stroke-width="5"/><path d="M266 0V520" stroke="url(#g${k})" stroke-width="1.2"/>
+  ${label(130,260,190,236,k)}
+  ${sb(282,70,224,"#7a5418",15)}`},
+ {n:"Bordeauxrahmen",d:"Das Exlibris in einem breiten Rahmen aus bordeauxrotem Leder mit Goldlinien. Daneben liegt ein Pergamentblatt mit dem Steckbrief in goldbrauner Tinte.",
   s:k=>`<rect width="520" height="520" fill="#5c1a26"/><rect width="520" height="520" fill="url(#l${k})" style="mix-blend-mode:multiply" opacity=".5"/>
-  ${frame(k,24,`url(#g${k})`)}${corner(`url(#g${k})`)}
-  ${eye(260,214,4.2,`url(#g${k})`)}
-  <text x="260" y="396" text-anchor="middle" ${FT} font-size="38" fill="url(#g${k})">Love is Blind</text>
-  <text x="260" y="432" text-anchor="middle" ${FH} font-size="23" fill="#e8c873">Anderswelt · Dieswelt</text>`}
+  <rect x="44" y="44" width="432" height="432" fill="url(#m${k})"/>
+  <rect x="44" y="44" width="432" height="432" fill="none" stroke="url(#g${k})" stroke-width="2"/><rect x="30" y="30" width="460" height="460" fill="none" stroke="url(#g${k})" stroke-width=".8"/>
+  ${corner(`url(#g${k})`).replace(/translate\(46 46\)/,"translate(14 14)").replace(/translate\(474 46\)/,"translate(506 14)").replace(/translate\(474 474\)/,"translate(506 506)").replace(/translate\(46 474\)/,"translate(14 506)")}
+  ${label(160,260,176,224,k)}
+  <g filter="url(#sh${k})"><path d="M270 70H458V450H270Z" fill="#efe2c2"/></g><path d="M270 70H458V450H270Z" fill="url(#l${k})" opacity=".1"/>
+  ${sb(282,112,172,"#7a5418",13.5)}
+  <text x="260" y="24" text-anchor="middle" ${FT} font-size="13" fill="#e8c873" letter-spacing="3">ANDERSWELT · DIESWELT</text>`},
+ {n:"Diagonal",d:"Schräg geteilt wie ein Harlekinkostüm: oben das Marmorpapier der Anderswelt, unten bordeauxrotes Leder für die Dieswelt, mit dem Steckbrief in goldener Schrift. Das Schild ist eine Raute.",
+  s:k=>`<rect width="520" height="520" fill="url(#m${k})"/>
+  <path d="M520 110V520H0V400Z" fill="#5c1a26"/><path d="M520 110V520H0V400Z" fill="url(#l${k})" style="mix-blend-mode:multiply" opacity=".5"/>
+  <path d="M0 400L520 110" stroke="url(#g${k})" stroke-width="3"/><path d="M0 412L520 122" stroke="url(#g${k})" stroke-width=".8"/>
+  <g filter="url(#sh${k})"><path d="M170 30L280 155L170 280L60 155Z" fill="#efe2c2"/></g>
+  <path d="M170 44L268 155L170 266L72 155Z" fill="none" stroke="#6c2230" stroke-width="1.5"/>
+  ${eye(170,102,1.1,"#6c2230")}
+  <text x="170" y="166" text-anchor="middle" ${FT} font-size="19" fill="#2e2118">Love is Blind</text>
+  <text x="170" y="204" text-anchor="middle" ${FS} font-size="28" fill="#6c2230">Harlekin</text>
+  ${sb(290,262,216,"#e8c873",12.5)}`}
 ];
 document.getElementById("grid").innerHTML=V.map((v,k)=>`<button type="button" class="card" aria-pressed="false" aria-label="Hülle ${v.n}: Platte herausziehen"><div class="fig"><svg viewBox="0 0 640 520">${defs(k)}${disc(k).replace('cx="240"','cx="240"')}<g transform="translate(0 0)"></g>${''}<g>${v.s(k)}<rect width="520" height="520" fill="none" stroke="#000" stroke-opacity=".4"/></g></svg></div><div class="n">${v.n}</div><p class="d">${v.d}</p></button>`).join("");
 document.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const on=!c.classList.contains("on");c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)});
