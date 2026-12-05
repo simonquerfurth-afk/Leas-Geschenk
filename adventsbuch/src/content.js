@@ -1192,6 +1192,7 @@ const PLAYLIST=[
  {d:"Don McLean",t:"Crossroads",n:"Aufnahme folgt",teil:1},
  {d:"",t:"Vielleicht, vielleicht!",src:"audio/vielleicht-2.mp3",teil:2},
  {d:"Clueso",t:"Du und Ich",n:"Aufnahme folgt",teil:2},
+ {d:"Wir sind Helden",t:"Nur ein Wort",n:"Aufnahme folgt",teil:2},
  {d:"„eins meiner ersten, die ich gelernt habe“",t:"Vier Jahreszeiten an einem Tag",n:"Aufnahme folgt",teil:2},
  {d:"Danger Dan",t:"Die meisten meiner Freunde",n:"Aufnahme folgt",teil:2},
  {d:"",t:"Alles zu seiner Zeit",n:"Aufnahme folgt",teil:2},
