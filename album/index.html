@@ -1,0 +1,189 @@
+<title>Lieder für Lea</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
+<style>
+/* VOICE occasion, hushed: a gift
+   IDEA a hand-made LP in the book's materials: petrol cloth, paper label, gold tooling, wax red
+   PICTURE the record sleeve with gold-tooled heart, the disc sliding out and turning while it plays
+   COLOUR deep petrol ground, paper cream, gold, wax red
+   TYPE IM Fell English SC titles, Cormorant Garamond text, Caveat for handwritten notes
+   LAYOUT laptop: sleeve left, two sides of the tracklist right; phone: title, sleeve, player, sides */
+:root{color-scheme:dark;--bg:#0d1716;--bg2:#13221f;--paper:#f2e5c7;--paper2:#e4d3ad;--ink:#2e2118;--soft:#b7a684;--gold:#c9a24a;--gold-hi:#e8c873;--wax:#7a2230;--line:rgba(201,162,74,.28);--ft:"IM Fell English SC",Georgia,serif;--fb:"Cormorant Garamond",Georgia,serif;--fh:"Caveat","Bradley Hand",cursive}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--paper);font:19px/1.5 var(--fb);overflow-x:clip;background:radial-gradient(120% 80% at 20% 0%,#1b3330 0%,var(--bg) 60%) fixed}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(24px,5vw,64px) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:880px){.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:start}.left{position:sticky;top:32px}}
+h1{font:400 clamp(40px,6vw,58px)/1.02 var(--ft);letter-spacing:-.01em;margin:0;color:var(--paper)}
+.sub{font-family:var(--fh);font-size:1.45em;color:var(--gold-hi);margin:.1em 0 0;line-height:1.15}
+.fig{position:relative;margin:22px 0 0;aspect-ratio:640/520;max-width:600px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+#disc{transform:translateX(60px);transition:transform 1.2s cubic-bezier(.3,.1,.2,1)}
+.spin #disc{transform:translateX(130px)}
+.spin #discTurn{animation:turn 6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin #discTurn{animation:none}#disc{transition:none}}
+.player{margin-top:22px;background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 16px 12px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 30px rgba(0,0,0,.35)}
+.np{display:flex;align-items:center;gap:12px}
+.np .what{flex:1}
+.np .t{font:500 1.12em/1.15 var(--fb)}
+.np .s{font-size:.8em;color:#6a5541;line-height:1.3}
+.ctl{display:flex;gap:6px;flex:none}
+.ctl button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:transparent;display:grid;place-items:center}
+.ctl button:hover{background:rgba(122,34,48,.1)}
+.ctl .main{background:var(--wax);color:#f6e6cf}
+.ctl .main:hover{background:#8f2a3a}
+.ctl svg{width:18px;height:18px;fill:currentColor}
+.seek{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.75em;color:#6a5541;font-variant-numeric:tabular-nums}
+.seek input{flex:1;accent-color:var(--wax);height:22px;margin:0}
+.side{margin:0 0 30px}
+.side h2{font:400 1.55em/1.1 var(--ft);margin:0;color:var(--gold-hi);display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap}
+.side h2 small{font:400 .55em var(--fb);color:var(--soft);font-style:italic}
+.side p.intro{margin:.35em 0 .6em;color:var(--soft);font-style:italic;font-size:.92em;line-height:1.4}
+ol{list-style:none;margin:0;padding:0;counter-reset:n}
+li{counter-increment:n}
+.tr{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:3px}
+.tr::before{content:counter(n);font:400 1em var(--ft);color:var(--gold);text-align:right}
+.tr:hover{background:rgba(242,229,199,.05)}
+.tr:focus-visible{outline:2px solid var(--gold-hi);outline-offset:1px}
+.tr .t{font-size:1.08em;line-height:1.2;display:block}
+.tr .by{font-size:.78em;color:var(--soft);display:block;line-height:1.3}
+.tr .st{font-family:var(--fh);font-size:1.05em;color:var(--soft);white-space:nowrap}
+.tr.ready .st{color:var(--gold-hi)}
+.tr.wait{cursor:default}
+.tr.wait .t{color:#cfc1a0}
+.tr.cur{background:rgba(201,162,74,.12)}
+.tr.cur .t{color:var(--gold-hi)}
+.tr.cur::before{content:"♪";color:var(--gold-hi)}
+.foot{font-family:var(--fh);font-size:1.3em;color:var(--soft);margin:8px 0 0;line-height:1.25}
+</style>
+
+<div class="wrap">
+  <div class="left">
+    <h1>Lieder für Lea</h1>
+    <p class="sub">gesungen von Simon, mit Lagerfeuergitarre</p>
+    <div class="fig" id="fig" aria-hidden="true">
+      <svg viewBox="0 0 640 520" id="art">
+        <defs>
+          <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c5a57"/><stop offset="1" stop-color="#173634"/></linearGradient>
+          <radialGradient id="vinyl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d1a18"/><stop offset=".97" stop-color="#0b0a09"/><stop offset="1" stop-color="#2a2420"/></radialGradient>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="goldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c873"/><stop offset="1" stop-color="#a9822f"/></linearGradient>
+          <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6M3 0v6" stroke="#000" stroke-opacity=".08" stroke-width="1"/></pattern>
+        </defs>
+        <g id="disc">
+          <g id="discTurn">
+            <circle cx="260" cy="260" r="236" fill="url(#vinyl)"/>
+            <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".05"></g>
+            <circle cx="260" cy="260" r="80" fill="var(--wax)"/>
+            <circle cx="260" cy="260" r="80" fill="none" stroke="#e8c873" stroke-opacity=".6" stroke-width="1.5"/>
+            <text x="260" y="246" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="17" fill="#f2e5c7">Lieder für Lea</text>
+            <text x="260" y="284" text-anchor="middle" font-family="Caveat, cursive" font-size="19" fill="#e8c873">Anderswelt · Weltlich</text>
+            <circle cx="260" cy="260" r="6" fill="#0d1716"/>
+          </g>
+          <circle cx="260" cy="260" r="236" fill="url(#sheen)"/>
+        </g>
+        <g id="sleeve">
+          <rect x="0" y="0" width="520" height="520" rx="6" fill="url(#cloth)"/>
+          <rect x="0" y="0" width="520" height="520" rx="6" fill="url(#weave)"/>
+          <rect x="26" y="26" width="468" height="468" rx="3" fill="none" stroke="url(#goldg)" stroke-width="2"/>
+          <rect x="36" y="36" width="448" height="448" rx="2" fill="none" stroke="url(#goldg)" stroke-width=".8"/>
+          <g id="vine" fill="none" stroke="url(#goldg)" stroke-width="2" stroke-linecap="round"></g>
+          <path id="heart" d="M260 352 C206 312 168 278 168 236 C168 206 190 186 216 186 C236 186 252 198 260 214 C268 198 284 186 304 186 C330 186 352 206 352 236 C352 278 314 312 260 352Z" fill="none" stroke="url(#goldg)" stroke-width="4"/>
+          <path d="M260 334 C216 300 186 272 186 238 C186 216 202 202 220 202 C238 202 252 214 260 232 C268 214 282 202 300 202 C318 202 334 216 334 238 C334 272 304 300 260 334Z" fill="#7a2230" opacity=".85"/>
+          <text x="260" y="420" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="30" fill="url(#goldg)">Lieder für Lea</text>
+          <text x="260" y="104" text-anchor="middle" font-family="Caveat, cursive" font-size="26" fill="#e8c873" fill-opacity=".9">für die Prinzessin, vom Narren</text>
+          <rect x="0" y="0" width="520" height="520" rx="6" fill="none" stroke="#000" stroke-opacity=".35"/>
+        </g>
+      </svg>
+    </div>
+    <div class="player" id="player">
+      <div class="np">
+        <div class="what"><div class="t" id="npT">Bereit</div><div class="s" id="npS">Tippe auf ein Lied oder auf Abspielen</div></div>
+        <div class="ctl">
+          <button type="button" id="prev" aria-label="Vorheriges Lied"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button type="button" id="pp" class="main" aria-label="Abspielen"><svg viewBox="0 0 24 24" id="ppI"><path d="M7 4v16l13-8z"/></svg></button>
+          <button type="button" id="next" aria-label="Nächstes Lied"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        </div>
+      </div>
+      <div class="seek"><span id="cur">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Position im Lied"><span id="dur">0:00</span></div>
+    </div>
+  </div>
+
+  <div class="right" id="sides"></div>
+</div>
+<audio id="au" preload="metadata"></audio>
+
+<script>
+{
+/* Neue Aufnahme fertig? Datei unter audio/ ablegen und hier src eintragen. */
+const SIDES=[
+ {name:"Seite A",title:"Anderswelt",intro:"Lieder der Fianna. Aus Irland, der Bretagne und von alten Göttern.",tracks:[
+  {t:"Tri Martolod",by:"traditionell, bretonisch"},
+  {t:"She was the Prize",src:"audio/she-was-the-prize.mp3"},
+  {t:"Star of the County Down",by:"traditionell, irisch"},
+  {t:"Kan an Kann"},
+  {t:"Oak and Ash and Thorn",by:"Peter Bellamy, nach Rudyard Kipling"},
+  {t:"Back Home in Derry",by:"Bobby Sands"},
+  {t:"Heart of the Ocean",by:"Gaelic Storm"},
+  {t:"The Fields of Athenry",by:"Pete St. John"},
+  {t:"Crossroads",by:"Don McLean"}
+ ]},
+ {name:"Seite B",title:"Weltlich",intro:"Lieder aus der Küche, vom Balkon und vom freien Vormittag.",tracks:[
+  {t:"Vielleicht, vielleicht!",src:"audio/vielleicht.mp3"},
+  {t:"Du und Ich",by:"Clueso"},
+  {t:"Vier Jahreszeiten an einem Tag",by:"nach Crowded House"},
+  {t:"Die meisten meiner Freunde",by:"Danger Dan"},
+  {t:"Alles zu seiner Zeit"},
+  {t:"Wolke 4",by:"Philipp Dittberner & Marv"},
+  {t:"Wicked Game",by:"Chris Isaak",src:"audio/wicked-game.mp3"},
+  {t:"Iris",by:"Goo Goo Dolls"}
+ ]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ALL=[];SIDES.forEach(s=>s.tracks.forEach(t=>{t.side=s;ALL.push(t)}));
+const PLAY=ALL.filter(t=>t.src);
+const $=id=>document.getElementById(id);
+const au=$("au");let cur=-1;
+
+$("sides").innerHTML=SIDES.map(s=>{const done=s.tracks.filter(t=>t.src).length;
+ return `<section class="side"><h2>${esc(s.name)} · ${esc(s.title)}<small>${done} von ${s.tracks.length} aufgenommen</small></h2><p class="intro">${esc(s.intro)}</p><ol>${s.tracks.map(t=>{const i=ALL.indexOf(t);
+  return `<li><button type="button" class="tr ${t.src?"ready":"wait"}" data-i="${i}" ${t.src?"":'aria-disabled="true"'}><span><span class="t">${esc(t.t)}</span>${t.by?`<span class="by">${esc(t.by)}</span>`:""}</span><span class="st">${t.src?"anhören":"folgt bald"}</span></button></li>`}).join("")}</ol></section>`}).join("")
+ +`<p class="foot">Keine Meisterstücke. Aber jedes davon für dich.</p>`;
+
+/* Rillen und Ranken */
+{let g="";for(let r=92;r<232;r+=5)g+=`<circle cx="260" cy="260" r="${r}"/>`;$("grooves").innerHTML=g;
+ let v="",s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
+ for(let k=0;k<4;k++){const x=k%2?470:50,y=k<2?50:470,dx=k%2?-1:1,dy=k<2?1:-1;
+  v+=`<path d="M${x} ${y+dy*40} q${dx*10} ${-dy*30} ${dx*40} ${-dy*40}"/>`;
+  for(let j=0;j<3;j++){const a=14+j*12+R()*4;v+=`<path d="M${x+dx*a} ${y+dy*(30-j*9)} q${dx*8} ${dy*6} ${dx*4} ${dy*14}" stroke-width="1.4"/>`}}
+ v+=`<path d="M150 360 q40 40 110 36 q70 4 110 -36" /><path d="M200 378 q-6 14 4 22 M320 378 q6 14 -4 22" stroke-width="1.4"/>`;
+ $("vine").innerHTML=v}
+
+const fmt=s=>!isFinite(s)?"0:00":Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function mark(){document.querySelectorAll(".tr").forEach(b=>b.classList.toggle("cur",cur>=0&&+b.dataset.i===ALL.indexOf(PLAY[cur])))}
+function setPP(on){$("ppI").innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$("pp").setAttribute("aria-label",on?"Pause":"Abspielen");
+ $("fig").classList.toggle("spin",on)}
+function load(k){if(!PLAY.length)return;cur=(k+PLAY.length)%PLAY.length;const t=PLAY[cur];au.src=t.src;
+ $("npT").textContent=t.t;$("npS").textContent=t.side.name+" · "+t.side.title+(t.by?" · "+t.by:"");mark();
+ if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:"Simon",album:"Lieder für Lea"})}catch(e){}}}
+function play(k){if(k!==undefined)load(k);else if(cur<0)load(0);au.play().catch(()=>setPP(false))}
+$("pp").onclick=()=>{if(au.paused||cur<0)play();else au.pause()};
+$("prev").onclick=()=>{if(au.currentTime>4)au.currentTime=0;else play(cur-1)};
+$("next").onclick=()=>play(cur+1);
+$("sides").addEventListener("click",e=>{const b=e.target.closest(".tr.ready");if(!b)return;const k=PLAY.indexOf(ALL[+b.dataset.i]);
+ if(k===cur&&!au.paused)au.pause();else if(k===cur)play();else play(k)});
+au.addEventListener("play",()=>setPP(true));
+au.addEventListener("pause",()=>setPP(false));
+au.addEventListener("ended",()=>{if(cur<PLAY.length-1)play(cur+1);else{setPP(false)}});
+au.addEventListener("loadedmetadata",()=>{$("dur").textContent=fmt(au.duration)});
+au.addEventListener("timeupdate",()=>{$("cur").textContent=fmt(au.currentTime);if(au.duration&&!seeking)$("pos").value=Math.round(au.currentTime/au.duration*1000)});
+let seeking=false;
+$("pos").addEventListener("input",()=>{seeking=true;if(au.duration)$("cur").textContent=fmt(au.duration*$("pos").value/1000)});
+$("pos").addEventListener("change",()=>{if(au.duration)au.currentTime=au.duration*$("pos").value/1000;seeking=false});
+if("mediaSession" in navigator){try{navigator.mediaSession.setActionHandler("nexttrack",()=>play(cur+1));navigator.mediaSession.setActionHandler("previoustrack",()=>play(cur-1))}catch(e){}}
+}
+</script>

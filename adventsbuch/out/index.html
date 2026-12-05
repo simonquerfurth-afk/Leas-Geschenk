@@ -195,6 +195,9 @@ body.m-single .cover3d.open{transform:rotateY(-105deg);opacity:0;transition:tran
 .flow .ps{font-style:italic;font-size:.92em;color:var(--ink-soft);margin-top:1.2em}
 .flow.brief > p:first-child{font-family:var(--f-hand);font-size:1.4em;text-align:left}
 .flow.brief > p:first-child::first-letter{float:none;font:inherit;padding:0;color:inherit}
+.albumlink{display:block;margin:1.4em auto 0;max-width:22em;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--gold);border-radius:4px;padding:.6em .8em;background:rgba(201,162,74,.12);break-inside:avoid}
+.albumlink .al1{display:block;font-family:var(--f-title);font-size:1.15em;color:var(--wax)}
+.albumlink .al2{display:block;font-size:.85em;color:var(--ink-soft);line-height:1.3}
 .fin-orn{display:flex;justify-content:center;color:#a8823c;margin-top:.4em;break-inside:avoid}
 
 /* Kapitelanfang: immer auf einer rechten Seite, mit kleinem Bild */
@@ -1547,7 +1550,7 @@ S> Ab übermorgen ist die Anmeldung für den Auszug aus dem Winterlager für Gä
 
 Es war leiser geworden. Aber es war nicht still.`},
 
-24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
+24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,album:true,finale:true,text:
 `Liebe Lea,
 
 ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Dreiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
@@ -1582,23 +1585,23 @@ Danke, dass ich unsere Geschichte erzählen durfte.
 
 };
 const PLAYLIST=[
- {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize-2.mp3",teil:1},
- {d:"8. Oktober",t:"Oak and Ash and Thorn",f:"00000609",teil:1},
- {d:"8. Oktober",t:"Last of the Giants",f:"00000610",teil:1},
- {d:"8. Oktober",t:"The Bear and the Maiden Fair",f:"00000611",teil:1},
- {d:"8. Oktober",t:"Kan an Kann",n:"„Und für dich zum Üben“",f:"00000614",teil:1},
- {d:"9. Oktober",t:"Vielleicht, vielleicht!",f:"00000680",teil:2},
- {d:"10. Oktober",t:"Fanpost",f:"00000952",teil:2},
- {d:"12. Oktober",t:"Immer wenn du nicht da bist",n:"„Ich mag das Schlagmuster dieses Songs sehr“",f:"00001337",teil:2},
- {d:"14. Oktober",t:"Vier Jahreszeiten an einem Tag",n:"„eins meiner ersten, die ich gelernt habe“",f:"00001850",teil:2},
- {d:"18. Oktober",t:"Pretty Fair Maid",f:"00002621",teil:1},
- {d:"18. Oktober",t:"Great Northwest",f:"00002632",teil:1},
- {d:"18. Oktober",t:"Nur ein Wort",f:"00002635",teil:2},
- {d:"18. Oktober",t:"Wenn ein Mensch lebt",n:"„Triggerwarnung: Herzschmerz“",f:"00002637",teil:2},
- {d:"21. Oktober",t:"Iris",f:"00003073",teil:2},
- {d:"26. Oktober",t:"Eine gute Nachricht",f:"00003834",teil:2},
- {d:"2. November",t:"Kann mich irgendjemand hören",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628",teil:2},
- {d:"23. November",t:"Wicked Game",src:"audio/wicked-game.mp3",teil:2},
+ {d:"traditionell, bretonisch",t:"Tri Martolod",n:"Aufnahme folgt",teil:1},
+ {d:"zum ersten Mal für sie gespielt, auf der Brettwalda",t:"She was the Prize",src:"audio/she-was-the-prize-2.mp3",teil:1},
+ {d:"traditionell, irisch",t:"Star of the County Down",n:"Aufnahme folgt",teil:1},
+ {d:"„Und für dich zum Üben“",t:"Kan an Kann",n:"Aufnahme folgt",teil:1},
+ {d:"Peter Bellamy, nach Kipling",t:"Oak and Ash and Thorn",n:"Aufnahme folgt",teil:1},
+ {d:"Bobby Sands",t:"Back Home in Derry",n:"Aufnahme folgt",teil:1},
+ {d:"Gaelic Storm",t:"Heart of the Ocean",n:"Aufnahme folgt",teil:1},
+ {d:"Pete St. John",t:"The Fields of Athenry",n:"Aufnahme folgt",teil:1},
+ {d:"Don McLean",t:"Crossroads",n:"Aufnahme folgt",teil:1},
+ {d:"",t:"Vielleicht, vielleicht!",src:"audio/vielleicht-2.mp3",teil:2},
+ {d:"Clueso",t:"Du und Ich",n:"Aufnahme folgt",teil:2},
+ {d:"„eins meiner ersten, die ich gelernt habe“",t:"Vier Jahreszeiten an einem Tag",n:"Aufnahme folgt",teil:2},
+ {d:"Danger Dan",t:"Die meisten meiner Freunde",n:"Aufnahme folgt",teil:2},
+ {d:"",t:"Alles zu seiner Zeit",n:"Aufnahme folgt",teil:2},
+ {d:"Philipp Dittberner & Marv",t:"Wolke 4",n:"Aufnahme folgt",teil:2},
+ {d:"Chris Isaak",t:"Wicked Game",src:"audio/wicked-game.mp3",teil:2},
+ {d:"Goo Goo Dolls",t:"Iris",n:"Aufnahme folgt",teil:2},
 ];
 // Kleine Charakterkunde zum Sternzeichen, aufklappbar im Kapitel „Widderfrau“
 const INFO={widder:{t:"Die Widderfrau",sub:"Sternzeichen Widder · 21. März bis 20. April · Element Feuer · Herrscher Mars",text:`Der Widder ist das erste Zeichen im Tierkreis. Mit ihm beginnt das astrologische Jahr, und so ist er auch: einer, der anfängt. Wo andere noch überlegen, ist die Widderfrau schon losgegangen.
@@ -1922,7 +1925,7 @@ function makeFlow(sec){
   if(sec==="letter"){el.classList.add("letterbox");
     el.innerHTML=`<div class="letter" id="ltr" tabindex="-1" aria-label="Brief">${LETTER.split(/\n\s*\n/).map(p=>p.startsWith("~ ")?`<p class="sig">${esc(p.slice(2))}</p>`:`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div><i class="endmark"></i>`;return el}
   const n=secN(sec),d=door(n);
-  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
+  el.innerHTML=`<div class="flow${d.brief?" brief":""}">${d.text?txt(d.text):`<p class="soon">Dieses Kapitel wird gerade noch geschrieben.</p>`}${d.nikolaus?nikoHTML():""}${d.playlist?playlistHTML(d.playlist):""}${d.album?albumHTML():""}${d.finale?finaleHTML():`<div class="fin-orn" aria-hidden="true">${SPARK}</div>`}</div><i class="endmark"></i>`;
   return el;
 }
 // Text eines Kapitels ändern (z. B. nach dem Absenden eines Formulars); danach neu vermessen
@@ -2382,6 +2385,8 @@ function songHTML(sg,n){const k="s"+n;
   return `<div class="song"><span class="note" aria-hidden="true">♪</span><div class="meta"><div class="s1">${esc(sg.t)}</div><div class="s2">${esc(sg.by)}</div></div></div>`;
 }
 // Liederbuch in Teilen: teil 1 = Lieder der Fianna, teil 2 = übrige; die Nummer i bleibt der Schlüssel des Abspielers
+const ALBUM_URL="https://claude.ai/artifact/26UQW5hit6iBMJRaaiSZgm";
+function albumHTML(){return `<a class="albumlink" href="${ALBUM_URL}" target="_blank" rel="noopener"><span class="al1">Lieder für Lea</span><span class="al2">Alle Lieder aus diesem Buch als Album, zum Hören ohne Buch</span></a>`}
 function playlistHTML(part){return `<ol class="songbook">${PLAYLIST.map((p,i)=>{if(part!==true&&p.teil!==part)return"";const k="pl"+i,src=p.src||(p.f?`audio/lb/${p.f}.mp3`:"");if(src){SRC[k]=src;SONGT[k]=p.t}
   return `<li>${src?`<button type="button" class="play sm" data-audio="${k}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${src?`<div class="bar"><i data-bar="${k}"></i></div>`:""}</div></li>`}).join("")}</ol>`}
 const allQ=s=>document.querySelectorAll(s);

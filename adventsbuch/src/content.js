@@ -1146,7 +1146,7 @@ S> Ab übermorgen ist die Anmeldung für den Auszug aus dem Winterlager für Gä
 
 Es war leiser geworden. Aber es war nicht still.`},
 
-24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,finale:true,text:
+24:{art:"laterne",title:"Was der Erzähler noch sagen wollte",date:"Heiligabend",brief:true,album:true,finale:true,text:
 `Liebe Lea,
 
 ein Erzähler soll eigentlich unsichtbar bleiben. Er steht hinter den Seiten, hält die Laterne und lässt die anderen sprechen. Dreiundzwanzig Kapitel lang habe ich mich daran gehalten. Heute mache ich eine Ausnahme.
@@ -1181,23 +1181,23 @@ Danke, dass ich unsere Geschichte erzählen durfte.
 
 };
 const PLAYLIST=[
- {d:"3. Oktober",t:"She was the Prize",n:"zum ersten Mal für sie gespielt, auf der Brettwalda",src:"audio/she-was-the-prize-2.mp3",teil:1},
- {d:"8. Oktober",t:"Oak and Ash and Thorn",f:"00000609",teil:1},
- {d:"8. Oktober",t:"Last of the Giants",f:"00000610",teil:1},
- {d:"8. Oktober",t:"The Bear and the Maiden Fair",f:"00000611",teil:1},
- {d:"8. Oktober",t:"Kan an Kann",n:"„Und für dich zum Üben“",f:"00000614",teil:1},
- {d:"9. Oktober",t:"Vielleicht, vielleicht!",f:"00000680",teil:2},
- {d:"10. Oktober",t:"Fanpost",f:"00000952",teil:2},
- {d:"12. Oktober",t:"Immer wenn du nicht da bist",n:"„Ich mag das Schlagmuster dieses Songs sehr“",f:"00001337",teil:2},
- {d:"14. Oktober",t:"Vier Jahreszeiten an einem Tag",n:"„eins meiner ersten, die ich gelernt habe“",f:"00001850",teil:2},
- {d:"18. Oktober",t:"Pretty Fair Maid",f:"00002621",teil:1},
- {d:"18. Oktober",t:"Great Northwest",f:"00002632",teil:1},
- {d:"18. Oktober",t:"Nur ein Wort",f:"00002635",teil:2},
- {d:"18. Oktober",t:"Wenn ein Mensch lebt",n:"„Triggerwarnung: Herzschmerz“",f:"00002637",teil:2},
- {d:"21. Oktober",t:"Iris",f:"00003073",teil:2},
- {d:"26. Oktober",t:"Eine gute Nachricht",f:"00003834",teil:2},
- {d:"2. November",t:"Kann mich irgendjemand hören",n:"„Mit den Kindern singen ist so toll!!!“",f:"00004628",teil:2},
- {d:"23. November",t:"Wicked Game",src:"audio/wicked-game.mp3",teil:2},
+ {d:"traditionell, bretonisch",t:"Tri Martolod",n:"Aufnahme folgt",teil:1},
+ {d:"zum ersten Mal für sie gespielt, auf der Brettwalda",t:"She was the Prize",src:"audio/she-was-the-prize-2.mp3",teil:1},
+ {d:"traditionell, irisch",t:"Star of the County Down",n:"Aufnahme folgt",teil:1},
+ {d:"„Und für dich zum Üben“",t:"Kan an Kann",n:"Aufnahme folgt",teil:1},
+ {d:"Peter Bellamy, nach Kipling",t:"Oak and Ash and Thorn",n:"Aufnahme folgt",teil:1},
+ {d:"Bobby Sands",t:"Back Home in Derry",n:"Aufnahme folgt",teil:1},
+ {d:"Gaelic Storm",t:"Heart of the Ocean",n:"Aufnahme folgt",teil:1},
+ {d:"Pete St. John",t:"The Fields of Athenry",n:"Aufnahme folgt",teil:1},
+ {d:"Don McLean",t:"Crossroads",n:"Aufnahme folgt",teil:1},
+ {d:"",t:"Vielleicht, vielleicht!",src:"audio/vielleicht-2.mp3",teil:2},
+ {d:"Clueso",t:"Du und Ich",n:"Aufnahme folgt",teil:2},
+ {d:"„eins meiner ersten, die ich gelernt habe“",t:"Vier Jahreszeiten an einem Tag",n:"Aufnahme folgt",teil:2},
+ {d:"Danger Dan",t:"Die meisten meiner Freunde",n:"Aufnahme folgt",teil:2},
+ {d:"",t:"Alles zu seiner Zeit",n:"Aufnahme folgt",teil:2},
+ {d:"Philipp Dittberner & Marv",t:"Wolke 4",n:"Aufnahme folgt",teil:2},
+ {d:"Chris Isaak",t:"Wicked Game",src:"audio/wicked-game.mp3",teil:2},
+ {d:"Goo Goo Dolls",t:"Iris",n:"Aufnahme folgt",teil:2},
 ];
 // Kleine Charakterkunde zum Sternzeichen, aufklappbar im Kapitel „Widderfrau“
 const INFO={widder:{t:"Die Widderfrau",sub:"Sternzeichen Widder · 21. März bis 20. April · Element Feuer · Herrscher Mars",text:`Der Widder ist das erste Zeichen im Tierkreis. Mit ihm beginnt das astrologische Jahr, und so ist er auch: einer, der anfängt. Wo andere noch überlegen, ist die Widderfrau schon losgegangen.
