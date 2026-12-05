@@ -2387,7 +2387,7 @@ function songHTML(sg,n){const k="s"+n;
 }
 // Liederbuch in Teilen: teil 1 = Lieder der Fianna, teil 2 = übrige; die Nummer i bleibt der Schlüssel des Abspielers
 const ALBUM_URL="https://claude.ai/artifact/26UQW5hit6iBMJRaaiSZgm";
-function albumHTML(){return `<a class="albumlink" href="${ALBUM_URL}" target="_blank" rel="noopener"><span class="al1">Lieder für Lea</span><span class="al2">Alle Lieder aus diesem Buch als Album, zum Hören ohne Buch</span></a>`}
+function albumHTML(){return `<a class="albumlink" href="${ALBUM_URL}" target="_blank" rel="noopener"><span class="al1">Love is Blind</span><span class="al2">Alle Lieder aus diesem Buch als Album, zum Hören ohne Buch</span></a>`}
 function playlistHTML(part){return `<ol class="songbook">${PLAYLIST.map((p,i)=>{if(part!==true&&p.teil!==part)return"";const k="pl"+i,src=p.src||(p.f?`audio/lb/${p.f}.mp3`:"");if(src){SRC[k]=src;SONGT[k]=p.t}
   return `<li>${src?`<button type="button" class="play sm" data-audio="${k}" aria-label="${esc(p.t)} abspielen">▶</button>`:`<span class="play sm off" aria-hidden="true">♪</span>`}<div class="meta"><div class="s1">${esc(p.t)}</div><div class="s2">${esc([p.d,p.n].filter(Boolean).join(" · "))}</div>${src?`<div class="bar"><i data-bar="${k}"></i></div>`:""}</div></li>`}).join("")}</ol>`}
 const allQ=s=>document.querySelectorAll(s);

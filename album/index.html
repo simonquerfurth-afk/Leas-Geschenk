@@ -1,4 +1,4 @@
-<title>Lieder für Lea</title>
+<title>Love is Blind</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
@@ -63,7 +63,7 @@ li{counter-increment:n}
 
 <div class="wrap">
   <div class="left">
-    <h1>Lieder für Lea</h1>
+    <h1>Love is Blind</h1>
     <p class="sub">gesungen von Simon, mit Lagerfeuergitarre</p>
     <div class="fig" id="fig" aria-hidden="true">
       <svg viewBox="0 0 640 520" id="art">
@@ -80,7 +80,7 @@ li{counter-increment:n}
             <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".05"></g>
             <circle cx="260" cy="260" r="80" fill="var(--wax)"/>
             <circle cx="260" cy="260" r="80" fill="none" stroke="#e8c873" stroke-opacity=".6" stroke-width="1.5"/>
-            <text x="260" y="246" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="17" fill="#f2e5c7">Lieder für Lea</text>
+            <text x="260" y="246" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="17" fill="#f2e5c7">Love is Blind</text>
             <text x="260" y="284" text-anchor="middle" font-family="Caveat, cursive" font-size="19" fill="#e8c873">Anderswelt · Weltlich</text>
             <circle cx="260" cy="260" r="6" fill="#0d1716"/>
           </g>
@@ -94,7 +94,7 @@ li{counter-increment:n}
           <g id="vine" fill="none" stroke="url(#goldg)" stroke-width="2" stroke-linecap="round"></g>
           <path id="heart" d="M260 352 C206 312 168 278 168 236 C168 206 190 186 216 186 C236 186 252 198 260 214 C268 198 284 186 304 186 C330 186 352 206 352 236 C352 278 314 312 260 352Z" fill="none" stroke="url(#goldg)" stroke-width="4"/>
           <path d="M260 334 C216 300 186 272 186 238 C186 216 202 202 220 202 C238 202 252 214 260 232 C268 214 282 202 300 202 C318 202 334 216 334 238 C334 272 304 300 260 334Z" fill="#7a2230" opacity=".85"/>
-          <text x="260" y="420" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="30" fill="url(#goldg)">Lieder für Lea</text>
+          <text x="260" y="420" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="30" fill="url(#goldg)">Love is Blind</text>
           <text x="260" y="104" text-anchor="middle" font-family="Caveat, cursive" font-size="26" fill="#e8c873" fill-opacity=".9">für die Prinzessin, vom Narren</text>
           <rect x="0" y="0" width="520" height="520" rx="6" fill="none" stroke="#000" stroke-opacity=".35"/>
         </g>
@@ -170,7 +170,7 @@ function setPP(on){$("ppI").innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>
  $("fig").classList.toggle("spin",on)}
 function load(k){if(!PLAY.length)return;cur=(k+PLAY.length)%PLAY.length;const t=PLAY[cur];au.src=t.src;
  $("npT").textContent=t.t;$("npS").textContent=t.side.name+" · "+t.side.title+(t.by?" · "+t.by:"");mark();
- if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:"Simon",album:"Lieder für Lea"})}catch(e){}}}
+ if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:"Simon",album:"Love is Blind"})}catch(e){}}}
 function play(k){if(k!==undefined)load(k);else if(cur<0)load(0);au.play().catch(()=>setPP(false))}
 $("pp").onclick=()=>{if(au.paused||cur<0)play();else au.pause()};
 $("prev").onclick=()=>{if(au.currentTime>4)au.currentTime=0;else play(cur-1)};
