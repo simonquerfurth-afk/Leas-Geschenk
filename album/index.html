@@ -60,6 +60,9 @@ li{counter-increment:n}
 .tr .st{font-family:Caveat,cursive;font-size:1.05em;color:var(--soft);white-space:nowrap}
 .tr.ready .st{color:var(--gold-hi)}
 .tr.wait{cursor:default}
+.sp{font-family:Caveat,cursive;font-size:1.05em;color:var(--gold-hi);text-decoration:none;white-space:nowrap;padding:8px 4px;border-radius:3px}
+.sp:hover{text-decoration:underline}
+.sp:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 .tr.wait .t{color:#cfc1a0}
 .tr.cur{background:rgba(210,171,85,.12)}
 .tr.cur .t{color:var(--gold-hi)}
@@ -74,8 +77,9 @@ dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px
 dt{font-style:italic;color:#7a5418}
 dd{margin:0;line-height:1.35}
 .story p{margin:0 0 .8em;line-height:1.55}
-.story p:not(.end):first-letter{font-family:var(--ft);font-size:1.5em;color:var(--wax)}
-.story .end{font-family:var(--fs);font-size:1.6em;color:var(--wax);line-height:1.2;margin-top:.4em}
+.story h3{font:400 1.2em/1.2 var(--ft);color:var(--wax);margin:0 0 .3em}
+.story p+h3{margin-top:1.1em}
+.story p:first-letter{font-family:var(--ft);font-size:1.5em;color:var(--wax)}
 .close{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--wax);font-size:1.4em;cursor:pointer}
 .close:hover{background:rgba(108,34,48,.1)}
 </style>
@@ -90,7 +94,7 @@ dd{margin:0;line-height:1.35}
           <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d488"/><stop offset=".55" stop-color="#c79c45"/><stop offset="1" stop-color="#9a7430"/></linearGradient>
           <radialGradient id="vinyl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d1a18"/><stop offset=".97" stop-color="#0b0a09"/><stop offset="1" stop-color="#2a2420"/></radialGradient>
           <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <pattern id="m" width="900" height="900" patternUnits="userSpaceOnUse"><image href="img/marble.webp" width="900" height="900"/></pattern>
+          <pattern id="m" width="1040" height="1040" patternUnits="userSpaceOnUse" x="-120" y="-80"><image href="img/marble.webp" width="1040" height="1040"/></pattern>
           <pattern id="ml" width="160" height="160" patternUnits="userSpaceOnUse" x="160" y="180"><image href="img/marble.webp" width="160" height="160" preserveAspectRatio="xMidYMid slice"/></pattern>
           <pattern id="l" width="256" height="256" patternUnits="userSpaceOnUse"><image href="img/leather.webp" width="256" height="256"/></pattern>
           <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity=".5"/></filter>
@@ -108,8 +112,6 @@ dd{margin:0;line-height:1.35}
           <text x="260" y="274" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="24" fill="#2e2118">Love is Blind</text>
           <path d="M214 286H306" stroke="#6c2230" stroke-width=".8"/>
           <text x="260" y="324" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="34" fill="#6c2230">Harlekin</text>
-          <text transform="translate(47.2 404.6) rotate(-29.15)" font-family="IM Fell English SC, Georgia, serif" font-size="17" letter-spacing="2" fill="#e8c873">Dieswelt</text>
-          <text transform="translate(480.7 114.7) rotate(150.85)" font-family="IM Fell English SC, Georgia, serif" font-size="17" letter-spacing="2" fill="#f0d488" stroke="#1e130d" stroke-width="3.2" style="paint-order:stroke">Anderswelt</text>
           <rect width="520" height="520" fill="none" stroke="#000" stroke-opacity=".4"/>
         </g>
       </svg>
@@ -129,26 +131,28 @@ dd{margin:0;line-height:1.35}
   <div class="right" id="sides"></div>
 
   <section class="sb" id="sb" hidden aria-labelledby="sbH">
-    <button type="button" class="close" id="sbX" aria-label="Steckbrief schließen">×</button>
+    <button type="button" class="close" id="sbX" aria-label="Schließen">×</button>
     <h2 id="sbH">Harlekin</h2>
-    <p class="lede">ein Steckbrief</p>
+    <p class="lede">Wer er ist und woher er kommt</p>
     <div class="sbg">
       <dl>
         <dt>Name</dt><dd>Harlekin, italienisch Arlecchino, französisch Arlequin</dd>
-        <dt>Früher</dt><dd>Hellequin oder Herlequin, Anführer der Wilden Jagd</dd>
-        <dt>Herkunft</dt><dd>die Anderswelt</dd>
-        <dt>Kennzeichen</dt><dd>Flickenkleid mit Rauten, schwarze Halbmaske, hölzerne Pritsche</dd>
-        <dt>Kann</dt><dd>springen, tanzen, singen und sich aus jeder Lage herausreden</dd>
-        <dt>Schwäche</dt><dd>eine, die eigentlich unerreichbar ist</dd>
-        <dt>Heute</dt><dd>eine Lagerfeuergitarre</dd>
+        <dt>Älterer Name</dt><dd>Hellequin. So hieß in alten Sagen der Anführer der Wilden Jagd.</dd>
+        <dt>Bühne</dt><dd>die Commedia dell'arte, das italienische Stegreiftheater des 16. Jahrhunderts</dd>
+        <dt>Aussehen</dt><dd>ein buntes Kostüm aus Rauten und eine schwarze Halbmaske</dd>
+        <dt>Requisit</dt><dd>die Pritsche: ein Schlagstock aus zwei dünnen Holzlatten, der laut klatscht, aber nicht wehtut</dd>
+        <dt>Talente</dt><dd>Akrobatik, Tanz, Gesang und schlagfertige Antworten</dd>
+        <dt>Große Liebe</dt><dd>Colombina, eine kluge junge Frau, die für ihn eigentlich unerreichbar ist</dd>
       </dl>
       <div class="story">
-        <p>Lange bevor er ein Narr war, ritt er durch die Nacht. In den Sagen des Mittelalters hieß er Hellequin oder Herlequin und führte die Wilde Jagd an, einen Zug aus Geistern und Toten, der in stürmischen Nächten über den Himmel zog. Im 12. Jahrhundert schrieb der normannische Mönch Ordericus Vitalis auf, wie ein Priester namens Walchelin diesem Zug im Winter 1091 begegnet sein soll.</p>
-        <p>Woher der Name kommt, weiß niemand genau. Eine schöne Spur führt zu König Herla, einem König der alten Briten. Walter Map erzählt um 1180 von ihm: Herla folgte einem Zwergenkönig in dessen Reich, um dort Hochzeit zu feiern. Er blieb, wie ihm schien, drei Tage. Als er zurückkam, waren über zweihundert Jahre vergangen. Wer von seinen Männern vom Pferd stieg, zerfiel zu Staub. Seitdem reitet Herla ohne Rast durch die Welt. So erzählen die Kelten von der Anderswelt: Dort vergeht die Zeit anders.</p>
-        <p>Um 1584 stand in Paris ein italienischer Schauspieler auf der Bühne, Tristano Martinelli. Er spielte einen der Diener der Commedia dell'arte und gab ihm den Namen des Geisterkönigs: Arlecchino. Aus dem Anführer der Toten wurde ein Springer im Flickenkleid, flink, frech und nie um eine Antwort verlegen. Die Rauten auf seinem Kostüm waren anfangs übrigens wirklich Flicken: ein armer Diener, der sich aus Resten etwas Buntes nähte.</p>
-        <p>Und dann verliebte er sich. Seine Colombina ist klüger als alle um sie herum, und eigentlich ist sie für ihn unerreichbar. In der englischen Harlekinade ist sie die Tochter des reichen Pantalone, der sie lieber mit einem anderen verheiraten will. Harlekin gewinnt sie trotzdem, mit Witz, mit Tanz und mit einer hölzernen Pritsche, die zaubern kann. Vom Klatschen dieser Pritsche hat übrigens der Slapstick seinen Namen.</p>
-        <p>Ein Wesen aus der Anderswelt kommt in diese Welt, verliebt sich in eine, die eigentlich zu weit weg ist, und versucht sein Glück mit Liedern und Narretei. Kommt dir bekannt vor?</p>
-        <p class="end">Eine Prinzessin, ein Narr und zwei Welten.</p>
+        <h3>Der Anführer der Wilden Jagd</h3>
+        <p>Im Mittelalter erzählte man sich in Frankreich und England von einem Geisterzug, der in stürmischen Nächten über das Land jagte: Reiter, Hunde und die Seelen der Toten. Wer ihm begegnete, sollte sich verstecken. Angeführt wurde dieser Zug von einer Gestalt namens Hellequin oder Herlequin. Der normannische Mönch Ordericus Vitalis schrieb im 12. Jahrhundert auf, wie ein Priester namens Walchelin dem Zug im Winter 1091 begegnet sein soll.</p>
+        <h3>König Herla und die Anderswelt</h3>
+        <p>Woher der Name Hellequin stammt, ist nicht sicher. Eine mögliche Erklärung ist König Herla, ein sagenhafter König der alten Briten. Der Gelehrte Walter Map erzählte um 1180 seine Geschichte: Herla folgte einem Zwergenkönig in dessen Reich, um dort Hochzeit zu feiern. Er blieb, wie ihm schien, drei Tage. Als er zurückkam, waren über zweihundert Jahre vergangen. Wer von seinen Männern vom Pferd stieg, zerfiel zu Staub. Seitdem reitet Herla mit seinem Gefolge ohne Rast durch die Welt. So erzählen die Kelten von der Anderswelt: Dort vergeht die Zeit anders.</p>
+        <h3>Vom Geisterkönig zum Spaßmacher</h3>
+        <p>Um 1584 spielte in Paris ein italienischer Schauspieler, Tristano Martinelli. Seine Rolle war ein Diener aus der Commedia dell'arte, und er gab ihm den Namen des Geisterkönigs: Arlecchino. Aus dem Anführer der Toten wurde ein flinker, frecher Springer, nie um eine Antwort verlegen. Sein Kostüm bestand anfangs aus bunten Flicken, wie bei einem armen Diener, der sich aus Resten etwas genäht hat. Erst später wurden daraus die ordentlichen Rauten.</p>
+        <h3>Harlekin und Colombina</h3>
+        <p>Harlekin verliebt sich in Colombina. Sie ist klüger als alle um sie herum, und eigentlich ist sie für ihn unerreichbar. In der englischen Fassung, der Harlekinade, ist sie die Tochter des reichen Pantalone, der sie lieber mit einem anderen verheiraten will. Harlekin gewinnt sie trotzdem: mit Witz, mit Tanz und mit seiner Pritsche, die dort zaubern kann. Vom Klatschen dieser Pritsche hat übrigens das Wort Slapstick seinen Namen.</p>
       </div>
     </div>
   </section>
@@ -160,29 +164,29 @@ dd{margin:0;line-height:1.35}
 /* Neue Aufnahme fertig? Datei unter audio/ ablegen und hier src eintragen. */
 const SIDES=[
  {name:"Seite A",title:"Anderswelt",intro:"Lieder der Fianna. Aus Irland, der Bretagne und von alten Göttern.",tracks:[
-  {t:"Tri Martolod",by:"traditionell, bretonisch"},
+  {t:"Tri Martolod",by:"traditionell, bretonisch",sp:"track/5JGuZ1rBvhm7EM2AySBeeb"},
   {t:"She was the Prize",src:"audio/she-was-the-prize.mp3"},
-  {t:"Star of the County Down",by:"traditionell, irisch"},
-  {t:"Step It Out Mary",by:"Seán McCarthy"},
-  {t:"Kan an Kann"},
-  {t:"Oak and Ash and Thorn",by:"Peter Bellamy, nach Rudyard Kipling"},
-  {t:"Ride On",by:"Jimmy MacCarthy"},
-  {t:"Back Home in Derry",by:"Bobby Sands"},
-  {t:"Heart of the Ocean",by:"Gaelic Storm"},
-  {t:"The Fields of Athenry",by:"Pete St. John"},
-  {t:"Crossroads",by:"Don McLean"}
+  {t:"Star of the County Down",by:"traditionell, irisch",sp:"track/3ycOaaBj7DWCbWJInAoKm3"},
+  {t:"Step It Out Mary",by:"Seán McCarthy",sp:"track/3LqiwSUHqdQ9aOjZZAa6FP"},
+  {t:"Kan an Kann",sp:"search/Kan%20an%20Kann"},
+  {t:"Oak and Ash and Thorn",by:"Peter Bellamy, nach Rudyard Kipling",sp:"search/Oak%20and%20Ash%20and%20Thorn%20Peter%20Bellamy"},
+  {t:"Ride On",by:"Jimmy MacCarthy",sp:"track/4v7zlBmIQU4lszrokRt8yP"},
+  {t:"Back Home in Derry",by:"Bobby Sands",sp:"track/3rbU2EuVBNjjBW5OYKb7No"},
+  {t:"Heart of the Ocean",by:"Gaelic Storm",sp:"search/Heart%20of%20the%20Ocean%20Gaelic%20Storm"},
+  {t:"The Fields of Athenry",by:"Pete St. John",sp:"track/3LoXFrIEh3Ol3gUhxRsfGe"},
+  {t:"Crossroads",by:"Don McLean",sp:"track/59Kew1cCXsYhz4GZ9kpnwK"}
  ]},
  {name:"Seite B",title:"Dieswelt",intro:"Lieder aus der Küche, vom Balkon und vom freien Vormittag.",tracks:[
   {t:"Vielleicht, vielleicht!",src:"audio/vielleicht.mp3"},
-  {t:"Du und Ich",by:"Clueso"},
-  {t:"Nur ein Wort",by:"Wir sind Helden"},
-  {t:"Vier Jahreszeiten an einem Tag",by:"nach Crowded House"},
-  {t:"Die meisten meiner Freunde",by:"Danger Dan"},
-  {t:"Alles zu seiner Zeit"},
-  {t:"Wolke 4",by:"Philipp Dittberner & Marv"},
-  {t:"Ich liebe dich",by:"Clowns & Helden"},
-  {t:"Wicked Game",by:"Chris Isaak",src:"audio/wicked-game.mp3"},
-  {t:"Iris",by:"Goo Goo Dolls"}
+  {t:"Du und Ich",by:"Clueso",sp:"track/2SHED2A32lFGShXafKmnQY"},
+  {t:"Nur ein Wort",by:"Wir sind Helden",sp:"search/Nur%20ein%20Wort%20Wir%20sind%20Helden"},
+  {t:"Vier Jahreszeiten an einem Tag",by:"Clueso",sp:"track/0jTrausgEaSjMs2gcmO0xm"},
+  {t:"Die meisten meiner Freunde",by:"Danger Dan",sp:"track/7o7vpKqkac6syLCVtsB687"},
+  {t:"Alles zu seiner Zeit",by:"Clueso",sp:"track/5GL3UTDSFulLecUEkhCcKl"},
+  {t:"Wolke 4",by:"Philipp Dittberner & Marv",sp:"track/6RxnOMdjeegcAnHoeecudU"},
+  {t:"Ich liebe dich",by:"Clowns & Helden",sp:"track/55vsxM4S3ee8UR21ePsHfJ"},
+  {t:"Wicked Game",by:"Chris Isaak",sp:"search/Wicked%20Game%20Chris%20Isaak"},
+  {t:"Iris",by:"Goo Goo Dolls",sp:"track/6Qyc6fS4DsZjB2mRW9DsQs"}
  ]}
 ];
 const EYE='<g fill="none" stroke="#6c2230" stroke-linecap="round"><path d="M-15 -2Q0 11 15 -2" stroke-width="1.7"/><path d="M-9.6 1.8L-12.1 6.4M-4.8 3.8L-6.2 8.8M0 4.5L0 9.7M4.8 3.8L6.2 8.8M9.6 1.8L12.1 6.4" stroke-width="1"/><path d="M0 -25.6Q0.7 -22.7 3.6 -22Q0.7 -21.3 0 -18.4Q-0.7 -21.3 -3.6 -22Q-0.7 -22.7 0 -25.6Z" fill="#6c2230" stroke="none"/><path d="M0 19.4L1.8 22L0 24.6L-1.8 22Z" fill="#6c2230" stroke="none"/></g>';
@@ -195,7 +199,8 @@ $("eye").innerHTML=EYE;
 
 $("sides").innerHTML=SIDES.map(s=>{const done=s.tracks.filter(t=>t.src).length;
  return `<section class="side"><h2>${esc(s.name)} · ${esc(s.title)}<small>${done} von ${s.tracks.length} aufgenommen</small></h2><p class="intro">${esc(s.intro)}</p><ol>${s.tracks.map(t=>{const i=ALL.indexOf(t);
-  return `<li><button type="button" class="tr ${t.src?"ready":"wait"}" data-i="${i}" ${t.src?"":'aria-disabled="true"'}><span><span class="t">${esc(t.t)}</span>${t.by?`<span class="a">${esc(t.by)}</span>`:""}</span><span class="st">${t.src?"anhören":"folgt bald"}</span></button></li>`}).join("")}</ol></section>`}).join("");
+  return t.src?`<li><button type="button" class="tr ready" data-i="${i}"><span><span class="t">${esc(t.t)}</span>${t.by?`<span class="a">${esc(t.by)}</span>`:""}</span><span class="st">anhören</span></button></li>`
+   :`<li><div class="tr wait"><span><span class="t">${esc(t.t)}</span><span class="a">${esc([t.by,"Harlekins Version folgt"].filter(Boolean).join(" · "))}</span></span>${t.sp?`<a class="sp" href="https://open.spotify.com/${esc(t.sp)}" target="_blank" rel="noopener" aria-label="${esc(t.t)}: Original auf Spotify">Original ↗</a>`:""}</div></li>`}).join("")}</ol></section>`}).join("");
 
 function showSB(on){$("sb").hidden=!on;$("who").setAttribute("aria-expanded",on);if(on){$("sb").scrollIntoView({behavior:"smooth",block:"start"});$("sbX").focus({preventScroll:true})}else $("who").focus({preventScroll:true})}
 $("who").onclick=()=>showSB($("sb").hidden);
