@@ -1,15 +1,15 @@
 <title>Love is Blind</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=Pinyon+Script&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=Allison&family=Caveat:wght@500;700&display=swap">
 <style>
 /* VOICE occasion, hushed: a gift
    IDEA a bound LP in the book's materials, split diagonally like a harlequin's costume: marbled Anderswelt above, bordeaux leather Dieswelt below
    PICTURE the sleeve with its diamond Exlibris label; the record slides out and turns while it plays
    COLOUR dark brown table, marble, bordeaux, gold, parchment
-   TYPE IM Fell English SC titles, Cormorant Garamond text, Pinyon Script for the artist name
+   TYPE IM Fell English SC titles, Cormorant Garamond text, Allison brush script for the artist name
    LAYOUT laptop: sleeve and player left (sticky), both sides of the tracklist right; phone: title, sleeve, player, sides */
-:root{color-scheme:dark;--bg:#16100c;--paper:#f2e5c7;--ink:#2e2118;--soft:#bba784;--gold:#d2ab55;--gold-hi:#e8c873;--wax:#6c2230;--line:rgba(210,171,85,.26);--ft:"IM Fell English SC",Georgia,serif;--fb:"Cormorant Garamond",Georgia,serif;--fs:"Pinyon Script","Snell Roundhand",cursive}
+:root{color-scheme:dark;--bg:#16100c;--paper:#f2e5c7;--ink:#2e2118;--soft:#bba784;--gold:#d2ab55;--gold-hi:#e8c873;--wax:#6c2230;--line:rgba(210,171,85,.26);--ft:"IM Fell English SC",Georgia,serif;--fb:"Cormorant Garamond",Georgia,serif;--fs:"Allison","Snell Roundhand",cursive}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--paper);font:19px/1.5 var(--fb);overflow-x:clip;background:radial-gradient(110% 70% at 20% 0%,#2c1d16 0%,var(--bg) 62%) fixed}
@@ -19,7 +19,7 @@ button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 @media(min-width:880px){.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:start}.left{position:sticky;top:32px}}
 h1{font:400 clamp(40px,6vw,58px)/1.02 var(--ft);letter-spacing:-.01em;margin:0}
 .by{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:.1em 0 0}
-.artist{font:400 2em/1.1 var(--fs);color:var(--gold-hi)}
+.artist{font:400 2.7em/1 var(--fs);color:var(--gold-hi)}
 .who{all:unset;cursor:pointer;font-size:.9em;color:var(--soft);border-bottom:1px solid var(--line);padding:2px 0}
 .who:hover{color:var(--gold-hi)}
 .who:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
@@ -70,7 +70,7 @@ li{counter-increment:n}
 /* Steckbrief */
 .sb{grid-column:1/-1;background:#efe2c2;color:var(--ink);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:clamp(20px,4vw,44px);position:relative;border:1px solid #c9b07a;outline:1px solid var(--wax);outline-offset:-10px}
 .sb h2{font:400 clamp(30px,4.4vw,44px)/1.05 var(--ft);margin:0;color:var(--wax)}
-.sb .lede{font:400 1.7em/1.2 var(--fs);color:#7a5418;margin:.1em 0 .6em}
+.sb .lede{font:400 2.3em/1.1 var(--fs);color:#7a5418;margin:.1em 0 .6em}
 .sbg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 40px}
 @media(min-width:880px){.sbg{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
 dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;align-content:start;border-top:1px solid #c9b07a;padding-top:12px}
@@ -106,12 +106,11 @@ dd{margin:0;line-height:1.35}
           <path d="M0 400L520 110" stroke="url(#g)" stroke-width="3"/>
           <path d="M0 412L520 122" stroke="url(#g)" stroke-width=".8"/>
           <g filter="url(#sh)"><path d="M260 112L392 260L260 408L128 260Z" fill="#efe2c2"/></g>
-          <path d="M260 128L378 260L260 392L142 260Z" fill="none" stroke="#6c2230" stroke-width="1.6"/>
-          <path d="M260 136L371 260L260 384L149 260Z" fill="none" stroke="#6c2230" stroke-width=".6"/>
-          <g id="eye" transform="translate(260 196) scale(1.25)"></g>
-          <text x="260" y="274" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="24" fill="#2e2118">Love is Blind</text>
-          <path d="M214 286H306" stroke="#6c2230" stroke-width=".8"/>
-          <text x="260" y="324" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="34" fill="#6c2230">Harlekin</text>
+          <path d="M260 126.8L378.8 260L260 393.2L141.2 260Z" fill="none" stroke="#6c2230" stroke-width="1.4"/>
+          <path d="M260 135.7L370.9 260L260 384.3L149.1 260Z" fill="none" stroke="#6c2230" stroke-width=".6"/>
+          <text x="260" y="233" text-anchor="middle" font-family="Allison, cursive" font-size="40" fill="#6c2230">Harlekin</text>
+          <text x="260" y="263" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="19" fill="#2e2118">Love is Blind</text>
+          <g id="eye" transform="translate(260 293) scale(.68)"></g>
           <rect width="520" height="520" fill="none" stroke="#000" stroke-opacity=".4"/>
         </g>
       </svg>
