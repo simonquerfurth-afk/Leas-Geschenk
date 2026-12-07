@@ -1840,7 +1840,7 @@ let preview=false;
 //    Lieder, die nicht von Simon gesungen sind, kommen nicht ins Buch
 //  - das Bild ist da (Drive: Projekte/Adventskalender/Bilder/<n>.png -> img/bilder/<n>.webp)
 //  - Simon hat den Text überarbeitet und bestätigt
-const FERTIG=new Set([1,2,3,4,5,6,7]);
+const FERTIG=new Set([1,2,3,4,5,6,7,9]);
 const isDue=n=>clockReady&&today()>=dDate(n);
 const isOpen=n=>preview||(isDue(n)&&FERTIG.has(n));
 
