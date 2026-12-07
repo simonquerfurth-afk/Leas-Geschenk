@@ -12,7 +12,7 @@ Benötigt zum Neubauen: Python 3 mit numpy, scipy, Pillow; Node mit Playwright; 
 (IM Fell English SC, Cormorant Garamond, Caveat) aus den npm-Paketen `@fontsource/*` für die lokale Vorschau.
 
 ## live/
-Stand der veröffentlichten Seite (Version 111): `live/index.html` plus die geänderten Bilder (Bordeaux-Samt, Exlibris nur „Lea“, Einband „Die Prinzessin und der Narr“ in sechs Formaten aus `gen/cover_art3.py` (Tarot-Fächer) + `gen/make_cover.py`). Alle übrigen Dateien liegen im Artifact.
+Stand der veröffentlichten Seite (Version 112): `live/index.html` plus die geänderten Bilder (Bordeaux-Samt, Exlibris nur „Lea“, Einband „Die Prinzessin und der Narr“ in sechs Formaten aus `gen/cover_art3.py` (Tarot-Fächer) + `gen/make_cover.py`). Alle übrigen Dateien liegen im Artifact.
 
 Freigabe: Ein Kapitel öffnet sich nur, wenn sein Tag erreicht ist **und** seine Nummer in `FERTIG` steht
 (`live/index.html`, `const FERTIG=new Set([...])`). Freigegeben: 1, 2, 3, 4, 5.
