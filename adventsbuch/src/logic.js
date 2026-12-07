@@ -200,7 +200,7 @@ let preview=false;
 //    Lieder, die nicht von Simon gesungen sind, kommen nicht ins Buch
 //  - das Bild ist da (Drive: Projekte/Adventskalender/Bilder/<n>.png -> img/bilder/<n>.webp)
 //  - Simon hat den Text überarbeitet und bestätigt
-const FERTIG=new Set([1,2,3,4,5,6]);
+const FERTIG=new Set([1,2,3,4,5,6,7]);
 const isDue=n=>clockReady&&today()>=dDate(n);
 const isOpen=n=>preview||(isDue(n)&&FERTIG.has(n));
 
@@ -224,7 +224,7 @@ function txt(t){
 }
 
 /* ======================= Motiv & Schmuck ======================= */
-/*@@HEART@@*/
+/*@@HEART@@*/;
 const heartSVG=(c="#7a2230")=>`<svg viewBox="0 0 200 204" aria-hidden="true">${HEART_SVG.replaceAll("{C}",c)}</svg>`;
 // geschlossenes Auge (wie auf dem Einband zwischen Prinzessin und Narr)
 const EYE_SVG="<g fill=\"none\" stroke=\"{C}\" stroke-linecap=\"round\"><path d=\"M-15 -2Q0 11 15 -2\" fill=\"none\" stroke-width=\"1.7\"/><path d=\"M-9.6 1.8L-12.1 6.4\" stroke-width=\"1\"/><path d=\"M-4.8 3.8L-6.2 8.8\" stroke-width=\"1\"/><path d=\"M-0 4.5L-0 9.7\" stroke-width=\"1\"/><path d=\"M4.8 3.8L6.2 8.8\" stroke-width=\"1\"/><path d=\"M9.6 1.8L12.1 6.4\" stroke-width=\"1\"/><path d=\"M0 -25.6Q0.7 -22.7 3.6 -22Q0.7 -21.3 0 -18.4Q-0.7 -21.3 -3.6 -22Q-0.7 -22.7 0 -25.6Z\" fill=\"{C}\" stroke=\"none\"/><path d=\"M0 19.4L1.8 22L0 24.6L-1.8 22Z\" fill=\"{C}\" stroke=\"none\"/></g>";
