@@ -10,3 +10,5 @@ Veröffentlicht als Artifact: https://claude.ai/artifact/FoCfXB6ruvuvxvtuGezocp
 
 Benötigt zum Neubauen: Python 3 mit numpy, scipy, Pillow; Node mit Playwright; die Schriften
 (IM Fell English SC, Cormorant Garamond, Caveat) aus den npm-Paketen `@fontsource/*` für die lokale Vorschau.
+
+`live/index.html` ist die aktuell veröffentlichte Fassung (neuer als `src/`/`out/`). Änderungen am Buch dort machen.
