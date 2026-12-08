@@ -261,6 +261,7 @@ h2{font-family:var(--f-title);font-weight:400;font-size:1.62em;line-height:1.08;
 .titlepage .tt{margin:0;font-family:var(--f-title);font-weight:400;font-size:2em;line-height:1.12;letter-spacing:.02em;color:#2a1d14}
 .titlepage .sub{font-style:italic;font-size:1.15em;color:var(--ink-soft);line-height:1.35}
 .titlepage .imprint{margin-top:auto;font-family:var(--f-title);font-size:.74em;letter-spacing:.22em;color:var(--ink-soft)}
+.titlepage .tnote{margin:.4em 0 0;max-width:22em;font-family:var(--f-hand);font-size:1.12em;line-height:1.22;color:#5a2418;text-wrap:pretty}
 .colophon{justify-content:flex-end;align-items:center;text-align:center;font-size:.74em;line-height:1.55;color:var(--ink-soft)}
 .colophon p{margin:0 0 .5em}
 .colophon .ct{font-family:var(--f-title);letter-spacing:.12em;color:var(--ink)}
@@ -1831,8 +1832,16 @@ const ART=(()=>{
 // Uhrzeit vom Server statt vom Handy: wer die Uhr am Gerät vorstellt, öffnet damit kein Kapitel früher
 let clockOff=0,clockReady=false;
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()+clockOff));
-const dDate=n=>`${YEAR}-12-${String(n).padStart(2,"0")}`;
-let preview=false;
+let preview=false,owner=false;
+// Kein festes Datum mehr: Kapitel 1 ist offen, bis Lea sein Siegel bricht. Dieser Tag ist ihr erster Tag;
+// danach öffnet sich jeden Tag genau ein Kapitel (Kapitel n am Starttag + n-1). Der Starttag wird auf ihrem Gerät gemerkt.
+// START_FEST überschreibt ihn (z. B. "2026-12-08"), etwa wenn sie das Gerät wechselt oder den Browser leert.
+const START_FEST=null;
+const MONATE=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const addDays=(iso,d)=>{const t=new Date(iso+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+d);return t.toISOString().slice(0,10)};
+const startDay=()=>START_FEST||store.get("start");
+const dDate=n=>{const s=startDay();return s?addDays(s,n-1):null};
+const dLabel=n=>{const d=dDate(n);return d?`${+d.slice(8)}. ${MONATE[+d.slice(5,7)-1]}`:""};
 // Freigabe: ein Kapitel öffnet sich nur, wenn sein Tag erreicht ist UND seine Nummer hier steht.
 // Was noch nicht fertig ist, bleibt versiegelt (auch wenn der Tag schon da ist), bis es hier eingetragen wird.
 // Eingetragen wird ein Kapitel erst, wenn alles erledigt ist:
@@ -1841,7 +1850,7 @@ let preview=false;
 //  - das Bild ist da (Drive: Projekte/Adventskalender/Bilder/<n>.png -> img/bilder/<n>.webp)
 //  - Simon hat den Text überarbeitet und bestätigt
 const FERTIG=new Set([1,2,3,4,5,6,7,8,9]);
-const isDue=n=>clockReady&&today()>=dDate(n);
+const isDue=n=>clockReady&&(startDay()?today()>=dDate(n):n===1);
 const isOpen=n=>preview||(isDue(n)&&FERTIG.has(n));
 
 /* ======================= Hilfen ======================= */
@@ -1967,12 +1976,12 @@ function paginate(){
 // Index 0 ist die erste rechte Seite, gerade Indizes sind rechte Seiten. Jedes Kapitel beginnt mit seinem Deckblatt,
 // bei Doppelseiten immer rechts (nur wenn es nicht anders geht, steht davor eine Seite mit einem Sternchen).
 //   Doppelseiten: 0 Titel · 1 Impressum · 2 Widmung · 3/4 Inhalt · 5 Motto · ab 6 die Kapitel
-//   Einzelseiten: 0 Titel · 1 Widmung und Motto · 2/3 Inhalt · ab 4 die Kapitel
+//   Einzelseiten: 0 Titel · 1 Widmung und Motto · 2/3 Inhalt · ab 4 die Kapitel (ohne Impressum)
 let pages=[],chStart={},letterStart=-1,complete=false,front=4;
 function buildBook(){
   pages=[];chStart={};letterStart=-1;
   const push=d=>pages.push(d);
-  push({k:"title"});push({k:"colophon"});push({k:"ded",epi:!L.spread});push({k:"toc",part:1});push({k:"toc",part:2});if(L.spread)push({k:"epi"});
+  push({k:"title"});if(L.spread)push({k:"colophon"});push({k:"ded",epi:!L.spread});push({k:"toc",part:1});push({k:"toc",part:2});if(L.spread)push({k:"epi"});
   front=pages.length;
   for(let n=1;n<=24;n++){
     if(L.spread&&pages.length%2)push({k:"blank"});
@@ -2009,12 +2018,14 @@ let freshCover=0;
 function coverHTML(n){
   const d=door(n),top=`<div class="eyebrow">${ORD[n].toUpperCase()} KAPITEL</div><div class="chap-no" aria-hidden="true">${roman(n)}</div>`;
   if(readable(n))return `<div class="pc cover${freshCover===n?" fresh":""}" data-fk="c${n}">${top}<div class="vig">${vigHTML(n)}</div><h2>${esc(d.title)}</h2>${d.date?`<div class="date">${esc(d.date)}</div>`:""}${d.song?songHTML(d.song,n):""}${preview&&!FERTIG.has(n)?`<div class="ownertools">Nur für dich: noch nicht freigegeben</div>`:""}</div>`;
-  const o=isOpen(n),late=!o&&isDue(n),when=late?(today()===dDate(n)?"öffnet heute im Laufe des Tages":"öffnet ganz bald"):`öffnet am ${n}. Dezember`;
+  const o=isOpen(n),late=!o&&isDue(n),when=late?(today()===dDate(n)?"öffnet heute im Laufe des Tages":"öffnet ganz bald"):dDate(n)?`öffnet am ${dLabel(n)}`:"öffnet einen Tag nach dem vorigen";
   return `<div class="pc cover sealed${o?" ready":""}" data-fk="s">${top}<div class="sealwrap">`
-    +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":late?"Noch versiegelt, "+when:`Versiegelt bis zum ${n}. Dezember`}"><span class="half l"></span><span class="half r"></span></button></div>`
+    +`<button type="button" class="seal" data-seal="${n}" aria-label="${o?"Siegel brechen und das Kapitel öffnen":"Noch versiegelt, "+when}"><span class="half l"></span><span class="half r"></span></button></div>`
     +`<div class="opens">${o?"Siegel antippen, um es zu brechen":when}</div></div>`;
 }
-function titleHTML(){return `<div class="pc titlepage"><div class="tp-main"><h1 class="tt">Die Prinzessin<br>und der Narr</h1>${RULE}<div class="sub">Ein Adventskalender</div></div><div class="imprint">Advent · MMXXVI</div></div>`}
+// Notiz von Simon an Lea: steht nur da, bis sie das erste Siegel gebrochen hat
+const TITLE_NOTE="Da du scheinbar gerade keine Nerven dafür hast: Sag mir einfach Bescheid, wenn du das erste Siegel gebrochen hast. Ab diesem Tag ist dann täglich ein neues für dich zum Öffnen da. Es geht also auch ganz entspannt los, wenn du so weit bist.";
+function titleHTML(){const note=!startDay()&&!preview;return `<div class="pc titlepage" data-fk="${note?"n":"s"}"><div class="tp-main"><h1 class="tt">Die Prinzessin<br>und der Narr</h1>${RULE}<div class="sub">Ein Adventskalender</div>${note?`<p class="tnote">${esc(TITLE_NOTE)}</p>`:""}</div><div class="imprint">Advent · MMXXVI</div></div>`}
 function tocHTML(part){const a=part===1?1:13;
   return `<div class="pc tocpage" data-fk="${part}${preview?"o":""}"><div class="tochead"${part===1?"":` aria-hidden="true" style="visibility:hidden"`}>INHALT</div><div class="toc-part">${part===1?"Erster Teil":"Zweiter Teil"}</div><ul class="toc">${tocItems(a,a+11)}</ul><div class="orn">${RULE}</div>${part===2&&preview?`<div class="ownertools">Nur für dich: <button type="button" data-seals="1">alle Siegel brechen</button> · <button type="button" data-seals="0">alle verschließen</button></div>`:""}</div>`}
 function tocItems(a,b){let h="";for(let n=a;n<=b;n++){const r=readable(n),reach=chStart[n]!=null,t=r?door(n).title:isOpen(n)?"bereit zum Öffnen":"Versiegelt",p=(r?folio(chStart[n]):"")+(preview?(FERTIG.has(n)?" ✓":" ○"):"");
@@ -2061,6 +2072,7 @@ function render(at){
   }else{const d=pageAt(at),f=frame(at,"r");f.style.left="0px";P.append(f);if(d.k==="flow")f.append(win(d.sec,d.col))}
   P.querySelectorAll(".pc").forEach(pc=>fit(pc,true));
   updateChrome();
+  store.set("stelle",JSON.stringify(anchorOf(at)));   // Lesestelle merken: beim nächsten Laden geht es hier weiter
 }
 function updateChrome(){
   const mx=maxPos(),t=tocAt(),atToc=norm(t)===pos||(!L.spread&&pos===t+1);
@@ -2123,6 +2135,7 @@ function breakSeal(n,btn){
   if(!isOpen(n)){nudgeSeal();return}
   if(T||isBroken(n))return;
   store.set("siegel"+n,"1");
+  if(n===1&&!startDay()&&!preview&&!owner){store.set("start",today());status()}
   const pc=btn.closest(".pc");pc.classList.add("breaking");
   setTimeout(()=>{freshCover=n;paginate();buildBook();render(norm(chStart[n]));setTimeout(()=>{freshCover=0},1500)},reduce()?0:820);
 }
@@ -2179,6 +2192,7 @@ const fontsReady=Promise.race([
 let bookReady=null;
 const ensureBook=()=>bookReady||(bookReady=fontsReady.then(()=>{fitCache.clear();paginate();buildBook()}));
 function renderClosed(){
+  if(!isClosed)store.del("stelle");   // Buch von Hand zugeklappt: beim nächsten Mal wieder geschlossen
   isClosed=true;T=null;drag=null;
   const fitc=L.cw===L.pw&&L.ch===L.ph;
   app.innerHTML=`<div class="closedwrap"><div class="stage closed${fitc?" fit":""}" id="stage">
@@ -2195,7 +2209,9 @@ function renderClosed(){
    die Tuchkante wandert über den Bildschirm und gibt das Buch frei. Der Stoff (schlichter Bordeaux-Samt) bewegt sich mit,
    die Wölbung über dem Buch bleibt stehen – so rutscht der Stoff über das Buch hinweg. */
 const VELVET="rot";                        // oder "gruen"
-let clothGone=false,velvetPull=null;
+// Das Tuch liegt nur beim allerersten Mal. Wenn sich das Gerät nichts merken kann, bleibt es ganz weg.
+const canStore=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return true}catch(e){return false}})();
+let clothGone=!canStore||store.get("tuch")==="1",velvetPull=null;
 const sm=t=>t*t*(3-2*t);
 function drapeMaps(W,H,b){
   // Höhenfeld (in CSS-Pixeln, gerechnet in reduzierter Auflösung k): Das Tuch liegt flach auf dem Buch, knickt an der
@@ -2280,7 +2296,7 @@ function velvet(){
     edge.style.opacity=Math.abs(x)>2?1:0};
   const tween=(to,dur,done)=>{cancelAnimationFrame(anim);const a=dx,t0=performance.now();
     const f=t=>{const q=Math.min(1,(t-t0)/dur),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;set(a+(to-a)*e);if(q<1)anim=requestAnimationFrame(f);else done&&done()};anim=requestAnimationFrame(f)};
-  const finish=d=>{if(gone)return;gone=true;v.classList.add("going");tween(d*(innerWidth+80),reduce()?1:Math.max(380,900*(1-Math.abs(dx)/innerWidth)),()=>{v.remove();clothGone=true})};
+  const finish=d=>{if(gone)return;gone=true;v.classList.add("going");tween(d*(innerWidth+80),reduce()?1:Math.max(380,900*(1-Math.abs(dx)/innerWidth)),()=>{v.remove();clothGone=true;store.set("tuch","1")})};
   velvetPull=d=>finish(d);
   v.addEventListener("pointerdown",e=>{if(gone)return;cancelAnimationFrame(anim);st={id:e.pointerId,x:e.clientX-dx,t:performance.now(),moved:0,last:[]};try{v.setPointerCapture(e.pointerId)}catch(_){}});
   v.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const x=e.clientX-st.x;st.moved=Math.max(st.moved,Math.abs(x));st.last.push([performance.now(),e.clientX]);if(st.last.length>6)st.last.shift();set(x)});
@@ -2293,7 +2309,7 @@ function velvet(){
   set(0);
 }
 function openBook(){
-  const vl=document.getElementById("velvet");if(vl){vl.remove();clothGone=true}
+  const vl=document.getElementById("velvet");if(vl){vl.remove();clothGone=true;store.set("tuch","1")}
   const st=document.getElementById("stage"),cv=document.getElementById("cover");
   if(!st||st.classList.contains("opening"))return;
   ensureBook();
@@ -2465,14 +2481,17 @@ async function codeSubmit(f){
 /* ======================= Start ======================= */
 function status(){const t=today(),st=document.getElementById("status");
   if(preview)st.textContent=`Vorschau · freigegeben: ${FERTIG.size} von 24`;
-  else if(t<dDate(1)){const d=Math.round((Date.parse(dDate(1))-Date.parse(t))/864e5);st.textContent=d===1?"Morgen öffnet das erste Kapitel":`Noch ${d} Nächte bis zum ersten Kapitel`}
-  else if(t>dDate(24))st.textContent="Alle Kapitel sind offen";
-  else st.textContent=`Heute öffnet das ${ORD[+t.slice(-2)].toLowerCase().replace(/s$/,"")} Kapitel`}
+  else if(!startDay())st.textContent="Das erste Kapitel wartet auf dich";
+  else{const k=Math.round((Date.parse(t)-Date.parse(startDay()))/864e5)+1;
+    st.textContent=k>24?"Alle Kapitel sind offen":`Heute öffnet das ${ORD[clamp(1,k,24)].toLowerCase().replace(/s$/,"")} Kapitel`}}
 function rerender(){status();bookReady=null;if(isClosed)return;ensureBook().then(()=>render(norm(clamp(firstPos(),pos,maxPos()))))}
-status();computeLayout();renderClosed();ensureBook();
-(async()=>{try{const r=await fetch("img/felt.webp",{method:"HEAD",cache:"no-store"});const d=Date.parse(r.headers.get("date")||"");if(d)clockOff=d-Date.now()}catch(e){}clockReady=true;rerender()})();
+const saved=(()=>{try{return JSON.parse(store.get("stelle")||"null")}catch(e){return null}})();
+status();computeLayout();if(!saved)renderClosed();ensureBook();
+const clockP=(async()=>{try{const r=await Promise.race([fetch("img/felt.webp",{method:"HEAD",cache:"no-store"}),new Promise((_,no)=>setTimeout(no,4000))]);const d=Date.parse(r.headers.get("date")||"");if(d)clockOff=d-Date.now()}catch(e){}clockReady=true;rerender()})();
+// schon einmal gelesen: direkt an der letzten Stelle aufschlagen, ohne Tuch und Einband
+if(saved)clockP.then(async()=>{await ensureBook();enterBook(clamp(firstPos(),posOf(saved),maxPos()),true)});
 ["img/endpaper-star.webp","img/endpaper-page.webp","img/seal-star.webp","img/paper.webp","img/paper-age.webp"].forEach(src=>{const i=new Image();i.decoding="async";i.src=src});
-(async()=>{try{const u=await claude.use("user");if(u&&await u.isOwner()){preview=true;
+(async()=>{try{const u=await claude.use("user");if(u&&await u.isOwner()){preview=true;owner=true;
   document.getElementById("owner").hidden=false;
   const b=document.getElementById("ownerToggle");b.onclick=()=>{preview=!preview;b.textContent=preview?"Als Lea ansehen":"Alle Kapitel zeigen";rerender()};
   rerender()}}catch(e){}})();
